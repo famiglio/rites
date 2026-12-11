@@ -1,0 +1,57 @@
+{
+  "name": "@famiglio/rites",
+  "version": "0.0.1",
+  "description": "Shared CLI scripts and automation utilities for Famiglio repositories. Reusable rituals to standardize builds, maintenance, and common workflows across projects",
+  "keywords": [
+    "automation",
+    "boilerplate",
+    "cli",
+    "dev-tools",
+    "famiglio",
+    "rites",
+    "scripts",
+    "standardization",
+    "tooling",
+    "utilities",
+    "workflow"
+  ],
+  "bugs": {
+    "url": "https://github.com/famiglio/rites/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/famiglio/rites.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Davide Di Criscito",
+    "email": "info@dcdavidev.me",
+    "url": "https://dcdavidev.me"
+  },
+  "type": "module",
+  "bin": {
+    "rites": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.29.0",
+      "onFail": "download"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@famiglio/editorconfig": "^5.0.0",
+    "@famiglio/git-config": "^5.0.0",
+    "@famiglio/vscode-config": "^5.0.0"
+  }
+}
