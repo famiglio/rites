@@ -1,0 +1,97 @@
+// Renovate configuration, from the configure-renovate skill of rede.
+// Docs: https://docs.renovatebot.com/configuration-options/
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    // Refresh the transitive dependencies in pnpm-lock.yaml once a week.
+    ':maintainLockFilesWeekly',
+    // Pin the GitHub Actions to a commit SHA, with the version in a comment.
+    'helpers:pinGitHubActionDigests',
+  ],
+  // Times are in UTC.
+  schedule: ['before 6am on monday'],
+  labels: ['dependencies'],
+
+  // Commit messages must pass @famiglio/commitlint-config: "deps" is not an
+  // allowed scope and the header is limited to 72 characters, so the commits
+  // use the "build" type with no scope and a short topic, for example
+  // "build: update eslint to v10.16.0".
+  semanticCommits: 'enabled',
+  semanticCommitType: 'build',
+  semanticCommitScope: null,
+  commitMessageTopic: '{{depName}}',
+
+  // pnpm refuses to install versions younger than its minimumReleaseAge
+  // (1 day by default), so Renovate waits longer than that before it
+  // proposes a release.
+  minimumReleaseAge: '3 days',
+  internalChecksFilter: 'strict',
+  internalChecksAsSuccess: true,
+  // An existing branch still gets the pending versions, so open the pull
+  // request only once they are old enough for pnpm to install them.
+  prCreation: 'not-pending',
+
+  // The versions live in the devDependencies of package.json. Keep the ranges
+  // as they are written and only bump them.
+  rangeStrategy: 'bump',
+
+  packageRules: [
+    {
+      description: 'Override the "chore" and "fix(deps)" types that config:recommended sets.',
+      matchPackageNames: ['*'],
+      semanticCommitType: 'build',
+      semanticCommitScope: null,
+    },
+    {
+      description: 'Keep the engines range: raise it by hand together with .nvmrc.',
+      matchDepTypes: ['engines'],
+      enabled: false,
+    },
+    {
+      description: 'Keep the exact Node.js version of .nvmrc (26.14.0), replaced by the new one.',
+      matchManagers: ['nvm'],
+      rangeStrategy: 'replace',
+    },
+    {
+      description: 'Skip the nightly builds of TypeScript 7: only take betas, RCs and stable releases. Remove once TypeScript 7 is stable and replaces @typescript/native.',
+      // The dependency is an alias of the typescript package, so match the alias.
+      matchDepNames: ['@typescript/native'],
+      allowedVersions: '!/-dev\\./',
+    },
+    {
+      description: 'Update pnpm in packageManager as one group.',
+      matchDepNames: ['pnpm'],
+      groupName: 'pnpm',
+    },
+    {
+      description: 'Workflow updates use the "ci" commit type.',
+      matchManagers: ['github-actions'],
+      semanticCommitType: 'ci',
+    },
+    {
+      description: 'Group the non-major updates of the GitHub Actions.',
+      matchManagers: ['github-actions'],
+      matchUpdateTypes: ['minor', 'patch', 'digest', 'pinDigest'],
+      groupName: 'GitHub Actions',
+    },
+    {
+      description: 'Group the non-major updates of the npm packages.',
+      matchManagers: ['npm'],
+      matchUpdateTypes: ['minor', 'patch'],
+      groupName: 'npm non-major dependencies',
+    },
+    {
+      description: 'Group the non-major updates of @famiglio packages, which are released together from famiglio/spellbook.',
+      matchManagers: ['npm'],
+      matchPackageNames: ['@famiglio/**'],
+      matchUpdateTypes: ['minor', 'patch'],
+      groupName: 'famiglio spellbook packages',
+    },
+    {
+      description: 'Hold TypeScript 6, the "typescript" alias that ESLint loads, below 6.1: typescript-eslint and @famiglio/eslint-plugin need ">=4.8.4 <6.1.0" (QC-5). Remove when typescript-eslint supports a newer version.',
+      matchPackageNames: ['@typescript/typescript6'],
+      allowedVersions: '<6.1.0',
+    },
+  ],
+}
