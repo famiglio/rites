@@ -1,0 +1,49 @@
+name: Task
+description: One atomic change, or one step of a plan.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write the title in the imperative, such as "Add the git-config package" or "Restore the .editorconfig export" (IW-4).
+  - type: input
+    id: plan
+    attributes:
+      label: Part of
+      description: The plan this task belongs to, if any.
+      placeholder: '#59'
+  - type: dropdown
+    id: packages
+    attributes:
+      label: Packages or areas
+      description: Which workspace packages or areas does this task change?
+      multiple: true
+      options:
+        - Command (src/)
+        - Tests (tests/)
+        - Tooling and configuration
+        - CI and GitHub settings
+        - Documentation and standards
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: The change, and the files or exports it touches. Note if a README update is needed.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The problem it solves, or the standard requirement it applies.
+    validations:
+      required: true
+  - type: textarea
+    id: verify
+    attributes:
+      label: How to verify
+      description: The commands or checks that show it is done.
+      placeholder: '`pnpm build`, `pnpm lint+fmt:check`, and `pnpm test` pass.'
+    validations:
+      required: true
