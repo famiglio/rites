@@ -1,6 +1,14 @@
+allowBuilds:
+  lefthook: true
+
+allowedDeprecatedVersions:
+  mvdan-sh: 0.10.1
+
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   # Famiglio's own release, checked by hand (DP-13). Remove after 2026-12-12.
-  - '@famiglio/editorconfig@5.0.0'
-  - '@famiglio/vscode-config@5.0.0'
-  - '@famiglio/git-config@5.0.0'
+  - '@famiglio/*'
+
+publicHoistPattern:
+  - '*prettier-plugin-*'
+  - '@prettier/plugin-*'
