@@ -1,0 +1,140 @@
+# Legal, Documentation & Changelogs
+**/*LICENSE*
+**/CHANGELOG.md
+
+# Build Outputs, Bundles & Generated Artifacts
+**/dist/**
+**/build/**
+**/out/**
+**/out-tsc/**
+**/*.min.*
+**/*.map
+**/*.tsbuildinfo
+**/*.d.ts
+**/coverage/**
+**/storybook-static/**
+**/.storybook-out/**
+
+# Framework & Bundler Outputs / Caches
+**/.next/**
+**/.nuxt/**
+**/.svelte-kit/**
+**/.astro/**
+**/.docusaurus/**
+**/.output/**
+**/.vercel/**
+**/.netlify/**
+**/.wrangler/**
+**/.turbo/**
+**/.nx/**
+**/.vite/**
+**/.parcel-cache/**
+**/.rollup.cache/**
+**/.sass-cache/**
+**/.cache/**
+**/.eslintcache
+
+# Node.js Dependencies & Lockfiles
+**/node_modules/**
+**/.pnpm/**
+**/.pnpm-store/**
+**/.npm/**
+**/.yarn/**
+**/.pnp/**
+**/package-lock.json
+**/pnpm-lock.yaml
+**/yarn.lock
+**/bun.lockb
+**/bun.lock
+
+# Rust
+**/target/**
+**/.cargo/**
+**/Cargo.lock
+
+# Go
+**/vendor/**
+**/.gopath/**
+**/.cache/go-build/**
+**/go.sum
+**/go.work
+**/go.work.sum
+
+# Python
+**/__pycache__/**
+**/*.pyc
+**/*.pyo
+**/.mypy_cache/**
+**/.pytest_cache/**
+**/.tox/**
+**/.ruff_cache/**
+**/.venv/**
+**/venv/**
+**/env/**
+**/.ipynb_checkpoints/**
+
+# AI Coding Agents & Tooling
+**/.agents/**
+**/.claude/**
+**/.cursor/**
+**/.gemini/**
+**/.windsurf/**
+**/.roo/**
+**/.aider*
+**/.cursorrules
+**/.cursorignore
+**/.clinerules
+**/.roorules
+**/.github/copilot-instructions.md
+**/.github/instructions/**
+**/skills-lock.json
+
+# Version Control & DevOps / Containers
+**/.git/**
+**/.svn/**
+**/.hg/**
+**/.gradle/**
+**/.terraform/**
+**/.docker/**
+**/.kube/**
+**/.devcontainer/**
+**/.direnv/**
+**/.codacy/**
+**/.changeset/**
+
+# IDEs, Editors & Tool Configs
+**/.idea/**
+**/.vscode/**
+**/.editorconfig
+**/.babelrc
+**/.prettier*
+**/.cspell/**
+**/.history/**
+
+# Templates
+**/*.hbs
+**/*.mustache
+
+# Logs & Temporary Files
+**/*.log
+**/.temp/**
+**/.tmp/**
+**/connect.lock
+
+# OS Metadata & System Files (macOS & Windows / WSL)
+**/.DS_Store
+**/*:Zone.Identifier
+**/*:Zone.Identifier*
+**/Thumbs.db
+**/desktop.ini
+**/$RECYCLE.BIN/**
+**/System Volume Information/**
+**/pagefile.sys
+**/swapfile.sys
+**/hiberfil.sys
+
+# Exceptions (Keep last so negations override earlier rules)
+!**/.vscode/**
+!**/.prettier*
+!**/.editorconfig
+!**/*.hbs

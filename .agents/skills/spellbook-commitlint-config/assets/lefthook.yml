@@ -1,0 +1,15 @@
+# Lefthook configuration
+# Documentation: https://lefthook.dev/configuration/
+#
+# Skip every hook for one command: LEFTHOOK=0 git commit ...
+# Skip one job: LEFTHOOK_EXCLUDE=lint:spelling git commit ...
+
+assert_lefthook_installed: true
+
+# Check the commit message against the Conventional Commits rules.
+commit-msg:
+  piped: true
+  jobs:
+    - name: 'lint:commit'
+      run: 'pnpm exec commitlint --edit {1} --verbose'
+      fail_text: 'Use Conventional Commits (or run pnpm commit), for example "feat: ✨ add a rule".'

@@ -1,0 +1,19 @@
+#!/usr/bin/env node
+/**
+ * @file Entry point of the `rites` binary: runs the command with the
+ * arguments of the process, and turns an unexpected error into a message on
+ * `stderr` and exit code 1 (EH-6).
+ */
+
+import process from 'node:process';
+
+import { main } from './cli.js';
+
+try {
+  process.exitCode = main(process.argv.slice(2));
+} catch (error: unknown) {
+  const message = error instanceof Error ? error.message : String(error);
+
+  console.error(`rites: ${message}`);
+  process.exitCode = 1;
+}

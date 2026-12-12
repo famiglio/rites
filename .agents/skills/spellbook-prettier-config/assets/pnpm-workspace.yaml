@@ -1,0 +1,6 @@
+# Add these lines to the pnpm-workspace.yaml of the project root, then run
+# `pnpm install`. They let Prettier find the plugins of
+# @famiglio/prettier-config, which pnpm does not hoist by default.
+publicHoistPattern:
+  - '*prettier-plugin-*'
+  - '@prettier/plugin-*'

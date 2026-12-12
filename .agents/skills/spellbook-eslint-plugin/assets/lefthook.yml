@@ -1,0 +1,16 @@
+# Lefthook configuration
+# Documentation: https://lefthook.dev/configuration/
+#
+# Skip every hook for one command: LEFTHOOK=0 git commit ...
+# Skip one job: LEFTHOOK_EXCLUDE=lint:spelling git commit ...
+
+assert_lefthook_installed: true
+
+# Fix and check the staged files before each commit. The jobs run in order so
+# that Prettier formats what ESLint fixed, and spelling is checked last.
+pre-commit:
+  piped: true
+  jobs:
+    - name: 'lint:fix'
+      run: 'pnpm exec eslint --no-warn-ignored --fix {staged_files}'
+      stage_fixed: true

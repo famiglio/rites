@@ -1,0 +1,70 @@
+name: Bug report
+description: Report something in rites that does not work.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search the [existing issues](https://github.com/famiglio/rites/issues) first to check whether this has already been reported. Do not report security vulnerabilities here; follow [SECURITY.md](https://github.com/famiglio/rites/blob/main/SECURITY.md).
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package or area
+      description: Which package or area has the problem?
+      options:
+        - Command (src/)
+        - Tests (tests/)
+        - Tooling and configuration
+        - CI and GitHub settings
+        - Documentation and standards
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: rites version
+      description: The version of rites (`rites --version`).
+      placeholder: '0.0.1'
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: Describe what fails and where.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the smallest configuration or command sequence that reproduces the problem.
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: The output, diagnostic, or error. Remove secrets and personal data first.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      value: |
+        - Node.js and pnpm:
+        - rites version (`rites --version`):
+        - Git:
+        - OS:
+    validations:
+      required: true

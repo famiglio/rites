@@ -1,0 +1,84 @@
+[user]
+# Disable automatic identity guessing; force explicit user configuration
+useConfigOnly=true
+
+[init]
+# Set default branch name for new repositories
+defaultBranch=main
+
+[core]
+# Convert CRLF to LF on commit, keep LF on checkout
+autocrlf=input
+# Warn if a commit introduces mixed line endings
+safecrlf=warn
+# Ignore executable bit changes across filesystems
+filemode=false
+# Display non-ASCII characters in file paths without escaping
+quotepath=false
+
+[pull]
+# Rebase local commits on top of fetched changes instead of merging
+rebase=true
+
+[fetch]
+# Remove stale remote-tracking branches and tags automatically
+prune=true
+# pruneTags=true # fetching does not prune unrelated local tags by default; tag pruning should occur only when explicitly opted into
+
+[push]
+# Automatically set upstream tracking branch on first push
+autoSetupRemote=true
+# Push only the current branch to its upstream counterpart
+default=simple
+
+[rebase]
+# Automatically reorder and squash fixup!/squash! commits during interactive rebase
+autoSquash=true
+# Automatically stash and reapply uncommitted changes before/after rebase
+autoStash=true
+
+[merge]
+# Include common ancestor in merge conflict markers
+conflictstyle=zdiff3
+
+[diff]
+# Use histogram algorithm for cleaner diffs
+algorithm=histogram
+# Highlight moved lines with distinct colors
+colorMoved=default
+
+[rerere]
+# Record and reuse previous conflict resolutions
+enabled=true
+
+[status]
+# Show individual untracked files inside new directories
+showUntrackedFiles=all
+
+[alias]
+# Show compact status with branch tracking info
+st=status -sb
+# Shorthand for checkout
+co=checkout
+# Shorthand for switch
+sw=switch
+# List branches with upstream tracking and last commit info
+br=branch -vv
+# Commit staged changes with an inline message
+cm=commit -m
+# Amend the last commit without modifying its message
+amend=commit --amend --no-edit
+# Remove staged files from the index while keeping working tree changes
+unstage=reset HEAD --
+# Show the latest commit with file change statistics
+last=log -1 HEAD --stat
+# Display a colorized, abbreviated commit graph
+lg=log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+
+# Platform-specific settings (.gitconfig-linux, .gitconfig-macos,
+# .gitconfig-windows) are selected at setup time and included from the
+# global config, not selected by repository location.
+
+# Load untracked local overrides (e.g., user.name, user.email, signing keys)
+[include]
+path=~/.gitconfig.local

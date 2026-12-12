@@ -1,0 +1,150 @@
+# Contributing
+
+Thank you for helping improve rites. This guide explains how to propose a change and how to deliver it.
+
+## Ways to Contribute
+
+- **Report a bug:** [open an issue](https://github.com/famiglio/rites/issues/new) with the rites version (`rites --version`), what you did, what you expected, and what happened. Include the smallest configuration that shows the problem.
+- **Suggest a feature:** open an issue that describes the problem you want to solve before you write the code, so that we can agree on the approach.
+- **Fix or improve something:** plan the change in issues and deliver it in one pull request, as described in [Work in Issues](#work-in-issues).
+- **Report a security problem:** do not open a public issue. Follow the [security policy](./SECURITY.md).
+
+## Set Up the Repository
+
+You need Node.js (the version in `.nvmrc`), pnpm (the version in the `packageManager` field of `package.json`), Git, and the [GitHub CLI](https://cli.github.com/) (`gh`), logged in with `gh auth login`.
+
+```bash
+git clone https://github.com/YOUR-USERNAME/rites.git
+cd rites
+pnpm install
+pnpm build
+```
+
+Replace `YOUR-USERNAME` with your GitHub username if you work on a fork. `pnpm install` also installs the Git hooks with Lefthook. `pnpm build` compiles `src/` to `dist/`, where the `rites` binary runs from.
+
+## Work in Issues
+
+Every change is planned as GitHub issues before any file is edited, and delivered issue by issue on one branch and one pull request. The issues hold the plan and the progress, so anyone can resume the work if it stops halfway.
+
+| Where        | What it holds                                              |
+| ------------ | ---------------------------------------------------------- |
+| Issues       | The plan: one issue for each change, with its verification |
+| Branch       | The commits, pushed after each issue                       |
+| Pull request | The whole plan: `Closes #N` for each issue, and the checks |
+
+An issue is closed when its change is committed and pushed. The pull request is merged later, by a maintainer.
+
+### 1. Check the State
+
+Before you plan anything, look for work in progress:
+
+```bash
+git status --short
+gh pr list --state open --json number,title,headRefName,isDraft
+gh issue list --state open --json number,title,labels
+```
+
+Ignore issues labeled `blocked`, and issues that a tool manages, such as the Renovate dependency dashboard.
+
+If open issues of your plan exist, finish them first: never start a new plan while one is in progress. Switch to the branch of their draft pull request, pull it, and continue with the lowest-numbered open issue at [step 4](#4-deliver-each-issue). Only a maintainer can drop an issue, by closing it or labeling it `blocked`.
+
+### 2. Split the Request Into Issues
+
+1. Split the request into atomic changes: each one can be reviewed and verified on its own. Group changes only when they cannot work apart. If a requirement is unclear, ask in an issue before you start.
+2. Create one issue for each change, in the order you will do them:
+   - **Title:** an imperative summary, such as `Add the theme colors`.
+   - **Body:** what to change, why, and how to verify it.
+   - **Labels:** reuse the existing ones (`gh label list`). Do not create labels or milestones.
+
+### 3. Create the Branch
+
+Create one branch for the whole plan from an up-to-date `main`. Name it `<type>/<slug>` with a [Conventional Commits](https://www.conventionalcommits.org/) type:
+
+```bash
+git switch main && git pull
+git switch -c feat/dark-theme
+```
+
+If your work depends on a pull request that is not merged yet, ask before you start.
+
+### 4. Deliver Each Issue
+
+Take the open issues from the lowest number, one at a time:
+
+1. Make only the change of that issue. Add or update the tests, and update the README when the behavior or the options of the command change.
+2. Run the checks:
+
+   ```bash
+   pnpm build
+   pnpm lint+fmt:check
+   pnpm test
+   ```
+
+   `pnpm lint+fmt:fix` fixes most lint problems and formats every file for you.
+
+3. Commit the change with a Conventional Commits message, and push it right away. The interactive prompt writes the message for you:
+
+   ```bash
+   pnpm commit
+   git push -u origin HEAD
+   ```
+
+4. After the first push, open a draft pull request for the whole plan. Its title becomes the commit message on `main`, so write it in the Conventional Commits format. List every issue of the plan in the body:
+
+   ```bash
+   gh pr create --draft --title "feat: ✨ add a dark theme" --body-file pr.md
+   ```
+
+   ```markdown
+   Closes #12
+   Closes #13
+   ```
+
+5. Close the issue with the commit that did it:
+
+   ```bash
+   gh issue close N --comment "Done in $(git rev-parse --short HEAD)."
+   ```
+
+If you find more work, create a new issue for it, and add `Closes #N` for it to the pull request. Then continue with the next open issue of the plan.
+
+### 5. Finish the Plan
+
+When every issue of the plan is closed:
+
+1. Run all the checks again, and wait for them on GitHub:
+
+   ```bash
+   gh pr checks --watch
+   ```
+
+2. Mark the pull request as ready, then watch the checks again, because marking it ready can start more of them:
+
+   ```bash
+   gh pr ready
+   gh pr checks --watch
+   ```
+
+3. Do not merge the pull request: a maintainer reviews it and squash-merges it.
+4. After the merge, update `main` and delete your branch:
+
+   ```bash
+   git switch main && git pull
+   git branch -D feat/dark-theme
+   ```
+
+The Git hooks check your work at each step: the staged files are linted, formatted, and spell-checked before each commit, and Commitlint checks the commit message. The full lint and the tests run in CI only, so run them before you push.
+
+## Pull Request Checklist
+
+- [ ] Each change of the pull request has its own issue, and the body has `Closes #N` for each one.
+- [ ] `pnpm build`, `pnpm lint+fmt:check`, and `pnpm test` pass.
+- [ ] New features and bug fixes have tests.
+- [ ] Each commit message and the pull request title follow the Conventional Commits format.
+- [ ] New and changed exports have JSDoc comments.
+- [ ] The README describes any change to the commands or their options.
+- [ ] New dependencies are needed, reviewed and locked (DP-1, DP-2).
+
+## License
+
+By contributing, you agree that your contributions are licensed under the [MIT License](./LICENSE) of this repository.
