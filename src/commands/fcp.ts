@@ -1,5 +1,5 @@
 /**
- * @file The `rites copyf` command: copies source files or folders, given as
+ * @file The `rites fcp` command: copies source files or folders, given as
  * paths or glob patterns, or as `npm:` paths inside installed packages, into
  * each target folder. Writes to the file system, creating the target folders
  * when they are missing.
@@ -31,10 +31,10 @@ const NPM_PREFIX = 'npm:';
 const PACKAGE_NAME_REGEX = /^(?:@[\w.~-]+\/)?[\w~-][\w.~-]*$/u;
 
 /**
- * The help text of the `copyf` command.
+ * The help text of the `fcp` command.
  */
-export const COPYF_HELP: string = [
-  'Usage: rites copyf --from <source>... --to <folder>...',
+export const FCP_HELP: string = [
+  'Usage: rites fcp --from <source>... --to <folder>...',
   '',
   'Copies each source file or folder into each target folder.',
   'Sources and targets are paths or glob patterns, relative to the current folder.',
@@ -365,12 +365,12 @@ export async function copyFiles(
 }
 
 /**
- * Runs the `copyf` command with its arguments, and prints each copy.
+ * Runs the `fcp` command with its arguments, and prints each copy.
  *
- * @param args - The arguments after `copyf`.
+ * @param args - The arguments after `fcp` (or its alias `copyf`).
  * @returns The exit code.
  */
-export async function runCopyf(args: readonly string[]): Promise<number> {
+export async function runFcp(args: readonly string[]): Promise<number> {
   const { values } = parseArgs({
     args: [...args],
     options: {
@@ -381,7 +381,7 @@ export async function runCopyf(args: readonly string[]): Promise<number> {
   });
 
   if (values.help === true) {
-    print(COPYF_HELP);
+    print(FCP_HELP);
 
     return 0;
   }
@@ -390,7 +390,7 @@ export async function runCopyf(args: readonly string[]): Promise<number> {
   const to = values.to ?? [];
 
   if (from.length === 0 || to.length === 0) {
-    printError(`rites copyf: --from and --to are required.\n\n${COPYF_HELP}`);
+    printError(`rites fcp: --from and --to are required.\n\n${FCP_HELP}`);
 
     return 1;
   }
@@ -398,7 +398,7 @@ export async function runCopyf(args: readonly string[]): Promise<number> {
   const operations = await copyFiles(from, to);
 
   if (operations.length === 0) {
-    printWarning('rites copyf: no source or target folder matched.');
+    printWarning('rites fcp: no source or target folder matched.');
 
     return 0;
   }

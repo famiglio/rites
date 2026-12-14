@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
 import { runConfigs } from './commands/configs.js';
-import { runCopyf } from './commands/copyf.js';
+import { runFcp } from './commands/fcp.js';
 import { runSettings } from './commands/settings.js';
 import { runSkills } from './commands/skills.js';
 import { runWorkspace } from './commands/workspace.js';
@@ -21,7 +21,9 @@ const COMMANDS: ReadonlyMap<
   (args: readonly string[]) => Promise<number>
 > = new Map([
   ['configs', runConfigs],
-  ['copyf', runCopyf],
+  // The old name of fcp, kept so that existing scripts still work.
+  ['copyf', runFcp],
+  ['fcp', runFcp],
   ['settings', runSettings],
   ['skills', runSkills],
   ['workspace', runWorkspace],
@@ -64,7 +66,7 @@ function helpText(info: PackageInfo): string {
     '',
     'Commands:',
     '  configs             Validate .coderabbit.yaml or the Renovate configuration',
-    '  copyf               Copy files or folders into folders',
+    '  fcp                 Copy files or folders into folders (alias: copyf)',
     '  settings ruleset    Show, write or apply the ruleset and GitHub settings',
     '  skills              Validate Agent Skills against the specification',
     '  workspace review    Review the whole repository with CodeRabbit',

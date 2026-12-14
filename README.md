@@ -34,20 +34,20 @@ pnpm exec rites configs renovate --validate   # the Renovate configuration
 - `renovate` runs `renovate-config-validator --strict` with `pnpm dlx`, which downloads Renovate, and allows the install scripts of `core-js-pure`, `dtrace-provider`, `protobufjs` and `re2`. It needs pnpm.
 - It stops with an error when the program it needs is not installed.
 
-### `rites copyf`
+### `rites fcp`
 
 Copies each source file or folder into each target folder. Sources and targets are paths or glob patterns, relative to the current folder. Repeat `--from` (`-f`) and `--to` (`-t`) for more of them.
 
 ```sh
-pnpm exec rites copyf --from LICENSE --to 'packages/*'
-pnpm exec rites copyf -f .editorconfig -f .gitattributes -t packages/a -t packages/b
+pnpm exec rites fcp --from LICENSE --to 'packages/*'
+pnpm exec rites fcp -f .editorconfig -f .gitattributes -t packages/a -t packages/b
 ```
 
 A source can also come from an installed package: `npm:<package>/<path>`, where the path can be a glob pattern. The package is found the way Node.js finds an import from the current folder, and the path does not need to be in the package's `exports`.
 
 ```sh
-pnpm exec rites copyf -f npm:@famiglio/eslint-plugin/package.json -t tmp/
-pnpm exec rites copyf -f 'npm:@famiglio/ide-config/vscode/*.json' -t .vscode
+pnpm exec rites fcp -f npm:@famiglio/eslint-plugin/package.json -t tmp/
+pnpm exec rites fcp -f 'npm:@famiglio/ide-config/vscode/*.json' -t .vscode
 ```
 
 - A target folder that does not exist is created, and files already in it are replaced.
@@ -56,6 +56,7 @@ pnpm exec rites copyf -f 'npm:@famiglio/ide-config/vscode/*.json' -t .vscode
 - An `npm:` source whose package is not installed, or whose path leaves the package folder, is an error.
 - Two sources with the same name in one target folder are an error.
 - A folder is never copied into itself.
+- `rites copyf`, the old name of the command, still works with the same options.
 
 ### `rites settings ruleset`
 

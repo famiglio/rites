@@ -1,5 +1,5 @@
 /**
- * @file Tests of the `rites copyf` command: copying files and folders by path
+ * @file Tests of the `rites fcp` command: copying files and folders by path
  * by glob pattern and by `npm:` path inside an installed package, the errors it reports, and its exit codes. Each test
  * works in its own folder in the system's temporary folder.
  */
@@ -19,7 +19,7 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { copyFiles, runCopyf } from '../src/commands/copyf.js';
+import { copyFiles, runFcp } from '../src/commands/fcp.js';
 
 /**
 The folder of the running test, in the system's temporary folder.
@@ -50,7 +50,7 @@ async function read(relativePath: string): Promise<string> {
 }
 
 beforeEach(async () => {
-  temp.root = await mkdtemp(path.join(tmpdir(), 'rites-copyf-'));
+  temp.root = await mkdtemp(path.join(tmpdir(), 'rites-fcp-'));
 });
 
 afterEach(async () => {
@@ -265,13 +265,13 @@ describe('copyFiles with npm: sources', () => {
   });
 });
 
-describe('runCopyf', () => {
+describe('runFcp', () => {
   it('copies and prints each copy', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     await write('a.txt', 'a');
 
-    const code = await runCopyf([
+    const code = await runFcp([
       '-f',
       path.join(temp.root, 'a.txt'),
       '--to',
@@ -289,28 +289,28 @@ describe('runCopyf', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     expect(
-      await runCopyf(['-f', path.join(temp.root, '*.none'), '-t', temp.root]),
+      await runFcp(['-f', path.join(temp.root, '*.none'), '-t', temp.root]),
     ).toBe(0);
     expect(warn).toHaveBeenCalledWith(
-      'rites copyf: no source or target folder matched.',
+      'rites fcp: no source or target folder matched.',
     );
   });
 
   it('exits with 1 when --from or --to is missing', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(await runCopyf(['-f', 'a.txt'])).toBe(1);
+    expect(await runFcp(['-f', 'a.txt'])).toBe(1);
     expect(error.mock.calls[0]?.[0]).toContain('--from and --to are required');
   });
 
   it('prints its help with --help', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
-    expect(await runCopyf(['--help'])).toBe(0);
-    expect(log.mock.calls[0]?.[0]).toContain('Usage: rites copyf');
+    expect(await runFcp(['--help'])).toBe(0);
+    expect(log.mock.calls[0]?.[0]).toContain('Usage: rites fcp');
   });
 
   it('rejects an unknown option', async () => {
-    await expect(runCopyf(['--nope'])).rejects.toThrow(/Unknown option/u);
+    await expect(runFcp(['--nope'])).rejects.toThrow(/Unknown option/u);
   });
 });
