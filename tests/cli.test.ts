@@ -52,10 +52,26 @@ describe('main', () => {
     await expect(main(['--nope'])).rejects.toThrow(/Unknown option/u);
   });
 
-  it('runs the copyf command with the arguments after its name', async () => {
+  it('runs the fcp command with the arguments after its name', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    expect(await main(['fcp', '--help'])).toBe(0);
+    expect(log.mock.calls[0]?.[0]).toContain('Usage: rites fcp');
+  });
+
+  it('keeps copyf as an alias of fcp', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     expect(await main(['copyf', '--help'])).toBe(0);
-    expect(log.mock.calls[0]?.[0]).toContain('Usage: rites copyf');
+    expect(log.mock.calls[0]?.[0]).toContain('Usage: rites fcp');
+  });
+
+  it('lists fcp and its alias in the help', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    expect(await main(['--help'])).toBe(0);
+    expect(log.mock.calls.at(-1)?.[0]).toContain(
+      'fcp                 Copy files or folders into folders (alias: copyf)',
+    );
   });
 });
