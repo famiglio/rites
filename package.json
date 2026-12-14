@@ -61,6 +61,7 @@
     "lint+fmt:fix": "pnpm run lint:fix && pnpm run fmt:fix",
     "prepare": "pnpm run .cmd:lefthook install",
     "preview:pack": "pnpm pack --dry-run",
+    "release:version": "changeset version && pnpm run fmt:fix",
     "rites": "pnpm run .cmd:rites",
     "test": "pnpm run .cmd:vitest run",
     "test:coverage": "pnpm run .cmd:vitest run --coverage",
@@ -75,6 +76,8 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.2.0",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/json": "^2.1.2",
