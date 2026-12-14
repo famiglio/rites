@@ -1,5 +1,11 @@
 # @famiglio/rites
 
+## 0.6.0
+
+### Minor Changes
+
+- [#55](https://github.com/famiglio/rites/pull/55) [`95d8683`](https://github.com/famiglio/rites/commit/95d86834cd2c14bb63ad5b2ce9a8d24ee5926759) Thanks [@dcdavidev](https://github.com/dcdavidev)! - `rites configs coderabbit --create` writes a basic `.coderabbit.yaml` in the current folder, with the project's standards as review guidelines. It never replaces an existing file.
+
 ## 0.5.0
 
 ### Minor Changes
