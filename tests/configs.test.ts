@@ -1,7 +1,7 @@
 /**
  * @file Tests of the `rites configs` command: the help, the usage errors, a
- * missing CodeRabbit CLI, and the exit code and arguments of the validator,
- * with a fake `coderabbit` on the `PATH`.
+ * missing validator, and the exit code and arguments of the validators, with
+ * a fake `coderabbit` and `pnpm` on the `PATH`.
  */
 
 import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -25,7 +25,7 @@ describe('runConfigs', () => {
 
     expect(await runConfigs(['--help'])).toBe(0);
     expect(log.mock.calls[0]?.[0]).toContain(
-      'Usage: rites configs coderabbit --validate',
+      'Usage: rites configs <coderabbit | renovate> --validate',
     );
   });
 
@@ -54,27 +54,37 @@ describe('runConfigs', () => {
     );
   });
 
+  it('names pnpm when it is not installed', async () => {
+    vi.stubEnv('PATH', '');
+
+    await expect(runConfigs(['renovate', '--validate'])).rejects.toThrow(
+      'configs renovate needs pnpm, which is not installed.',
+    );
+  });
+
   it('is a command of rites', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     expect(await main(['configs', '--help'])).toBe(0);
-    expect(log.mock.calls[0]?.[0]).toContain('Usage: rites configs coderabbit');
+    expect(log.mock.calls[0]?.[0]).toContain('Usage: rites configs');
   });
 });
 
 describe.skipIf(process.platform === 'win32')(
-  'runConfigs with a fake CodeRabbit CLI',
+  'runConfigs with fake validators',
   () => {
     let folder = '';
 
     beforeEach(async () => {
       folder = await mkdtemp(path.join(tmpdir(), 'rites-configs-'));
-      // Records its arguments and folder, and exits with FAKE_EXIT.
-      await writeFile(
-        path.join(folder, 'coderabbit'),
-        '#!/bin/sh\nif [ "$1" = "--version" ]; then exit 0; fi\nprintf "%s|%s" "$*" "$PWD" > "$FAKE_LOG"\nexit "${FAKE_EXIT:-0}"\n',
-      );
-      await chmod(path.join(folder, 'coderabbit'), 0o755);
+      // Each records its arguments and folder, and exits with FAKE_EXIT.
+      for (const program of ['coderabbit', 'pnpm']) {
+        await writeFile(
+          path.join(folder, program),
+          '#!/bin/sh\nif [ "$1" = "--version" ]; then exit 0; fi\nprintf "%s|%s" "$*" "$PWD" > "$FAKE_LOG"\nexit "${FAKE_EXIT:-0}"\n',
+        );
+        await chmod(path.join(folder, program), 0o755);
+      }
       vi.stubEnv('PATH', folder);
       vi.stubEnv('FAKE_LOG', path.join(folder, 'calls.log'));
       vi.spyOn(process, 'cwd').mockReturnValue(folder);
@@ -91,10 +101,18 @@ describe.skipIf(process.platform === 'win32')(
       );
     });
 
+    it('runs renovate-config-validator --strict through pnpm dlx', async () => {
+      expect(await runConfigs(['renovate', '--validate'])).toBe(0);
+      expect(await readFile(path.join(folder, 'calls.log'), 'utf8')).toBe(
+        `dlx --allow-build=core-js-pure,dtrace-provider,protobufjs,re2 --package renovate renovate-config-validator --strict|${folder}`,
+      );
+    });
+
     it('exits with the exit code of the validator', async () => {
       vi.stubEnv('FAKE_EXIT', '1');
 
       expect(await runConfigs(['coderabbit', '--validate'])).toBe(1);
+      expect(await runConfigs(['renovate', '--validate'])).toBe(1);
     });
   },
 );
