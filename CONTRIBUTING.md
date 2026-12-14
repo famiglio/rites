@@ -11,7 +11,7 @@ Thank you for helping improve rites. This guide explains how to propose a change
 
 ## Set Up the Repository
 
-You need Node.js (the version in `.nvmrc`), pnpm (the version in the `packageManager` field of `package.json`), Git, and the [GitHub CLI](https://cli.github.com/) (`gh`), logged in with `gh auth login`.
+You need Node.js (the version in `.nvmrc`), pnpm (the version in the `packageManager` field of `package.json`), Git, and the [GitHub CLI](https://cli.github.com/) (`gh`), logged in with `gh auth login`. `pnpm validate:configs` also needs the [CodeRabbit CLI](https://docs.coderabbit.ai/cli), with no login.
 
 ```bash
 git clone https://github.com/YOUR-USERNAME/rites.git
