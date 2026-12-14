@@ -19,7 +19,7 @@ pnpm exec rites --help    # show the help
 pnpm exec rites --version # show the version
 ```
 
-In a terminal, `rites` starts with a "Rites" header and colors its output: purple for normal output, green for success, orange for warnings and red for errors. Piped or redirected output has no header and no color. `NO_COLOR` turns the colors off, and `FORCE_COLOR` turns them on.
+In a terminal, `rites` starts with a "Rites" header and colors its output: purple for normal output, green for success, orange for warnings and red for errors. Piped or redirected output has no header and no color. `NO_COLOR` turns the colors off, and `FORCE_COLOR` turns them on. [`.env.example`](./.env.example) lists every environment variable that `rites` reads.
 
 ### `rites copyf`
 
