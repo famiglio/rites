@@ -1,5 +1,11 @@
 # @famiglio/rites
 
+## 0.5.0
+
+### Minor Changes
+
+- [#52](https://github.com/famiglio/rites/pull/52) [`9d0f31c`](https://github.com/famiglio/rites/commit/9d0f31cb54983001794e50658685326133be77fd) Thanks [@dcdavidev](https://github.com/dcdavidev)! - `rites copyf` is now `rites fcp`, with the same options. `rites copyf` still works as an alias, so scripts that call it need no change.
+
 ## 0.4.0
 
 ### Minor Changes
