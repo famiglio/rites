@@ -71,6 +71,7 @@
     "validate:configs": "pnpm run \"/^validate:config:/\""
   },
   "dependencies": {
+    "figlet": "^1.13.0",
     "yaml": "^2.9.1"
   },
   "devDependencies": {

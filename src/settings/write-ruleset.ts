@@ -37,6 +37,10 @@ export interface WriteRulesetOptions {
   */
   log: (message: string) => void;
   /**
+  Prints a success, such as an up-to-date file. Defaults to `log`.
+  */
+  success?: (message: string) => void;
+  /**
   Prints a warning.
   */
   warn: (message: string) => void;
@@ -253,6 +257,7 @@ export async function writeRulesetFile(
   options: WriteRulesetOptions,
 ): Promise<WriteRulesetResult> {
   const { root, write, log, warn } = options;
+  const success = options.success ?? log;
   const file = path.join(root, RULESET_FILE);
   const built = buildRuleset(await readWorkflows(root));
 
@@ -284,7 +289,7 @@ export async function writeRulesetFile(
   const text = format === undefined ? json : await format(json, file);
 
   if (text === currentText) {
-    log(`${RULESET_FILE} is up to date.`);
+    success(`${RULESET_FILE} is up to date.`);
 
     return { isUpToDate: true };
   }
@@ -300,6 +305,7 @@ export async function writeRulesetFile(
   if (write) {
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, text);
+    success(`\nWrote ${RULESET_FILE}.`);
   }
 
   return { isUpToDate: false };

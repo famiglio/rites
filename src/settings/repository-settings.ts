@@ -87,6 +87,10 @@ export interface RepositorySettingsOptions {
   */
   log: (message: string) => void;
   /**
+  Prints a success, such as the applied rules. Defaults to `log`.
+  */
+  success?: (message: string) => void;
+  /**
   Prints a warning.
   */
   warn: (message: string) => void;
@@ -460,6 +464,7 @@ export function applyRepositorySettings(
   options: RepositorySettingsOptions,
 ): void {
   const { apply, gh, git, cwd, log, warn } = options;
+  const success = options.success ?? log;
   const rulesetFile = options.rulesetFile ?? RULESET_FILE;
   const view = (field: string, jq: string): string =>
     gh(['repo', 'view', '--json', field, '--jq', jq]);
@@ -659,7 +664,7 @@ export function applyRepositorySettings(
   );
 
   try {
-    log(
+    success(
       `Done. The rules on ${branch}:\n${gh(['api', `repos/${repo}/rules/branches/${branch}`, '--jq', '.[].type'])}`,
     );
   } catch (error: unknown) {
