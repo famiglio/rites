@@ -1,7 +1,7 @@
 /**
- * @file Runs `gh` and `git` without a shell, with an array of arguments
- * (IV-7), so that the commands work on Linux, macOS and Windows, and checks
- * that they are installed before a command uses them.
+ * @file Runs `gh`, `git` and `coderabbit` without a shell, with an array of
+ * arguments (IV-7), so that the commands work on Linux, macOS and Windows,
+ * and checks that they are installed before a command uses them.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -15,12 +15,13 @@ export type Runner = (args: readonly string[], input?: string) => string;
 /**
  * The programs that `rites` runs.
  */
-export type Program = 'gh' | 'git';
+export type Program = 'coderabbit' | 'gh' | 'git';
 
 /**
  * How to install each program, for the error when it cannot run.
  */
 const INSTALL_HINTS: Readonly<Record<Program, string>> = {
+  coderabbit: 'Install the CodeRabbit CLI from https://docs.coderabbit.ai/cli.',
   gh: 'Install the GitHub CLI from https://cli.github.com.',
   git: 'Install Git.',
 };
@@ -65,6 +66,32 @@ export function runProgram(
 
   // Remove only the final line break: a path can start or end with a space.
   return result.stdout.replace(/\r?\n$/u, '');
+}
+
+/**
+ * Runs a program with its output shown in the terminal, such as a validator
+ * that prints its own report.
+ *
+ * @param program - The program to run.
+ * @param args - Its arguments.
+ * @param cwd - The folder to run it in.
+ * @returns Its exit code, or 1 when a signal stopped it.
+ * @throws {Error} When the program cannot start.
+ */
+export function runProgramInTerminal(
+  program: Program,
+  args: readonly string[],
+  cwd: string,
+): number {
+  const result = spawnSync(program, args, { cwd, stdio: 'inherit' });
+
+  if (result.error !== undefined) {
+    throw new Error(`Cannot run ${program}. ${INSTALL_HINTS[program]}`, {
+      cause: result.error,
+    });
+  }
+
+  return result.status ?? 1;
 }
 
 /**

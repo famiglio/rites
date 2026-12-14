@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
+import { runConfigs } from './commands/configs.js';
 import { runCopyf } from './commands/copyf.js';
 import { runSettings } from './commands/settings.js';
 import { print, printError, printHeader } from './output.js';
@@ -17,6 +18,7 @@ const COMMANDS: ReadonlyMap<
   string,
   (args: readonly string[]) => Promise<number>
 > = new Map([
+  ['configs', runConfigs],
   ['copyf', runCopyf],
   ['settings', runSettings],
 ]);
@@ -57,12 +59,13 @@ function helpText(info: PackageInfo): string {
     'Usage: rites [options] <command>',
     '',
     'Commands:',
-    '  copyf             Copy files or folders into folders',
-    '  settings ruleset  Show, write or apply the ruleset and GitHub settings',
+    '  configs coderabbit  Validate .coderabbit.yaml with the CodeRabbit CLI',
+    '  copyf               Copy files or folders into folders',
+    '  settings ruleset    Show, write or apply the ruleset and GitHub settings',
     '',
     'Options:',
-    '  -h, --help        Show this help',
-    '  -v, --version     Show the version',
+    '  -h, --help          Show this help',
+    '  -v, --version       Show the version',
     '',
     'Run "rites <command> --help" for the options of a command.',
   ].join('\n');

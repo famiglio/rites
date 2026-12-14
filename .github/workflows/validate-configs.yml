@@ -43,6 +43,15 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Lefthook and Renovate (validate:config:*).
+      # Pinned: Renovate does not update it (DP-13). The installer checks the
+      # signature and checksum of the release before it installs it.
+      - name: Install the CodeRabbit CLI
+        env:
+          CODERABBIT_VERSION: 0.9.9
+        run: |
+          curl -fsSL https://cli.coderabbit.ai/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      # CodeRabbit, Lefthook and Renovate (validate:config:*).
       - name: Validate configs
         run: pnpm validate:configs
