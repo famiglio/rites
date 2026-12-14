@@ -1,5 +1,11 @@
 # @famiglio/rites
 
+## 0.4.0
+
+### Minor Changes
+
+- [#49](https://github.com/famiglio/rites/pull/49) [`55e1d91`](https://github.com/famiglio/rites/commit/55e1d91b85b9a0e5afc2693f3637b6d37337a81a) Thanks [@dcdavidev](https://github.com/dcdavidev)! - New `rites workspace review [-- <options>]`: reviews the whole repository with the CodeRabbit CLI, as famiglio/spellbook's `review-workspace.ts` does. It finds the root commit of `HEAD`, runs `coderabbit review --base-commit <root>` with the options after `--`, and exits with the exit code of `coderabbit`.
+
 ## 0.3.0
 
 ### Minor Changes
