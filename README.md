@@ -15,8 +15,8 @@ pnpm add -D @famiglio/rites
 ## Usage
 
 ```sh
-rites --help    # show the help
-rites --version # show the version
+pnpm exec rites --help    # show the help
+pnpm exec rites --version # show the version
 ```
 
 ## Development
