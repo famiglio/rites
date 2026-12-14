@@ -24,15 +24,16 @@ Replace `YOUR-USERNAME` with your GitHub username if you work on a fork. `pnpm i
 
 ## Work in Issues
 
-Every change is planned as GitHub issues before any file is edited, and delivered issue by issue on one branch and one pull request. The issues hold the plan and the progress, so anyone can resume the work if it stops halfway.
+Every change is planned as GitHub issues before any file is edited, and delivered issue by issue on one branch and one pull request, as the [issue workflow standard](./docs/standards/issue-workflow.md) says. The issues hold the plan and the progress, so anyone can resume the work if it stops halfway.
 
-| Where        | What it holds                                              |
-| ------------ | ---------------------------------------------------------- |
-| Issues       | The plan: one issue for each change, with its verification |
-| Branch       | The commits, pushed after each issue                       |
-| Pull request | The whole plan: `Closes #N` for each issue, and the checks |
+| Where        | What it holds                                                                    |
+| ------------ | -------------------------------------------------------------------------------- |
+| Plan issue   | The goal, and a task list with one step issue per line, ticked as each is pushed |
+| Step issues  | One change each, with its verification                                           |
+| Branch       | The commits, pushed after each step                                              |
+| Pull request | `Closes #N` for each step it delivers, a link to the plan, and the checks        |
 
-An issue is closed when its change is committed and pushed. The pull request is merged later, by a maintainer.
+An issue stays open until the pull request that delivers it is merged: `Closes #N` closes it then. Never close an issue by hand while its change is not on `main`.
 
 ### 1. Check the State
 
@@ -46,30 +47,31 @@ gh issue list --state open --json number,title,labels
 
 Ignore issues labeled `blocked`, and issues that a tool manages, such as the Renovate dependency dashboard.
 
-If open issues of your plan exist, finish them first: never start a new plan while one is in progress. Switch to the branch of their draft pull request, pull it, and continue with the lowest-numbered open issue at [step 4](#4-deliver-each-issue). Only a maintainer can drop an issue, by closing it or labeling it `blocked`.
+If a plan is in progress, finish it first: never start a new plan while one is open. Switch to the branch of its draft pull request, pull it, and continue with the first unticked step at [step 4](#4-deliver-each-issue). Only a maintainer can drop an issue, by closing it or labeling it `blocked`.
 
-### 2. Split the Request Into Issues
+### 2. Plan the Request in Issues
 
 1. Split the request into atomic changes: each one can be reviewed and verified on its own. Group changes only when they cannot work apart. If a requirement is unclear, ask in an issue before you start.
-2. Create one issue for each change, in the order you will do them:
+2. Create one issue for each change with the **Task** template, in the order you will do them:
    - **Title:** an imperative summary, such as `Add the theme colors`.
    - **Body:** what to change, why, and how to verify it.
    - **Labels:** reuse the existing ones (`gh label list`). Do not create labels or milestones.
+3. When the request takes more than one step, create a plan issue with the **Plan** template. Its task list links each step issue, such as `- [ ] #13`, and each step issue names the plan in **Part of**. A request of one step needs no plan: its task issue is enough.
 
 ### 3. Create the Branch
 
-Create one branch for the whole plan from an up-to-date `main`. Name it `<type>/<slug>` with a [Conventional Commits](https://www.conventionalcommits.org/) type:
+Create one branch for the whole plan from an up-to-date `main`. Name it `<type>/<issue>-<slug>`, with a [Conventional Commits](https://www.conventionalcommits.org/) type and the number of the plan issue, or of the task issue when there is no plan:
 
 ```bash
 git switch main && git pull
-git switch -c feat/dark-theme
+git switch -c feat/12-dark-theme
 ```
 
 If your work depends on a pull request that is not merged yet, ask before you start.
 
 ### 4. Deliver Each Issue
 
-Take the open issues from the lowest number, one at a time:
+Take the steps in the order of the plan, one at a time:
 
 1. Make only the change of that issue. Add or update the tests, and update the README when the behavior or the options of the command change.
 2. Run the checks:
@@ -89,28 +91,25 @@ Take the open issues from the lowest number, one at a time:
    git push -u origin HEAD
    ```
 
-4. After the first push, open a draft pull request for the whole plan. Its title becomes the commit message on `main`, so write it in the Conventional Commits format. List every issue of the plan in the body:
+4. Tick the box of the issue in the plan issue. Leave the issue open: the merge closes it.
+5. After the first push, open a draft pull request. Its title becomes the commit message on `main`, so write it in the Conventional Commits format. Fill in the [pull request template](./.github/PULL_REQUEST_TEMPLATE.md): the plan, `Closes #N` for every issue the branch delivers, why, what changed, and the checks you ran. Write it in a file, then pass it to `gh`:
 
    ```bash
    gh pr create --draft --title "feat: ✨ add a dark theme" --body-file pr.md
    ```
 
    ```markdown
-   Closes #12
+   Plan: #12
+
    Closes #13
+   Closes #14
    ```
 
-5. Close the issue with the commit that did it:
-
-   ```bash
-   gh issue close N --comment "Done in $(git rev-parse --short HEAD)."
-   ```
-
-If you find more work, create a new issue for it, and add `Closes #N` for it to the pull request. Then continue with the next open issue of the plan.
+If you find more work, create a new issue for it, link it from the plan, and add `Closes #N` for it to the pull request. Then continue with the next step of the plan.
 
 ### 5. Finish the Plan
 
-When every issue of the plan is closed:
+When every step of the plan is ticked:
 
 1. Run all the checks again, and wait for them on GitHub:
 
@@ -125,19 +124,19 @@ When every issue of the plan is closed:
    gh pr checks --watch
    ```
 
-3. Do not merge the pull request: a maintainer reviews it and squash-merges it.
+3. Do not merge the pull request: a maintainer reviews it and squash-merges it, and the merge closes its issues.
 4. After the merge, update `main` and delete your branch:
 
    ```bash
    git switch main && git pull
-   git branch -D feat/dark-theme
+   git branch -D feat/12-dark-theme
    ```
 
 The Git hooks check your work at each step: the staged files are linted, formatted, and spell-checked before each commit, and Commitlint checks the commit message. The full lint and the tests run in CI only, so run them before you push.
 
 ## Pull Request Checklist
 
-- [ ] Each change of the pull request has its own issue, and the body has `Closes #N` for each one.
+- [ ] Each change of the pull request has its own issue, and the body links the plan and has `Closes #N` for each one.
 - [ ] `pnpm build`, `pnpm lint+fmt:check`, and `pnpm test` pass.
 - [ ] New features and bug fixes have tests.
 - [ ] Each commit message and the pull request title follow the Conventional Commits format.
