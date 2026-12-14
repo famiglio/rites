@@ -140,7 +140,7 @@ The [Release Package](./.github/workflows/release-package.yml) workflow runs aft
 
 1. With changesets in `.changeset/`, it opens or updates the version pull request, `chore(release): ♻️ version package`, which runs `pnpm release:version`: it bumps the version in `package.json` and writes `CHANGELOG.md` (RL-5).
 2. A maintainer reviews and squash-merges that pull request.
-3. The version then has no `v<version>` tag, so the workflow waits for a maintainer to approve the `npm` environment (RL-15). It then publishes `@famiglio/rites` with trusted publishing and provenance (RL-11), and creates the tag and the GitHub release (RL-9).
+3. No changeset is pending any more, and the version has no `v<version>` tag, so the workflow waits for a maintainer to approve the `npm` environment (RL-15). It then publishes `@famiglio/rites` with trusted publishing and provenance (RL-11), and creates the tag and the GitHub release (RL-9).
 
 The workflow needs, in the repository settings:
 
