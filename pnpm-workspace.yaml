@@ -1,5 +1,6 @@
 allowBuilds:
   lefthook: true
+  esbuild: true
 
 allowedDeprecatedVersions:
   mvdan-sh: 0.10.1
