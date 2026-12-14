@@ -5,9 +5,6 @@ allowedDeprecatedVersions:
   mvdan-sh: 0.10.1
 
 minimumReleaseAge: 1440
-minimumReleaseAgeExclude:
-  # Famiglio's own release, checked by hand (DP-13). Remove after 2026-12-12.
-  - '@famiglio/*'
 
 publicHoistPattern:
   - '*prettier-plugin-*'
