@@ -2,10 +2,11 @@
 #
 # 1. With changesets in .changeset/, opens or updates the version pull request.
 #    A GitHub App opens it, so the required checks run on it.
-# 2. When the version in package.json has no v<version> tag yet, that is, after
-#    the version pull request is merged, waits for a person's approval in the
-#    `npm` environment (RL-15). It then publishes with trusted publishing and
-#    provenance (RL-11), and tags the release (RL-9).
+# 2. When no changeset is pending and the version in package.json has no
+#    v<version> tag yet, that is, after the version pull request is merged,
+#    waits for a person's approval in the `npm` environment (RL-15). It then
+#    publishes with trusted publishing and provenance (RL-11), and tags the
+#    release (RL-9).
 name: Release Package
 
 on:
@@ -109,7 +110,14 @@ jobs:
             }
             console.log(manifest.version);
           ")
-          if git ls-remote --exit-code --tags origin "refs/tags/v${version}" > /dev/null; then
+          # Changesets still in .changeset/ belong to a version pull request
+          # that is not merged yet: the version in package.json is not the
+          # next release.
+          pending=$(find .changeset -maxdepth 1 -name '*.md' ! -name README.md | wc -l)
+          if [ "$pending" -gt 0 ]; then
+            should_publish=false
+            echo "${pending} changeset(s) wait for the version pull request: nothing to publish."
+          elif git ls-remote --exit-code --tags origin "refs/tags/v${version}" > /dev/null; then
             should_publish=false
             echo "v${version} is already tagged: nothing to publish."
           else
