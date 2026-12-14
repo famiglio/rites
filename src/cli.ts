@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
 import { runCopyf } from './commands/copyf.js';
+import { runSettings } from './commands/settings.js';
 
 /**
  * The commands of `rites`, by name.
@@ -14,7 +15,10 @@ import { runCopyf } from './commands/copyf.js';
 const COMMANDS: ReadonlyMap<
   string,
   (args: readonly string[]) => Promise<number>
-> = new Map([['copyf', runCopyf]]);
+> = new Map([
+  ['copyf', runCopyf],
+  ['settings', runSettings],
+]);
 
 /**
  * The fields of `package.json` that the command prints.
@@ -53,6 +57,7 @@ function helpText(info: PackageInfo): string {
     '',
     'Commands:',
     '  copyf          Copy files or folders into folders',
+    '  settings repo  Show or apply the GitHub settings of the repository',
     '',
     'Options:',
     '  -h, --help     Show this help',
