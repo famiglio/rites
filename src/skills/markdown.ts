@@ -55,13 +55,15 @@ export function splitMarkdown(content: string): MarkdownLines {
 
 /**
  * Lists the lines of the body outside fenced code blocks, with their inline
- * code spans blanked out.
+ * code spans blanked out, unless `shouldKeepCodeSpans` is set.
  *
  * @param markdown - The split file.
+ * @param shouldKeepCodeSpans - Whether to keep the inline code spans.
  * @returns The zero-based index and the text of each prose line.
  */
 export function proseLines(
   markdown: Readonly<MarkdownLines>,
+  shouldKeepCodeSpans = false,
 ): [index: number, text: string][] {
   const result: [number, string][] = [];
   let fence: string | undefined;
@@ -75,7 +77,7 @@ export function proseLines(
       if (fence === undefined) {
         result.push([
           markdown.bodyStart + offset,
-          text.replaceAll(CODE_SPAN, ''),
+          shouldKeepCodeSpans ? text : text.replaceAll(CODE_SPAN, ''),
         ]);
       }
     } else if (fence === undefined) {

@@ -17,8 +17,29 @@ import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 import type { FileProblem } from './check-links.js';
-import { checkSkillLinks } from './check-links.js';
+import { checkSkillLinks, linkedMarkdownFiles } from './check-links.js';
+import type { RequiredValues, Standards } from './famiglio-rules.js';
+import {
+  checkCitedIds,
+  checkFamiglioRules,
+  checkRequiredValues,
+} from './famiglio-rules.js';
 import { splitMarkdown } from './markdown.js';
+
+/**
+ * What to check in a skill besides the specification and the links.
+ */
+export interface SkillCheckOptions extends RequiredValues {
+  /**
+   * The Markdown files whose links are already checked, so that a file that
+   * several skills link is checked once.
+   */
+  checked?: Set<string>;
+  /**
+   * The standards, to check the Famiglio rules.
+   */
+  standards?: Standards;
+}
 
 /**
  * A problem at a line of a `SKILL.md`.
@@ -337,18 +358,21 @@ export function validateSkillText(
 
 /**
  * Reads and checks one skill: the frontmatter and length of its `SKILL.md`,
- * its links, and its references.
+ * its links, its references, the required values, and, with the standards,
+ * the Famiglio rules, with the cited IDs of the files it links.
  *
  * @param file - The absolute path of the `SKILL.md`.
- * @param checked - The Markdown files whose links are already checked, so
- *   that a file that several skills link is checked once.
+ * @param options - The files already checked, the standards, and the
+ *   required values.
  * @returns The problems, sorted by file and line; none when the skill is
  *   valid.
  */
 export function checkSkillFile(
   file: string,
-  checked: Set<string> = new Set(),
+  options: Readonly<SkillCheckOptions> = {},
 ): FileProblem[] {
+  const { checked = new Set<string>(), standards } = options;
+
   if (statSync(file).size > MAX_SKILL_FILE_BYTES) {
     return [
       {
@@ -360,12 +384,32 @@ export function checkSkillFile(
   }
 
   const content = readFileSync(file, 'utf8');
+  const markdown = splitMarkdown(content);
+  // The linked files not yet checked by another skill, for the cited IDs.
+  const linked = linkedMarkdownFiles(file, markdown).filter(
+    (linkedFile) => !checked.has(linkedFile),
+  );
   const problems: FileProblem[] = [
     ...checkSkillText(content, path.basename(path.dirname(file))).map(
       (problem) => ({ file, ...problem }),
     ),
-    ...checkSkillLinks(file, splitMarkdown(content), checked),
+    ...checkSkillLinks(file, markdown, checked),
+    ...checkRequiredValues(file, markdown, options),
   ];
+
+  if (standards !== undefined) {
+    problems.push(...checkFamiglioRules(file, markdown, standards));
+
+    for (const linkedFile of linked) {
+      if (!(statSync(linkedFile).size <= MAX_SKILL_FILE_BYTES)) {
+        continue;
+      }
+
+      const linkedMarkdown = splitMarkdown(readFileSync(linkedFile, 'utf8'));
+
+      problems.push(...checkCitedIds(linkedFile, linkedMarkdown, standards));
+    }
+  }
 
   return problems.toSorted(
     (a, b) => a.file.localeCompare(b.file) || a.line - b.line,

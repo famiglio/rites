@@ -110,6 +110,18 @@ pnpm exec rites skills --validate --ignore-pattern fixtures
 - Each relative link points to a file or folder that exists, in `SKILL.md` and in the Markdown files that it links directly. Links in code blocks and inline code, URLs, anchors and absolute paths are not checked, nor are the links of templates (`*template*.md`), which point to where the template is copied.
 - Each file in the skill's `references/` folder is named in `SKILL.md`.
 - `--ignore-pattern <text>` skips the files whose path contains the text.
+- `--license <id>` and `--author <name>` require that every skill declares this `license` and `metadata.author`.
+
+With `--standards <folder>`, it also checks the rules of the Famiglio documentation standard, against the standards of the folder (each `.md` file but `README.md`), as famiglio/rede's `lint-skills.ts` does:
+
+```sh
+pnpm exec rites skills --validate skills/ --standards standards --license MIT --author famiglio
+```
+
+- `description` says "Use when", and the body has a `#` title and a `## Steps` section, and a `## References` section when the skill has a `references/` folder.
+- `metadata.standard` names a standard of the folder, whose `skills:` lists the skill. Each skill that a standard lists exists next to the checked skills, and names that standard.
+- The block between `<!-- famiglio:requirements:start <id> -->` and `<!-- famiglio:requirements:end -->` holds the requirements of the standard, each on one line.
+- Each requirement ID that the skill, or a Markdown file it links, cites, such as `RL-15`, exists when its prefix is the `prefix` of a standard.
 
 ## Development
 

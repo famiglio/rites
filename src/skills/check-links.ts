@@ -118,6 +118,20 @@ function checkFileLinks(
 }
 
 /**
+ * Lists the Markdown files that exist and that a file links directly.
+ *
+ * @param file - The absolute path of the file.
+ * @param markdown - The split file.
+ * @returns The absolute paths, without duplicates.
+ */
+export function linkedMarkdownFiles(
+  file: string,
+  markdown: Readonly<MarkdownLines>,
+): string[] {
+  return [...new Set(checkFileLinks(file, markdown).linked)];
+}
+
+/**
  * Checks that each file in the `references/` folder of a skill is linked
  * from its `SKILL.md`.
  *

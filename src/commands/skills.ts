@@ -11,13 +11,19 @@ import process from 'node:process';
 import { parseArgs } from 'node:util';
 
 import { print, printError, printSuccess } from '../output.js';
+import type { FileProblem } from '../skills/check-links.js';
+import type { Standards } from '../skills/famiglio-rules.js';
+import {
+  checkStandardSkills,
+  readStandards,
+} from '../skills/famiglio-rules.js';
 import { checkSkillFile, collectSkillFiles } from '../skills/validate-skill.js';
 
 /**
  * The help text of the `skills` command.
  */
 export const SKILLS_HELP: string = [
-  'Usage: rites skills --validate [path ...] [--ignore-pattern <text>]',
+  'Usage: rites skills --validate [path ...] [options]',
   '',
   'Checks each SKILL.md against the Agent Skills specification',
   '(https://agentskills.io/specification): the frontmatter fields, a name',
@@ -31,9 +37,19 @@ export const SKILLS_HELP: string = [
   'A path is a file, a folder or a glob pattern, "." by default. Folders are',
   'searched for SKILL.md files, without node_modules and .git.',
   '',
+  'With --standards, also checks the Famiglio rules: a description that',
+  'says "Use when", a "#" title, "## Steps", "## References" when there is a',
+  'references/ folder, a metadata.standard whose standard lists the skill',
+  'back, the requirement block of that standard, and the requirement IDs',
+  'that the skill and the files it links cite.',
+  '',
   'Options:',
   '  --validate               Check the skills',
   '  --ignore-pattern <text>  Skip the files whose path contains the text',
+  '  --standards <folder>     Check the Famiglio rules against the standards',
+  '                           of the folder',
+  '  --license <id>           Require this license in every skill',
+  '  --author <name>          Require this metadata.author in every skill',
   '  -h, --help               Show this help',
 ].join('\n');
 
@@ -64,6 +80,9 @@ export async function runSkills(args: readonly string[]): Promise<number> {
     options: {
       validate: { type: 'boolean' },
       'ignore-pattern': { type: 'string' },
+      standards: { type: 'string' },
+      license: { type: 'string' },
+      author: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -85,6 +104,10 @@ export async function runSkills(args: readonly string[]): Promise<number> {
   const cwd = process.cwd();
   const ignore = values['ignore-pattern'];
   const targets = positionals.length > 0 ? positionals : ['.'];
+  const standards: Standards | undefined =
+    values.standards === undefined
+      ? undefined
+      : readStandards(path.resolve(cwd, values.standards));
   const files = collectSkillFiles(targets, cwd).filter(
     (file) => ignore === undefined || !file.includes(ignore),
   );
@@ -95,32 +118,45 @@ export async function runSkills(args: readonly string[]): Promise<number> {
     return 1;
   }
 
-  const checked = new Set<string>();
+  const format = (problems: readonly FileProblem[]): string =>
+    problems
+      .map(
+        (problem) =>
+          `${shownPath(cwd, problem.file)}:${problem.line} ${problem.message}`,
+      )
+      .join('\n');
+  const options = {
+    checked: new Set<string>(),
+    ...(standards !== undefined && { standards }),
+    ...(values.license !== undefined && { license: values.license }),
+    ...(values.author !== undefined && { author: values.author }),
+  };
   let invalid = 0;
   let total = 0;
 
   for (const file of files) {
-    const problems = checkSkillFile(file, checked);
+    const problems = checkSkillFile(file, options);
 
     if (problems.length === 0) {
       printSuccess(`OK ${shownPath(cwd, file)}`);
     } else {
       invalid += 1;
       total += problems.length;
-      printError(
-        problems
-          .map(
-            (problem) =>
-              `${shownPath(cwd, problem.file)}:${problem.line} ${problem.message}`,
-          )
-          .join('\n'),
-      );
+      printError(format(problems));
     }
   }
 
-  if (invalid > 0) {
+  const standardProblems =
+    standards === undefined ? [] : checkStandardSkills(standards, files);
+
+  if (standardProblems.length > 0) {
+    total += standardProblems.length;
+    printError(format(standardProblems));
+  }
+
+  if (total > 0) {
     printError(
-      `\nrites skills: ${total} problems in ${invalid} of ${files.length} skills.`,
+      `\nrites skills: ${total} problems, in ${invalid} of ${files.length} skills${standardProblems.length > 0 ? ' and in the standards' : ''}.`,
     );
 
     return 1;

@@ -379,7 +379,7 @@ describe('with files', () => {
       expect(await runSkills(['--validate', 'skills'])).toBe(1);
       expect(error.mock.calls.map(([line]) => line)).toEqual([
         `${path.join('skills', 'other', 'SKILL.md')}:2 name must match the name of its folder (other)`,
-        '\nrites skills: 1 problems in 1 of 2 skills.',
+        '\nrites skills: 1 problems, in 1 of 2 skills.',
       ]);
     });
 
@@ -392,6 +392,54 @@ describe('with files', () => {
       expect(
         await runSkills(['--validate', '--ignore-pattern', 'fixtures']),
       ).toBe(0);
+    });
+
+    it('checks the Famiglio rules with --standards, and the required values', async () => {
+      vi.spyOn(console, 'log').mockImplementation(() => {});
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      await put(
+        root,
+        'standards/releases.md',
+        '---\nprefix: RL\nskills: [do-thing, gone]\n---\n## Requirements\n\n- **RL-1** (must) Release.\n',
+      );
+      await put(
+        root,
+        'skills/do-thing/SKILL.md',
+        skill(
+          [...VALID, 'metadata:', '  standard: releases'],
+          '# Do Thing\n\n[Guide](references/guide.md)\n\n## Steps\n\n## References\n',
+        ),
+      );
+      await put(root, 'skills/do-thing/references/guide.md', 'See RL-7.\n');
+
+      expect(
+        await runSkills([
+          '--validate',
+          'skills',
+          '--standards',
+          'standards',
+          '--license',
+          'MIT',
+        ]),
+      ).toBe(1);
+      expect(error.mock.calls.map(([line]) => line)).toEqual([
+        [
+          `${path.join('skills', 'do-thing', 'references', 'guide.md')}:1 RL-7 does not exist in the releases standard`,
+          `${path.join('skills', 'do-thing', 'SKILL.md')}:1 license must be "MIT"`,
+          `${path.join('skills', 'do-thing', 'SKILL.md')}:7 missing the requirement block of the releases standard. Run \`rites skills --sync --standards standards\`.`,
+        ].join('\n'),
+        `${path.join('standards', 'releases.md')}:1 the skill "gone" does not exist`,
+        '\nrites skills: 4 problems, in 1 of 1 skills and in the standards.',
+      ]);
+    });
+
+    it('stops when the standards folder does not exist', async () => {
+      await put(root, 'skills/do-thing/SKILL.md', skill(VALID));
+
+      await expect(
+        runSkills(['--validate', '--standards', 'missing']),
+      ).rejects.toThrow('does not exist');
     });
 
     it('exits with 1 when no SKILL.md is found', async () => {
