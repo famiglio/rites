@@ -92,6 +92,23 @@ The settings:
 - `--write` and `--apply` cannot run together.
 - It refuses to overwrite a ruleset that also targets other branches, or to choose between two matching rulesets. A matching ruleset that targets every branch (`~ALL`, `refs/heads/*` or `refs/heads/**`) is the exception: it warns, and narrows that ruleset to the default branch.
 
+### `rites skills`
+
+Checks each `SKILL.md` against the [Agent Skills specification](https://agentskills.io/specification), and exits with 1 when a skill is invalid or no `SKILL.md` is found:
+
+```sh
+pnpm exec rites skills --validate # every skill under the current folder
+pnpm exec rites skills --validate skills/ '.claude/skills/*'
+pnpm exec rites skills --validate --ignore-pattern fixtures
+```
+
+- A path is a file, a folder or a glob pattern, `.` by default. Folders are searched for `SKILL.md` files, without `node_modules` and `.git`.
+- The frontmatter holds only `name`, `description`, `license`, `compatibility`, `metadata` and `allowed-tools`.
+- `name` has lowercase letters, digits and single hyphens, at most 64 characters, and equals the name of its folder. `description` is not empty, and has at most 1024 characters.
+- `license` and `allowed-tools` are strings, `compatibility` has 1 to 500 characters, and `metadata` maps names to strings.
+- The body has at most 500 lines, and the file at most 1 MiB.
+- `--ignore-pattern <text>` skips the files whose path contains the text.
+
 ## Development
 
 You need Node.js (the version in [`.nvmrc`](./.nvmrc)), pnpm (the version in the `packageManager` field of [`package.json`](./package.json)) and Git. `pnpm validate:configs` also needs the [CodeRabbit CLI](https://docs.coderabbit.ai/cli).

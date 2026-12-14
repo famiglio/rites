@@ -9,6 +9,7 @@ import { parseArgs } from 'node:util';
 import { runConfigs } from './commands/configs.js';
 import { runCopyf } from './commands/copyf.js';
 import { runSettings } from './commands/settings.js';
+import { runSkills } from './commands/skills.js';
 import { print, printError, printHeader } from './output.js';
 
 /**
@@ -21,6 +22,7 @@ const COMMANDS: ReadonlyMap<
   ['configs', runConfigs],
   ['copyf', runCopyf],
   ['settings', runSettings],
+  ['skills', runSkills],
 ]);
 
 /**
@@ -59,9 +61,10 @@ function helpText(info: PackageInfo): string {
     'Usage: rites [options] <command>',
     '',
     'Commands:',
-    '  configs coderabbit  Validate .coderabbit.yaml with the CodeRabbit CLI',
+    '  configs             Validate .coderabbit.yaml or the Renovate configuration',
     '  copyf               Copy files or folders into folders',
     '  settings ruleset    Show, write or apply the ruleset and GitHub settings',
+    '  skills              Validate Agent Skills against the specification',
     '',
     'Options:',
     '  -h, --help          Show this help',
