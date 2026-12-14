@@ -14,9 +14,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { main } from '../src/cli.js';
 import { runSkills } from '../src/commands/skills.js';
 import {
+  checkSkillFile,
+  checkSkillText,
   collectSkillFiles,
   MAX_SKILL_FILE_BYTES,
-  validateSkillFile,
   validateSkillText,
 } from '../src/skills/validate-skill.js';
 
@@ -192,6 +193,42 @@ describe('validateSkillText', () => {
   });
 });
 
+describe('checkSkillText', () => {
+  it('gives the line of the field of each problem', () => {
+    expect(
+      checkSkillText(
+        skill([
+          'description: x',
+          'name: Bad',
+          'extra: 1',
+          'metadata:',
+          '  version: 2',
+        ]),
+        'do-thing',
+      ),
+    ).toEqual([
+      { line: 3, message: expect.stringContaining('lowercase letters') },
+      { line: 3, message: expect.stringContaining('name must match') },
+      { line: 5, message: 'metadata.version must be a string' },
+      { line: 4, message: 'unknown frontmatter field: extra' },
+    ]);
+  });
+
+  it('reports a missing field at line 1', () => {
+    expect(checkSkillText(skill(['name: do-thing']), 'do-thing')).toEqual([
+      { line: 1, message: 'description is required and must not be empty' },
+    ]);
+  });
+
+  it('reports a long body at its first line too many', () => {
+    const tooLong = skill(VALID, lines(501));
+
+    expect(checkSkillText(tooLong, 'do-thing')).toEqual([
+      { line: 505, message: 'the body must be at most 500 lines' },
+    ]);
+  });
+});
+
 describe('with files', () => {
   let root = '';
 
@@ -203,11 +240,11 @@ describe('with files', () => {
     await rm(root, { recursive: true, force: true });
   });
 
-  describe('validateSkillFile', () => {
+  describe('checkSkillFile', () => {
     it('uses the name of the folder of the file', async () => {
       const file = await put(root, 'skills/do-thing/SKILL.md', skill(VALID));
 
-      expect(validateSkillFile(file)).toEqual([]);
+      expect(checkSkillFile(file)).toEqual([]);
     });
 
     it('refuses a file over the size limit', async () => {
@@ -217,8 +254,32 @@ describe('with files', () => {
         skill(VALID, 'x'.repeat(MAX_SKILL_FILE_BYTES)),
       );
 
-      expect(validateSkillFile(file)).toEqual([
-        `the file must be at most ${MAX_SKILL_FILE_BYTES} bytes`,
+      expect(checkSkillFile(file)).toEqual([
+        {
+          file,
+          line: 1,
+          message: `the file must be at most ${MAX_SKILL_FILE_BYTES} bytes`,
+        },
+      ]);
+    });
+
+    it('reports the frontmatter and the links, sorted by file and line', async () => {
+      const file = await put(
+        root,
+        'skills/do-thing/SKILL.md',
+        skill(
+          ['name: other', 'description: x'],
+          '# Title\n\n[Gone](gone.md)\n',
+        ),
+      );
+
+      expect(checkSkillFile(file)).toEqual([
+        {
+          file,
+          line: 2,
+          message: 'name must match the name of its folder (do-thing)',
+        },
+        { file, line: 7, message: 'broken link: gone.md' },
       ]);
     });
   });
@@ -317,8 +378,8 @@ describe('with files', () => {
 
       expect(await runSkills(['--validate', 'skills'])).toBe(1);
       expect(error.mock.calls.map(([line]) => line)).toEqual([
-        `${path.join('skills', 'other', 'SKILL.md')}:\n  - name must match the name of its folder (other)`,
-        '\nrites skills: 1 of 2 skills are invalid.',
+        `${path.join('skills', 'other', 'SKILL.md')}:2 name must match the name of its folder (other)`,
+        '\nrites skills: 1 problems in 1 of 2 skills.',
       ]);
     });
 

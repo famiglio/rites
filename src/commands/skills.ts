@@ -1,8 +1,9 @@
 /**
  * @file The `rites skills` command: `rites skills --validate [path ...]`
  * checks the `SKILL.md` files of the given files, folders or glob patterns
- * against the Agent Skills specification, and exits with 1 when one is
- * invalid or none is found. Reads files; writes nothing.
+ * against the Agent Skills specification, and their links and references,
+ * prints each problem as `file:line message`, and exits with 1 when a skill
+ * is invalid or none is found. Reads files; writes nothing.
  */
 
 import path from 'node:path';
@@ -10,10 +11,7 @@ import process from 'node:process';
 import { parseArgs } from 'node:util';
 
 import { print, printError, printSuccess } from '../output.js';
-import {
-  collectSkillFiles,
-  validateSkillFile,
-} from '../skills/validate-skill.js';
+import { checkSkillFile, collectSkillFiles } from '../skills/validate-skill.js';
 
 /**
  * The help text of the `skills` command.
@@ -23,8 +21,12 @@ export const SKILLS_HELP: string = [
   '',
   'Checks each SKILL.md against the Agent Skills specification',
   '(https://agentskills.io/specification): the frontmatter fields, a name',
-  'that matches its folder, and a body of at most 500 lines. Exits with 1',
-  'when a skill is invalid or no SKILL.md is found.',
+  'that matches its folder, and a body of at most 500 lines. Also checks',
+  'that relative links point to files that exist, in SKILL.md and in the',
+  'Markdown files it links, but not in templates (*template*.md), and that',
+  'each file of references/ is linked from SKILL.md. Prints each problem as',
+  '"file:line message", and exits with 1 when a skill is invalid or no',
+  'SKILL.md is found.',
   '',
   'A path is a file, a folder or a glob pattern, "." by default. Folders are',
   'searched for SKILL.md files, without node_modules and .git.',
@@ -34,6 +36,20 @@ export const SKILLS_HELP: string = [
   '  --ignore-pattern <text>  Skip the files whose path contains the text',
   '  -h, --help               Show this help',
 ].join('\n');
+
+/**
+ * Writes a path for the output: relative to the current folder when it is
+ * inside it.
+ *
+ * @param cwd - The current folder.
+ * @param file - The absolute path.
+ * @returns The path to print.
+ */
+function shownPath(cwd: string, file: string): string {
+  const relative = path.relative(cwd, file);
+
+  return relative === '' || relative.startsWith('..') ? file : relative;
+}
 
 /**
  * Runs the `skills` command with its arguments.
@@ -79,27 +95,32 @@ export async function runSkills(args: readonly string[]): Promise<number> {
     return 1;
   }
 
+  const checked = new Set<string>();
   let invalid = 0;
+  let total = 0;
 
   for (const file of files) {
-    const shown = path.relative(cwd, file) || file;
-    const problems = validateSkillFile(file);
+    const problems = checkSkillFile(file, checked);
 
     if (problems.length === 0) {
-      printSuccess(`OK ${shown}`);
+      printSuccess(`OK ${shownPath(cwd, file)}`);
     } else {
       invalid += 1;
+      total += problems.length;
       printError(
-        [`${shown}:`, ...problems.map((problem) => `  - ${problem}`)].join(
-          '\n',
-        ),
+        problems
+          .map(
+            (problem) =>
+              `${shownPath(cwd, problem.file)}:${problem.line} ${problem.message}`,
+          )
+          .join('\n'),
       );
     }
   }
 
   if (invalid > 0) {
     printError(
-      `\nrites skills: ${invalid} of ${files.length} skills are invalid.`,
+      `\nrites skills: ${total} problems in ${invalid} of ${files.length} skills.`,
     );
 
     return 1;

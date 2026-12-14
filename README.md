@@ -94,7 +94,7 @@ The settings:
 
 ### `rites skills`
 
-Checks each `SKILL.md` against the [Agent Skills specification](https://agentskills.io/specification), and exits with 1 when a skill is invalid or no `SKILL.md` is found:
+Checks each `SKILL.md` against the [Agent Skills specification](https://agentskills.io/specification), and its links and references. It prints each problem as `file:line message`, and exits with 1 when a skill is invalid or no `SKILL.md` is found:
 
 ```sh
 pnpm exec rites skills --validate # every skill under the current folder
@@ -107,6 +107,8 @@ pnpm exec rites skills --validate --ignore-pattern fixtures
 - `name` has lowercase letters, digits and single hyphens, at most 64 characters, and equals the name of its folder. `description` is not empty, and has at most 1024 characters.
 - `license` and `allowed-tools` are strings, `compatibility` has 1 to 500 characters, and `metadata` maps names to strings.
 - The body has at most 500 lines, and the file at most 1 MiB.
+- Each relative link points to a file or folder that exists, in `SKILL.md` and in the Markdown files that it links directly. Links in code blocks and inline code, URLs, anchors and absolute paths are not checked, nor are the links of templates (`*template*.md`), which point to where the template is copied.
+- Each file in the skill's `references/` folder is named in `SKILL.md`.
 - `--ignore-pattern <text>` skips the files whose path contains the text.
 
 ## Development
