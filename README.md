@@ -144,6 +144,18 @@ famiglio/rede checks its skills with `lint-skills.ts` and `sync-skills.ts`, whic
 
 `rites` also checks the Agent Skills specification and the links of every skill, and prints the line of each field. It writes "Copied … by `rites skills --sync`" in the blocks it adds, and keeps the comment of the blocks it replaces.
 
+### `rites workspace review`
+
+Reviews the whole repository with the [CodeRabbit CLI](https://docs.coderabbit.ai/cli), not only the changes of a branch, as famiglio/spellbook's `review-workspace.ts` does. It finds the root commit of `HEAD` and runs `coderabbit review --base-commit <root>` in the current folder. The options after `--` go to `coderabbit review`:
+
+```sh
+pnpm exec rites workspace review
+pnpm exec rites workspace review -- --agent
+```
+
+- It shows the output of CodeRabbit, and exits with its exit code.
+- It stops with an error when `git` or `coderabbit` is not installed, outside a Git repository, when `HEAD` has no commit, or when `HEAD` has more than one root commit, such as after merging an unrelated history. Then run `coderabbit review --base-commit <sha>` yourself.
+
 ## Development
 
 You need Node.js (the version in [`.nvmrc`](./.nvmrc)), pnpm (the version in the `packageManager` field of [`package.json`](./package.json)) and Git. `pnpm validate:configs` also needs the [CodeRabbit CLI](https://docs.coderabbit.ai/cli).

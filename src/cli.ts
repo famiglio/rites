@@ -10,6 +10,7 @@ import { runConfigs } from './commands/configs.js';
 import { runCopyf } from './commands/copyf.js';
 import { runSettings } from './commands/settings.js';
 import { runSkills } from './commands/skills.js';
+import { runWorkspace } from './commands/workspace.js';
 import { print, printError, printHeader } from './output.js';
 
 /**
@@ -23,6 +24,7 @@ const COMMANDS: ReadonlyMap<
   ['copyf', runCopyf],
   ['settings', runSettings],
   ['skills', runSkills],
+  ['workspace', runWorkspace],
 ]);
 
 /**
@@ -65,6 +67,7 @@ function helpText(info: PackageInfo): string {
     '  copyf               Copy files or folders into folders',
     '  settings ruleset    Show, write or apply the ruleset and GitHub settings',
     '  skills              Validate Agent Skills against the specification',
+    '  workspace review    Review the whole repository with CodeRabbit',
     '',
     'Options:',
     '  -h, --help          Show this help',
