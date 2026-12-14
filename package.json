@@ -70,6 +70,9 @@
     "validate:config:renovate": "pnpm run .cmd:renovate-config-validator --strict",
     "validate:configs": "pnpm run \"/^validate:config:/\""
   },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
