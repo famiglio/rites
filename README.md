@@ -34,6 +34,16 @@ pnpm exec rites configs renovate --validate   # the Renovate configuration
 - `renovate` runs `renovate-config-validator --strict` with `pnpm dlx`, which downloads Renovate, and allows the install scripts of `core-js-pure`, `dtrace-provider`, `protobufjs` and `re2`. It needs pnpm.
 - It stops with an error when the program it needs is not installed.
 
+`--create` writes a basic `.coderabbit.yaml` in the current folder, for `coderabbit` only:
+
+```sh
+pnpm exec rites configs coderabbit --create
+```
+
+- The file uses the v3 schema and `inheritance: true`, reviews drafts, and skips lock files and build and test output.
+- Its review guidelines are `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `docs/standards/*.md` and `docs/adr/*.md`.
+- It never replaces a `.coderabbit.yaml` that exists: it exits with 1 and leaves the file unchanged.
+
 ### `rites fcp`
 
 Copies each source file or folder into each target folder. Sources and targets are paths or glob patterns, relative to the current folder. Repeat `--from` (`-f`) and `--to` (`-t`) for more of them.
