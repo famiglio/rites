@@ -18,37 +18,44 @@ describe('main', () => {
     vi.restoreAllMocks();
   });
 
-  it('prints the version with --version and exits with 0', () => {
+  it('prints the version with --version and exits with 0', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
-    expect(main(['--version'])).toBe(0);
+    expect(await main(['--version'])).toBe(0);
     expect(log).toHaveBeenCalledWith(version);
   });
 
-  it('prints the help without arguments and exits with 0', () => {
+  it('prints the help without arguments and exits with 0', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
-    expect(main([])).toBe(0);
+    expect(await main([])).toBe(0);
     expect(log.mock.calls[0]?.[0]).toContain('Usage: rites');
   });
 
-  it('prints the help with -h even with a command', () => {
+  it('prints the help with -h even with a command', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
-    expect(main(['anything', '-h'])).toBe(0);
+    expect(await main(['anything', '-h'])).toBe(0);
     expect(log.mock.calls[0]?.[0]).toContain('Usage: rites');
   });
 
-  it('reports an unknown command and exits with 1', () => {
+  it('reports an unknown command and exits with 1', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(main(['nope'])).toBe(1);
+    expect(await main(['nope'])).toBe(1);
     expect(error).toHaveBeenCalledWith(
       'rites: unknown command "nope". Run "rites --help".',
     );
   });
 
-  it('rejects an unknown option', () => {
-    expect(() => main(['--nope'])).toThrow(/Unknown option/u);
+  it('rejects an unknown option', async () => {
+    await expect(main(['--nope'])).rejects.toThrow(/Unknown option/u);
+  });
+
+  it('runs the copyf command with the arguments after its name', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    expect(await main(['copyf', '--help'])).toBe(0);
+    expect(log.mock.calls[0]?.[0]).toContain('Usage: rites copyf');
   });
 });
