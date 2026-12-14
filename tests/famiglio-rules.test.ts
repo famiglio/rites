@@ -21,6 +21,7 @@ import {
   oneLine,
   readStandards,
   requirementBlock,
+  syncRequirementBlock,
 } from '../src/skills/famiglio-rules.js';
 import { splitMarkdown } from '../src/skills/markdown.js';
 
@@ -114,6 +115,31 @@ function skillText(
   }
 
   return text;
+}
+
+/**
+ * Writes a skill, syncs it, and checks the result against the rules.
+ *
+ * @param root - The temporary folder.
+ * @param standards - The standards of the fixtures.
+ * @param text - The text of the \`SKILL.md\` before the sync.
+ * @returns The new text, or \`undefined\` when it does not change.
+ */
+async function sync(
+  root: string,
+  standards: Readonly<Standards>,
+  text: string,
+): Promise<string | undefined> {
+  const file = await put(root, 'skills/publish-package/SKILL.md', text);
+  const synced = syncRequirementBlock(file, standards);
+
+  if (synced !== undefined) {
+    expect(checkFamiglioRules(file, splitMarkdown(synced), standards)).toEqual(
+      [],
+    );
+  }
+
+  return synced;
 }
 
 describe('oneLine', () => {
@@ -273,6 +299,78 @@ describe('the Famiglio rules', () => {
     const withoutEnd = text.replace('<!-- famiglio:requirements:end -->', '');
 
     expect(findRequirementBlock(splitMarkdown(withoutEnd))).toBeUndefined();
+  });
+
+  describe('syncRequirementBlock', () => {
+    it('leaves an up-to-date skill alone', async () => {
+      expect(await sync(root, standards, skillText(standards))).toBeUndefined();
+    });
+
+    it('leaves alone a skill that names no standard of the folder', async () => {
+      const text = skillText(standards, {
+        '  standard: releases': '  standard: ghosts',
+        'Publish by hand.': 'Changed.',
+      });
+
+      expect(await sync(root, standards, text)).toBeUndefined();
+    });
+
+    it('replaces a block that differs, and keeps its comment', async () => {
+      const text = skillText(standards, {
+        'Publish by hand.': 'Publish by hand, sometimes.',
+        'by `rites skills --sync`': 'by `pnpm sync:skills`',
+      });
+
+      expect(await sync(root, standards, text)).toBe(
+        skillText(standards, {
+          'by `rites skills --sync`': 'by `pnpm sync:skills`',
+        }),
+      );
+    });
+
+    it('adds a missing block before the first "##" heading', async () => {
+      const releases = standards.byId.get('releases');
+      const text = [
+        '---',
+        'name: publish-package',
+        'metadata:',
+        '  standard: releases',
+        '---',
+        '# Title',
+        '',
+        '## Steps',
+      ].join('\n');
+
+      expect(await sync(root, standards, text)).toBe(
+        [
+          ...text.split('\n').slice(0, 7),
+          ...requirementBlock(
+            releases ?? standards.byId.values().next().value!,
+          ),
+          '',
+          '## Steps',
+        ].join('\n'),
+      );
+    });
+
+    it('keeps Windows line endings', async () => {
+      const text = skillText(standards, { 'Publish by hand.': 'Changed.' });
+      const synced = await sync(root, standards, text.replaceAll('\n', '\r\n'));
+
+      expect(synced).toBe(skillText(standards).replaceAll('\n', '\r\n'));
+    });
+
+    it('stops at a start marker without its end marker', async () => {
+      const file = await put(
+        root,
+        'skills/publish-package/SKILL.md',
+        skillText(standards, { '<!-- famiglio:requirements:end -->': '' }),
+      );
+
+      expect(() => syncRequirementBlock(file, standards)).toThrow(
+        'without its end marker',
+      );
+    });
   });
 
   describe('checkStandardSkills', () => {

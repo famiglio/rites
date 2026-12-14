@@ -4,7 +4,7 @@
  * patterns, and the output and exit code of the command, in temporary folders.
  */
 
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
@@ -349,7 +349,7 @@ describe('with files', () => {
       const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       expect(await runSkills([])).toBe(1);
-      expect(error.mock.calls[0]?.[0]).toContain('name what to do');
+      expect(error.mock.calls[0]?.[0]).toContain('name one thing to do');
     });
 
     it('rejects an unknown option', async () => {
@@ -431,6 +431,50 @@ describe('with files', () => {
         ].join('\n'),
         `${path.join('standards', 'releases.md')}:1 the skill "gone" does not exist`,
         '\nrites skills: 4 problems, in 1 of 1 skills and in the standards.',
+      ]);
+    });
+
+    it.each([
+      [['--validate', '--sync'], 'name one thing to do'],
+      [['--sync'], 'name the standards folder with --standards'],
+    ])('exits with 1 for %j', async (args, message) => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      expect(await runSkills(args)).toBe(1);
+      expect(error.mock.calls[0]?.[0]).toContain(message);
+    });
+
+    it('writes the requirement blocks with --sync, and only those', async () => {
+      const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+      const standard =
+        '---\nprefix: RL\nskills: [do-thing]\n---\n## Requirements\n\n- **RL-1** (must) Release.\n';
+      const before = skill(
+        [...VALID, 'metadata:', '  standard: releases'],
+        '# Do Thing\n\n## Steps\n',
+      );
+
+      await put(root, 'standards/releases.md', standard);
+      const file = await put(root, 'skills/do-thing/SKILL.md', before);
+      await put(root, 'skills/other/SKILL.md', skill(VALID));
+
+      expect(
+        await runSkills(['--sync', 'skills', '--standards', 'standards']),
+      ).toBe(0);
+      expect(log.mock.calls.map(([line]) => line)).toEqual([
+        `Updated ${path.join('skills', 'do-thing', 'SKILL.md')}`,
+        'Synced the requirement blocks: 1 of 2 skills changed.',
+      ]);
+      expect(await readFile(file, 'utf8')).toContain(
+        '- **RL-1** (must) Release.',
+      );
+
+      log.mockClear();
+
+      expect(
+        await runSkills(['--sync', 'skills', '--standards', 'standards']),
+      ).toBe(0);
+      expect(log.mock.calls.map(([line]) => line)).toEqual([
+        'Synced the requirement blocks: 0 of 2 skills changed.',
       ]);
     });
 

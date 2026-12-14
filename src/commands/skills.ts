@@ -3,9 +3,13 @@
  * checks the `SKILL.md` files of the given files, folders or glob patterns
  * against the Agent Skills specification, and their links and references,
  * prints each problem as `file:line message`, and exits with 1 when a skill
- * is invalid or none is found. Reads files; writes nothing.
+ * is invalid or none is found. With `--standards`, it also checks the
+ * Famiglio rules. `rites skills --sync --standards <folder>` writes the
+ * requirement block of each skill's standard into its `SKILL.md`: the only
+ * files it changes.
  */
 
+import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { parseArgs } from 'node:util';
@@ -16,6 +20,7 @@ import type { Standards } from '../skills/famiglio-rules.js';
 import {
   checkStandardSkills,
   readStandards,
+  syncRequirementBlock,
 } from '../skills/famiglio-rules.js';
 import { checkSkillFile, collectSkillFiles } from '../skills/validate-skill.js';
 
@@ -24,6 +29,7 @@ import { checkSkillFile, collectSkillFiles } from '../skills/validate-skill.js';
  */
 export const SKILLS_HELP: string = [
   'Usage: rites skills --validate [path ...] [options]',
+  '       rites skills --sync --standards <folder> [path ...]',
   '',
   'Checks each SKILL.md against the Agent Skills specification',
   '(https://agentskills.io/specification): the frontmatter fields, a name',
@@ -43,8 +49,13 @@ export const SKILLS_HELP: string = [
   'back, the requirement block of that standard, and the requirement IDs',
   'that the skill and the files it links cite.',
   '',
+  'With --sync, writes into each skill whose metadata.standard names a',
+  'standard of the folder the requirement block of that standard, when it is',
+  'missing or differs, and prints the files it changed.',
+  '',
   'Options:',
   '  --validate               Check the skills',
+  '  --sync                   Write the requirement blocks (needs --standards)',
   '  --ignore-pattern <text>  Skip the files whose path contains the text',
   '  --standards <folder>     Check the Famiglio rules against the standards',
   '                           of the folder',
@@ -68,6 +79,41 @@ function shownPath(cwd: string, file: string): string {
 }
 
 /**
+ * Writes the requirement block of each skill that needs it, and prints the
+ * files it changed.
+ *
+ * @param cwd - The current folder, for the printed paths.
+ * @param files - The absolute paths of the `SKILL.md` files.
+ * @param standards - The standards, by ID and by requirement prefix.
+ * @returns The exit code: 0.
+ */
+function syncSkills(
+  cwd: string,
+  files: readonly string[],
+  standards: Readonly<Standards>,
+): number {
+  let changed = 0;
+
+  for (const file of files) {
+    const text = syncRequirementBlock(file, standards);
+
+    if (text === undefined) {
+      continue;
+    }
+
+    writeFileSync(file, text);
+    changed += 1;
+    printSuccess(`Updated ${shownPath(cwd, file)}`);
+  }
+
+  print(
+    `Synced the requirement blocks: ${changed} of ${files.length} skills changed.`,
+  );
+
+  return 0;
+}
+
+/**
  * Runs the `skills` command with its arguments.
  *
  * @param args - The arguments after `skills`.
@@ -79,6 +125,7 @@ export async function runSkills(args: readonly string[]): Promise<number> {
     allowPositionals: true,
     options: {
       validate: { type: 'boolean' },
+      sync: { type: 'boolean' },
       'ignore-pattern': { type: 'string' },
       standards: { type: 'string' },
       license: { type: 'string' },
@@ -93,9 +140,17 @@ export async function runSkills(args: readonly string[]): Promise<number> {
     return 0;
   }
 
-  if (values.validate !== true) {
+  if ((values.validate === true) === (values.sync === true)) {
     printError(
-      `rites skills: name what to do, such as --validate.\n\n${SKILLS_HELP}`,
+      `rites skills: name one thing to do: --validate or --sync.\n\n${SKILLS_HELP}`,
+    );
+
+    return 1;
+  }
+
+  if (values.sync === true && values.standards === undefined) {
+    printError(
+      `rites skills --sync: name the standards folder with --standards.\n\n${SKILLS_HELP}`,
     );
 
     return 1;
@@ -116,6 +171,10 @@ export async function runSkills(args: readonly string[]): Promise<number> {
     printError(`rites skills: no SKILL.md found in ${targets.join(', ')}.`);
 
     return 1;
+  }
+
+  if (standards !== undefined && values.sync === true) {
+    return syncSkills(cwd, files, standards);
   }
 
   const format = (problems: readonly FileProblem[]): string =>

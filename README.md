@@ -123,6 +123,16 @@ pnpm exec rites skills --validate skills/ --standards standards --license MIT --
 - The block between `<!-- famiglio:requirements:start <id> -->` and `<!-- famiglio:requirements:end -->` holds the requirements of the standard, each on one line.
 - Each requirement ID that the skill, or a Markdown file it links, cites, such as `RL-15`, exists when its prefix is the `prefix` of a standard.
 
+`--sync` writes the requirement blocks instead of checking them, as rede's `sync-skills.ts` does:
+
+```sh
+pnpm exec rites skills --sync skills/ --standards standards
+```
+
+- In each skill whose `metadata.standard` names a standard of the folder, it replaces a block whose requirements differ, keeping its comment line, or adds a missing block before the first `##` heading of the body.
+- It changes no other file or line, leaves up-to-date skills alone, and prints the files it changed.
+- It stops when a block has a start marker and no end marker: fix that block by hand.
+
 ## Development
 
 You need Node.js (the version in [`.nvmrc`](./.nvmrc)), pnpm (the version in the `packageManager` field of [`package.json`](./package.json)) and Git. `pnpm validate:configs` also needs the [CodeRabbit CLI](https://docs.coderabbit.ai/cli).

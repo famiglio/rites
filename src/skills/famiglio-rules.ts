@@ -4,8 +4,9 @@
  * `## Steps` and `## References` sections (DOC-14), the link between each
  * skill and its standard (DOC-5), the requirement block copied from the
  * standard (ADR 0007 of rede), and the cited requirement IDs (DOC-3). Also
- * the license and author that every skill must declare. Reads the skills and
- * the standards; writes nothing.
+ * the license and author that every skill must declare, and the new text of
+ * a skill whose requirement block must be synced. Reads the skills and the
+ * standards; writes nothing: the command writes the synced files.
  */
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -606,4 +607,73 @@ export function checkStandardSkills(
   }
 
   return problems;
+}
+
+/**
+ * The start marker of a requirement block, even when it is malformed.
+ */
+const ANY_BLOCK_START = /^\s*<!--\s*famiglio:requirements:start\b/u;
+
+/**
+ * Writes the requirement block of a skill's standard into its `SKILL.md`:
+ * replaces a block whose requirements differ, keeping its comment line, or
+ * adds one before the first `##` heading of the body. Leaves alone a skill
+ * whose block is up to date, or that names no standard of the folder.
+ *
+ * @param file - The absolute path of the `SKILL.md`.
+ * @param standards - The standards, by ID and by requirement prefix.
+ * @returns The new text of the file, or `undefined` when it does not change.
+ * @throws {Error} When the block has a start marker and no end marker.
+ */
+export function syncRequirementBlock(
+  file: string,
+  standards: Readonly<Standards>,
+): string | undefined {
+  const content = readFileSync(file, 'utf8');
+  const markdown = splitMarkdown(content);
+  const data = readFrontmatter(markdown);
+  const metadata =
+    typeof data['metadata'] === 'object' && data['metadata'] !== null
+      ? (data['metadata'] as Record<string, unknown>)
+      : {};
+  const id = metadata['standard'];
+  const standard = typeof id === 'string' ? standards.byId.get(id) : undefined;
+
+  if (
+    standard === undefined ||
+    checkRequirementBlock(file, markdown, standard, standards).length === 0
+  ) {
+    return undefined;
+  }
+
+  const block = requirementBlock(standard);
+  const found = findRequirementBlock(markdown);
+  const lines = [...markdown.lines];
+
+  if (found === undefined) {
+    if (
+      proseLines(markdown, true).some(([, text]) => ANY_BLOCK_START.test(text))
+    ) {
+      throw new Error(
+        `${file} has a requirement start marker without its end marker. Fix the block by hand, then sync again.`,
+      );
+    }
+
+    const heading = proseLines(markdown, true).find(([, text]) =>
+      text.startsWith('## '),
+    );
+
+    lines.splice(heading?.[0] ?? lines.length, 0, ...block, '');
+  } else {
+    const comment = lines[found.start + 1];
+
+    // Keep the comment of a block written by another tool, such as rede's.
+    if (comment?.startsWith('<!--') === true && found.id === standard.id) {
+      block[1] = comment;
+    }
+
+    lines.splice(found.start, found.end - found.start + 1, ...block);
+  }
+
+  return lines.join(content.includes('\r\n') ? '\r\n' : '\n');
 }
