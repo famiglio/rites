@@ -66,7 +66,7 @@
     "test": "pnpm run .cmd:vitest run",
     "test:coverage": "pnpm run .cmd:vitest run --coverage",
     "test:watch": "pnpm run .cmd:vitest",
-    "validate:config:coderabbit": "pnpm run rites configs coderabbit --validate",
+    "validate:config:coderabbit": "pnpm run .cmd:rites configs coderabbit --validate",
     "validate:config:lefthook": "pnpm run .cmd:lefthook validate",
     "validate:config:renovate": "pnpm run .cmd:renovate-config-validator --strict",
     "validate:configs": "pnpm run \"/^validate:config:/\""
