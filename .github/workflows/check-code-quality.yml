@@ -47,10 +47,12 @@ jobs:
       - name: Audit dependencies for high-severity advisories
         run: pnpm audit:dependencies
 
-      # ESLint checks code, JSON, Markdown, CSS and shell, so it runs through
-      # its helper script instead of a script named after one target (NM-20).
+      # ESLint checks code, JSON, Markdown, CSS and shell, so it runs here as a
+      # CI step instead of a script named after one target (NM-20), with the
+      # flags of the ".cmd:eslint" script: pnpm refuses to run a hidden script
+      # directly.
       - name: Lint check
-        run: pnpm run .cmd:eslint .
+        run: pnpm exec eslint --no-warn-ignored .
 
       - name: Format check
         run: pnpm fmt:check
