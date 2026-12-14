@@ -16,6 +16,45 @@ import path from 'node:path';
 
 import { parse as parseYaml } from 'yaml';
 
+import type { FileProblem } from './check-links.js';
+import { checkSkillLinks, linkedMarkdownFiles } from './check-links.js';
+import type { RequiredValues, Standards } from './famiglio-rules.js';
+import {
+  checkCitedIds,
+  checkFamiglioRules,
+  checkRequiredValues,
+} from './famiglio-rules.js';
+import { splitMarkdown } from './markdown.js';
+
+/**
+ * What to check in a skill besides the specification and the links.
+ */
+export interface SkillCheckOptions extends RequiredValues {
+  /**
+   * The Markdown files whose links are already checked, so that a file that
+   * several skills link is checked once.
+   */
+  checked?: Set<string>;
+  /**
+   * The standards, to check the Famiglio rules.
+   */
+  standards?: Standards;
+}
+
+/**
+ * A problem at a line of a `SKILL.md`.
+ */
+export interface LineProblem {
+  /**
+   * The one-based line of the problem.
+   */
+  line: number;
+  /**
+   * What is wrong.
+   */
+  message: string;
+}
+
 /**
  * The name of the file of a skill.
  */
@@ -69,10 +108,9 @@ const MAX_BODY_LINES = 500;
 const NAME_PATTERN = /^[\da-z]+(?:-[\da-z]+)*$/u;
 
 /**
- * The frontmatter between two `---` lines, then the body.
+ * The prefix of the problem about an unknown field.
  */
-const FRONTMATTER_PATTERN =
-  /^---\r?\n(?<frontmatter>[\s\S]*?)\r?\n---(?:\r?\n|$)(?<body>[\s\S]*)$/u;
+const UNKNOWN_FIELD = 'unknown frontmatter field: ';
 
 /**
  * Collects the `SKILL.md` files under a folder, without the skipped folders.
@@ -226,7 +264,7 @@ function checkFields(
 
   for (const key of Object.keys(data)) {
     if (!KNOWN_FIELDS.has(key)) {
-      problems.push(`unknown frontmatter field: ${key}`);
+      problems.push(`${UNKNOWN_FIELD}${key}`);
     }
   }
 
@@ -234,7 +272,78 @@ function checkFields(
 }
 
 /**
- * Checks the text of a `SKILL.md`.
+ * Finds the line of a frontmatter field, from the field named at the start
+ * of a problem.
+ *
+ * @param message - The problem, such as "name must …" or "metadata.x must …".
+ * @param frontmatterLines - The lines between the two `---` lines.
+ * @returns The one-based line in the file, or 1 when the field is not found.
+ */
+function fieldLine(
+  message: string,
+  frontmatterLines: readonly string[],
+): number {
+  const key = message.startsWith(UNKNOWN_FIELD)
+    ? message.slice(UNKNOWN_FIELD.length)
+    : (message.split(/[ .]/u, 1)[0] ?? '');
+  const index = frontmatterLines.findIndex((line) =>
+    line.startsWith(`${key}:`),
+  );
+
+  // Line 1 is the opening "---".
+  return index === -1 ? 1 : index + 2;
+}
+
+/**
+ * Checks the text of a `SKILL.md`: its frontmatter and the length of its body.
+ *
+ * @param content - What the `SKILL.md` holds: frontmatter, then body.
+ * @param folderName - The folder of the skill, which its `name` must equal.
+ * @returns The problems, with their lines; none when the skill is valid.
+ */
+export function checkSkillText(
+  content: string,
+  folderName: string,
+): LineProblem[] {
+  const { lines, frontmatter, bodyStart } = splitMarkdown(content);
+
+  if (frontmatter === undefined) {
+    return [
+      { line: 1, message: 'missing YAML frontmatter between two --- lines' },
+    ];
+  }
+
+  let data: unknown;
+
+  try {
+    data = parseYaml(frontmatter);
+  } catch (error: unknown) {
+    const reason = error instanceof Error ? error.message : String(error);
+
+    return [{ line: 1, message: `invalid YAML frontmatter: ${reason}` }];
+  }
+
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+    return [{ line: 1, message: 'the frontmatter must be a YAML mapping' }];
+  }
+
+  const frontmatterLines = frontmatter.split('\n');
+  const problems = checkFields(data as Record<string, unknown>, folderName).map(
+    (message) => ({ line: fieldLine(message, frontmatterLines), message }),
+  );
+
+  if (lines.length - bodyStart > MAX_BODY_LINES) {
+    problems.push({
+      line: bodyStart + MAX_BODY_LINES + 1,
+      message: `the body must be at most ${MAX_BODY_LINES} lines`,
+    });
+  }
+
+  return problems;
+}
+
+/**
+ * Checks the text of a `SKILL.md`: its frontmatter and the length of its body.
  *
  * @param content - What the `SKILL.md` holds: frontmatter, then body.
  * @param folderName - The folder of the skill, which its `name` must equal.
@@ -244,51 +353,65 @@ export function validateSkillText(
   content: string,
   folderName: string,
 ): string[] {
-  const match = FRONTMATTER_PATTERN.exec(content);
-  const frontmatter = match?.groups?.['frontmatter'];
-
-  if (frontmatter === undefined) {
-    return ['missing YAML frontmatter between two --- lines'];
-  }
-
-  const body = match?.groups?.['body'] ?? '';
-
-  let data: unknown;
-
-  try {
-    data = parseYaml(frontmatter);
-  } catch (error: unknown) {
-    const reason = error instanceof Error ? error.message : String(error);
-
-    return [`invalid YAML frontmatter: ${reason}`];
-  }
-
-  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
-    return ['the frontmatter must be a YAML mapping'];
-  }
-
-  const problems = checkFields(data as Record<string, unknown>, folderName);
-
-  if (body.split('\n').length > MAX_BODY_LINES) {
-    problems.push(`the body must be at most ${MAX_BODY_LINES} lines`);
-  }
-
-  return problems;
+  return checkSkillText(content, folderName).map(({ message }) => message);
 }
 
 /**
- * Reads and checks one `SKILL.md`.
+ * Reads and checks one skill: the frontmatter and length of its `SKILL.md`,
+ * its links, its references, the required values, and, with the standards,
+ * the Famiglio rules, with the cited IDs of the files it links.
  *
- * @param file - The path of the file.
- * @returns The problems; none when the skill is valid.
+ * @param file - The absolute path of the `SKILL.md`.
+ * @param options - The files already checked, the standards, and the
+ *   required values.
+ * @returns The problems, sorted by file and line; none when the skill is
+ *   valid.
  */
-export function validateSkillFile(file: string): string[] {
-  const { size } = statSync(file);
+export function checkSkillFile(
+  file: string,
+  options: Readonly<SkillCheckOptions> = {},
+): FileProblem[] {
+  const { checked = new Set<string>(), standards } = options;
 
-  return size > MAX_SKILL_FILE_BYTES
-    ? [`the file must be at most ${MAX_SKILL_FILE_BYTES} bytes`]
-    : validateSkillText(
-        readFileSync(file, 'utf8'),
-        path.basename(path.dirname(file)),
-      );
+  if (statSync(file).size > MAX_SKILL_FILE_BYTES) {
+    return [
+      {
+        file,
+        line: 1,
+        message: `the file must be at most ${MAX_SKILL_FILE_BYTES} bytes`,
+      },
+    ];
+  }
+
+  const content = readFileSync(file, 'utf8');
+  const markdown = splitMarkdown(content);
+  // The linked files not yet checked by another skill, for the cited IDs.
+  const linked = linkedMarkdownFiles(file, markdown).filter(
+    (linkedFile) => !checked.has(linkedFile),
+  );
+  const problems: FileProblem[] = [
+    ...checkSkillText(content, path.basename(path.dirname(file))).map(
+      (problem) => ({ file, ...problem }),
+    ),
+    ...checkSkillLinks(file, markdown, checked),
+    ...checkRequiredValues(file, markdown, options),
+  ];
+
+  if (standards !== undefined) {
+    problems.push(...checkFamiglioRules(file, markdown, standards));
+
+    for (const linkedFile of linked) {
+      if (!(statSync(linkedFile).size <= MAX_SKILL_FILE_BYTES)) {
+        continue;
+      }
+
+      const linkedMarkdown = splitMarkdown(readFileSync(linkedFile, 'utf8'));
+
+      problems.push(...checkCitedIds(linkedFile, linkedMarkdown, standards));
+    }
+  }
+
+  return problems.toSorted(
+    (a, b) => a.file.localeCompare(b.file) || a.line - b.line,
+  );
 }

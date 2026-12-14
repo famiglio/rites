@@ -94,7 +94,7 @@ The settings:
 
 ### `rites skills`
 
-Checks each `SKILL.md` against the [Agent Skills specification](https://agentskills.io/specification), and exits with 1 when a skill is invalid or no `SKILL.md` is found:
+Checks each `SKILL.md` against the [Agent Skills specification](https://agentskills.io/specification), and its links and references. It prints each problem as `file:line message`, and exits with 1 when a skill is invalid or no `SKILL.md` is found:
 
 ```sh
 pnpm exec rites skills --validate # every skill under the current folder
@@ -107,7 +107,42 @@ pnpm exec rites skills --validate --ignore-pattern fixtures
 - `name` has lowercase letters, digits and single hyphens, at most 64 characters, and equals the name of its folder. `description` is not empty, and has at most 1024 characters.
 - `license` and `allowed-tools` are strings, `compatibility` has 1 to 500 characters, and `metadata` maps names to strings.
 - The body has at most 500 lines, and the file at most 1 MiB.
+- Each relative link points to a file or folder that exists, in `SKILL.md` and in the Markdown files that it links directly. Links in code blocks and inline code, URLs, anchors and absolute paths are not checked, nor are the links of templates (`*template*.md`), which point to where the template is copied.
+- Each file in the skill's `references/` folder is named in `SKILL.md`.
 - `--ignore-pattern <text>` skips the files whose path contains the text.
+- `--license <id>` and `--author <name>` require that every skill declares this `license` and `metadata.author`.
+
+With `--standards <folder>`, it also checks the rules of the Famiglio documentation standard, against the standards of the folder (each `.md` file but `README.md`), as famiglio/rede's `lint-skills.ts` does:
+
+```sh
+pnpm exec rites skills --validate skills/ --standards standards --license MIT --author famiglio
+```
+
+- `description` says "Use when", and the body has a `#` title and a `## Steps` section, and a `## References` section when the skill has a `references/` folder.
+- `metadata.standard` names a standard of the folder, whose `skills:` lists the skill. Each skill that a standard lists exists next to the checked skills, and names that standard.
+- The block between `<!-- famiglio:requirements:start <id> -->` and `<!-- famiglio:requirements:end -->` holds the requirements of the standard, each on one line.
+- Each requirement ID that the skill, or a Markdown file it links, cites, such as `RL-15`, exists when its prefix is the `prefix` of a standard.
+
+`--sync` writes the requirement blocks instead of checking them, as rede's `sync-skills.ts` does:
+
+```sh
+pnpm exec rites skills --sync skills/ --standards standards
+```
+
+- In each skill whose `metadata.standard` names a standard of the folder, it replaces a block whose requirements differ, keeping its comment line, or adds a missing block before the first `##` heading of the body.
+- It changes no other file or line, leaves up-to-date skills alone, and prints the files it changed.
+- It stops when a block has a start marker and no end marker: fix that block by hand.
+
+#### In place of rede's scripts
+
+famiglio/rede checks its skills with `lint-skills.ts` and `sync-skills.ts`, which its `check-skills` skill ships. With `@famiglio/rites` installed, these commands do the same, and report the same problems:
+
+| rede                                                          | rites                                                                                             |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `node scripts/lint-skills.ts --license MIT --author famiglio` | `pnpm exec rites skills --validate skills/ --standards standards --license MIT --author famiglio` |
+| `node scripts/sync-skills.ts`                                 | `pnpm exec rites skills --sync skills/ --standards standards`                                     |
+
+`rites` also checks the Agent Skills specification and the links of every skill, and prints the line of each field. It writes "Copied … by `rites skills --sync`" in the blocks it adds, and keeps the comment of the blocks it replaces.
 
 ## Development
 

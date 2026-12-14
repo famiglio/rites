@@ -4,7 +4,7 @@
  * patterns, and the output and exit code of the command, in temporary folders.
  */
 
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
@@ -14,9 +14,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { main } from '../src/cli.js';
 import { runSkills } from '../src/commands/skills.js';
 import {
+  checkSkillFile,
+  checkSkillText,
   collectSkillFiles,
   MAX_SKILL_FILE_BYTES,
-  validateSkillFile,
   validateSkillText,
 } from '../src/skills/validate-skill.js';
 
@@ -192,6 +193,42 @@ describe('validateSkillText', () => {
   });
 });
 
+describe('checkSkillText', () => {
+  it('gives the line of the field of each problem', () => {
+    expect(
+      checkSkillText(
+        skill([
+          'description: x',
+          'name: Bad',
+          'extra: 1',
+          'metadata:',
+          '  version: 2',
+        ]),
+        'do-thing',
+      ),
+    ).toEqual([
+      { line: 3, message: expect.stringContaining('lowercase letters') },
+      { line: 3, message: expect.stringContaining('name must match') },
+      { line: 5, message: 'metadata.version must be a string' },
+      { line: 4, message: 'unknown frontmatter field: extra' },
+    ]);
+  });
+
+  it('reports a missing field at line 1', () => {
+    expect(checkSkillText(skill(['name: do-thing']), 'do-thing')).toEqual([
+      { line: 1, message: 'description is required and must not be empty' },
+    ]);
+  });
+
+  it('reports a long body at its first line too many', () => {
+    const tooLong = skill(VALID, lines(501));
+
+    expect(checkSkillText(tooLong, 'do-thing')).toEqual([
+      { line: 505, message: 'the body must be at most 500 lines' },
+    ]);
+  });
+});
+
 describe('with files', () => {
   let root = '';
 
@@ -203,11 +240,11 @@ describe('with files', () => {
     await rm(root, { recursive: true, force: true });
   });
 
-  describe('validateSkillFile', () => {
+  describe('checkSkillFile', () => {
     it('uses the name of the folder of the file', async () => {
       const file = await put(root, 'skills/do-thing/SKILL.md', skill(VALID));
 
-      expect(validateSkillFile(file)).toEqual([]);
+      expect(checkSkillFile(file)).toEqual([]);
     });
 
     it('refuses a file over the size limit', async () => {
@@ -217,8 +254,32 @@ describe('with files', () => {
         skill(VALID, 'x'.repeat(MAX_SKILL_FILE_BYTES)),
       );
 
-      expect(validateSkillFile(file)).toEqual([
-        `the file must be at most ${MAX_SKILL_FILE_BYTES} bytes`,
+      expect(checkSkillFile(file)).toEqual([
+        {
+          file,
+          line: 1,
+          message: `the file must be at most ${MAX_SKILL_FILE_BYTES} bytes`,
+        },
+      ]);
+    });
+
+    it('reports the frontmatter and the links, sorted by file and line', async () => {
+      const file = await put(
+        root,
+        'skills/do-thing/SKILL.md',
+        skill(
+          ['name: other', 'description: x'],
+          '# Title\n\n[Gone](gone.md)\n',
+        ),
+      );
+
+      expect(checkSkillFile(file)).toEqual([
+        {
+          file,
+          line: 2,
+          message: 'name must match the name of its folder (do-thing)',
+        },
+        { file, line: 7, message: 'broken link: gone.md' },
       ]);
     });
   });
@@ -288,7 +349,7 @@ describe('with files', () => {
       const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
       expect(await runSkills([])).toBe(1);
-      expect(error.mock.calls[0]?.[0]).toContain('name what to do');
+      expect(error.mock.calls[0]?.[0]).toContain('name one thing to do');
     });
 
     it('rejects an unknown option', async () => {
@@ -317,8 +378,8 @@ describe('with files', () => {
 
       expect(await runSkills(['--validate', 'skills'])).toBe(1);
       expect(error.mock.calls.map(([line]) => line)).toEqual([
-        `${path.join('skills', 'other', 'SKILL.md')}:\n  - name must match the name of its folder (other)`,
-        '\nrites skills: 1 of 2 skills are invalid.',
+        `${path.join('skills', 'other', 'SKILL.md')}:2 name must match the name of its folder (other)`,
+        '\nrites skills: 1 problems, in 1 of 2 skills.',
       ]);
     });
 
@@ -331,6 +392,98 @@ describe('with files', () => {
       expect(
         await runSkills(['--validate', '--ignore-pattern', 'fixtures']),
       ).toBe(0);
+    });
+
+    it('checks the Famiglio rules with --standards, and the required values', async () => {
+      vi.spyOn(console, 'log').mockImplementation(() => {});
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      await put(
+        root,
+        'standards/releases.md',
+        '---\nprefix: RL\nskills: [do-thing, gone]\n---\n## Requirements\n\n- **RL-1** (must) Release.\n',
+      );
+      await put(
+        root,
+        'skills/do-thing/SKILL.md',
+        skill(
+          [...VALID, 'metadata:', '  standard: releases'],
+          '# Do Thing\n\n[Guide](references/guide.md)\n\n## Steps\n\n## References\n',
+        ),
+      );
+      await put(root, 'skills/do-thing/references/guide.md', 'See RL-7.\n');
+
+      expect(
+        await runSkills([
+          '--validate',
+          'skills',
+          '--standards',
+          'standards',
+          '--license',
+          'MIT',
+        ]),
+      ).toBe(1);
+      expect(error.mock.calls.map(([line]) => line)).toEqual([
+        [
+          `${path.join('skills', 'do-thing', 'references', 'guide.md')}:1 RL-7 does not exist in the releases standard`,
+          `${path.join('skills', 'do-thing', 'SKILL.md')}:1 license must be "MIT"`,
+          `${path.join('skills', 'do-thing', 'SKILL.md')}:7 missing the requirement block of the releases standard. Run \`rites skills --sync --standards standards\`.`,
+        ].join('\n'),
+        `${path.join('standards', 'releases.md')}:1 the skill "gone" does not exist`,
+        '\nrites skills: 4 problems, in 1 of 1 skills and in the standards.',
+      ]);
+    });
+
+    it.each([
+      [['--validate', '--sync'], 'name one thing to do'],
+      [['--sync'], 'name the standards folder with --standards'],
+    ])('exits with 1 for %j', async (args, message) => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      expect(await runSkills(args)).toBe(1);
+      expect(error.mock.calls[0]?.[0]).toContain(message);
+    });
+
+    it('writes the requirement blocks with --sync, and only those', async () => {
+      const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+      const standard =
+        '---\nprefix: RL\nskills: [do-thing]\n---\n## Requirements\n\n- **RL-1** (must) Release.\n';
+      const before = skill(
+        [...VALID, 'metadata:', '  standard: releases'],
+        '# Do Thing\n\n## Steps\n',
+      );
+
+      await put(root, 'standards/releases.md', standard);
+      const file = await put(root, 'skills/do-thing/SKILL.md', before);
+      await put(root, 'skills/other/SKILL.md', skill(VALID));
+
+      expect(
+        await runSkills(['--sync', 'skills', '--standards', 'standards']),
+      ).toBe(0);
+      expect(log.mock.calls.map(([line]) => line)).toEqual([
+        `Updated ${path.join('skills', 'do-thing', 'SKILL.md')}`,
+        'Synced the requirement blocks: 1 of 2 skills changed.',
+      ]);
+      expect(await readFile(file, 'utf8')).toContain(
+        '- **RL-1** (must) Release.',
+      );
+
+      log.mockClear();
+
+      expect(
+        await runSkills(['--sync', 'skills', '--standards', 'standards']),
+      ).toBe(0);
+      expect(log.mock.calls.map(([line]) => line)).toEqual([
+        'Synced the requirement blocks: 0 of 2 skills changed.',
+      ]);
+    });
+
+    it('stops when the standards folder does not exist', async () => {
+      await put(root, 'skills/do-thing/SKILL.md', skill(VALID));
+
+      await expect(
+        runSkills(['--validate', '--standards', 'missing']),
+      ).rejects.toThrow('does not exist');
     });
 
     it('exits with 1 when no SKILL.md is found', async () => {
