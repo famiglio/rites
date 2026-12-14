@@ -1,5 +1,5 @@
 /**
- * @file Runs `gh`, `git` and `coderabbit` without a shell, with an array of
+ * @file Runs `gh`, `git`, `coderabbit` and `pnpm` without a shell, with an array of
  * arguments (IV-7), so that the commands work on Linux, macOS and Windows,
  * and checks that they are installed before a command uses them.
  */
@@ -15,7 +15,7 @@ export type Runner = (args: readonly string[], input?: string) => string;
 /**
  * The programs that `rites` runs.
  */
-export type Program = 'coderabbit' | 'gh' | 'git';
+export type Program = 'coderabbit' | 'gh' | 'git' | 'pnpm';
 
 /**
  * How to install each program, for the error when it cannot run.
@@ -24,6 +24,7 @@ const INSTALL_HINTS: Readonly<Record<Program, string>> = {
   coderabbit: 'Install the CodeRabbit CLI from https://docs.coderabbit.ai/cli.',
   gh: 'Install the GitHub CLI from https://cli.github.com.',
   git: 'Install Git.',
+  pnpm: 'Install pnpm from https://pnpm.io/installation.',
 };
 
 /**
