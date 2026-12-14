@@ -134,6 +134,20 @@ When every step of the plan is ticked:
 
 The Git hooks check your work at each step: the staged files are linted, formatted, and spell-checked before each commit, and Commitlint checks the commit message. The full lint and the tests run in CI only, so run them before you push.
 
+## Release
+
+The [Release Package](./.github/workflows/release-package.yml) workflow runs after each push to `main`:
+
+1. With changesets in `.changeset/`, it opens or updates the version pull request, `chore(release): ♻️ version package`, which runs `pnpm release:version`: it bumps the version in `package.json` and writes `CHANGELOG.md` (RL-5).
+2. A maintainer reviews and squash-merges that pull request.
+3. The version then has no `v<version>` tag, so the workflow waits for a maintainer to approve the `npm` environment (RL-15). It then publishes `@famiglio/rites` with trusted publishing and provenance (RL-11), and creates the tag and the GitHub release (RL-9).
+
+The workflow needs, in the repository settings:
+
+- A `release` environment with the `RELEASE_APP_CLIENT_ID` variable and the `RELEASE_APP_PRIVATE_KEY` secret of a GitHub App that can write contents and pull requests. A pull request opened with the default token would not start the required checks.
+- An `npm` environment with required reviewers (CI-14).
+- On npm, this repository, the `release-package.yml` workflow and the `npm` environment as the trusted publisher of `@famiglio/rites`. No npm token is stored anywhere.
+
 ## Pull Request Checklist
 
 - [ ] Each change of the pull request has its own issue, and the body links the plan and has `Closes #N` for each one.

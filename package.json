@@ -59,6 +59,7 @@
     "lint:types": "tsc -p tsconfig.json && tsc -p tests",
     "lint+fmt:check": "pnpm run lint:check && pnpm run fmt:check",
     "lint+fmt:fix": "pnpm run lint:fix && pnpm run fmt:fix",
+    "prepack": "pnpm run build",
     "prepare": "pnpm run .cmd:lefthook install",
     "preview:pack": "pnpm pack --dry-run",
     "release:version": "changeset version && pnpm run fmt:fix",
