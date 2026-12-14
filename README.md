@@ -21,6 +21,17 @@ pnpm exec rites --version # show the version
 
 In a terminal, `rites` starts with a "Rites" header and colors its output: purple for normal output, green for success, orange for warnings and red for errors. Piped or redirected output has no header and no color. `NO_COLOR` turns the colors off, and `FORCE_COLOR` turns them on. [`.env.example`](./.env.example) lists every environment variable that `rites` reads.
 
+### `rites configs coderabbit`
+
+Checks `.coderabbit.yaml` in the current folder against the schema of CodeRabbit, with the CodeRabbit CLI:
+
+```sh
+pnpm exec rites configs coderabbit --validate
+```
+
+- It needs the [CodeRabbit CLI](https://docs.coderabbit.ai/cli) (`coderabbit`), and stops with an error when it is not installed.
+- It shows the report of the CLI, and exits with 1 when the file is invalid or missing.
+
 ### `rites copyf`
 
 Copies each source file or folder into each target folder. Sources and targets are paths or glob patterns, relative to the current folder. Repeat `--from` (`-f`) and `--to` (`-t`) for more of them.
