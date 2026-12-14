@@ -133,6 +133,17 @@ pnpm exec rites skills --sync skills/ --standards standards
 - It changes no other file or line, leaves up-to-date skills alone, and prints the files it changed.
 - It stops when a block has a start marker and no end marker: fix that block by hand.
 
+#### In place of rede's scripts
+
+famiglio/rede checks its skills with `lint-skills.ts` and `sync-skills.ts`, which its `check-skills` skill ships. With `@famiglio/rites` installed, these commands do the same, and report the same problems:
+
+| rede                                                          | rites                                                                                             |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `node scripts/lint-skills.ts --license MIT --author famiglio` | `pnpm exec rites skills --validate skills/ --standards standards --license MIT --author famiglio` |
+| `node scripts/sync-skills.ts`                                 | `pnpm exec rites skills --sync skills/ --standards standards`                                     |
+
+`rites` also checks the Agent Skills specification and the links of every skill, and prints the line of each field. It writes "Copied … by `rites skills --sync`" in the blocks it adds, and keeps the comment of the blocks it replaces.
+
 ## Development
 
 You need Node.js (the version in [`.nvmrc`](./.nvmrc)), pnpm (the version in the `packageManager` field of [`package.json`](./package.json)) and Git. `pnpm validate:configs` also needs the [CodeRabbit CLI](https://docs.coderabbit.ai/cli).
