@@ -16,26 +16,27 @@ Read the issue you work on, and the standards in [`docs/standards/`](docs/standa
 
 Use pnpm 12.29.0 and Node.js 26 (`.nvmrc`). `pnpm install` also installs the Git hooks of `.config/lefthook.yml`.
 
-| Task                                       | Command                    |
-| ------------------------------------------ | -------------------------- |
-| Install                                    | `pnpm install`             |
-| Build                                      | `pnpm build`               |
-| Fix everything that can be fixed           | `pnpm lint+fmt:fix`        |
-| Check everything, without changes          | `pnpm lint+fmt:check`      |
-| Run every static check                     | `pnpm lint:check`          |
-| Fix the ESLint findings                    | `pnpm lint:fix`            |
-| Check the formatting                       | `pnpm fmt:check`           |
-| Format the files                           | `pnpm fmt:fix`             |
-| Check the spelling                         | `pnpm lint:spelling`       |
-| Check the types                            | `pnpm lint:types`          |
-| Check the last commit message              | `pnpm lint:commits --last` |
-| Audit the dependencies                     | `pnpm audit:dependencies`  |
-| Run the tests                              | `pnpm test`                |
-| Run the tests with coverage                | `pnpm test:coverage`       |
-| Run the tests on every change              | `pnpm test:watch`          |
-| Validate the Lefthook and Renovate configs | `pnpm validate:configs`    |
-| List the files of the npm package          | `pnpm preview:pack`        |
-| Write a commit message                     | `pnpm commit`              |
+| Task                                         | Command                    |
+| -------------------------------------------- | -------------------------- |
+| Install                                      | `pnpm install`             |
+| Build                                        | `pnpm build`               |
+| Fix everything that can be fixed             | `pnpm lint+fmt:fix`        |
+| Check everything, without changes            | `pnpm lint+fmt:check`      |
+| Run every static check                       | `pnpm lint:check`          |
+| Lint the code, JSON, Markdown, CSS and shell | `pnpm lint:code`           |
+| Fix the ESLint findings                      | `pnpm lint:fix`            |
+| Check the formatting                         | `pnpm fmt:check`           |
+| Format the files                             | `pnpm fmt:fix`             |
+| Check the spelling                           | `pnpm lint:spelling`       |
+| Check the types                              | `pnpm lint:types`          |
+| Check the last commit message                | `pnpm lint:commits --last` |
+| Audit the dependencies                       | `pnpm audit:dependencies`  |
+| Run the tests                                | `pnpm test`                |
+| Run the tests with coverage                  | `pnpm test:coverage`       |
+| Run the tests on every change                | `pnpm test:watch`          |
+| Validate the Lefthook and Renovate configs   | `pnpm validate:configs`    |
+| List the files of the npm package            | `pnpm preview:pack`        |
+| Write a commit message                       | `pnpm commit`              |
 
 The tests are in `tests/`, with Vitest, and `lint:types` also checks their types.
 
@@ -243,6 +244,8 @@ The standards are in [`docs/standards/`](docs/standards/README.md). Follow these
 - **NM-16** (must) Name a workflow file after what it does, starting with a verb, in kebab-case with `.yml`: `lint-standards.yml`, `publish-npm.yml`.
 - **NM-17** (must not) Use a generic workflow name, such as `ci.yml`, `main.yml`, `workflow.yml`, `pipeline.yml` or `actions.yml`.
 - **NM-19** (must) Keep the job names when renaming a workflow: the branch ruleset requires the checks by job name (BP-4).
+
+Departures of this project: [naming.local.md](docs/standards/naming.local.md).
 
 ### Node.js projects
 
