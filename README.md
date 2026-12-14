@@ -28,9 +28,17 @@ pnpm exec rites copyf --from LICENSE --to 'packages/*'
 pnpm exec rites copyf -f .editorconfig -f .gitattributes -t packages/a -t packages/b
 ```
 
+A source can also come from an installed package: `npm:<package>/<path>`, where the path can be a glob pattern. The package is found the way Node.js finds an import from the current folder, and the path does not need to be in the package's `exports`.
+
+```sh
+rites copyf -f npm:@famiglio/eslint-plugin/package.json -t tmp/
+rites copyf -f 'npm:@famiglio/ide-config/vscode/*.json' -t .vscode
+```
+
 - A target folder that does not exist is created, and files already in it are replaced.
 - A target pattern matches folders only.
 - A source path that does not exist is an error; a pattern that matches nothing copies nothing.
+- An `npm:` source whose package is not installed, or whose path leaves the package folder, is an error.
 - Two sources with the same name in one target folder are an error.
 - A folder is never copied into itself.
 

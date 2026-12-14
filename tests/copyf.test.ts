@@ -1,11 +1,19 @@
 /**
  * @file Tests of the `rites copyf` command: copying files and folders by path
- * and by glob pattern, the errors it reports, and its exit codes. Each test
+ * by glob pattern and by `npm:` path inside an installed package, the errors it reports, and its exit codes. Each test
  * works in its own folder in the system's temporary folder.
  */
 
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+  lstat,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -137,6 +145,123 @@ describe('copyFiles', () => {
       copyFiles(['one/a.txt', 'two/a.txt'], ['out'], { cwd: temp.root }),
     ).rejects.toThrow(/both copy to/u);
     expect(existsSync(path.join(temp.root, 'out'))).toBe(false);
+  });
+});
+
+/**
+ * Installs a fake package under the test folder's `node_modules`.
+ *
+ * @param name - The package name.
+ * @param files - The files of the package, by path inside it.
+ */
+async function install(
+  name: string,
+  files: Readonly<Record<string, string>>,
+): Promise<void> {
+  await write(`node_modules/${name}/package.json`, JSON.stringify({ name }));
+
+  for (const [file, content] of Object.entries(files)) {
+    await write(`node_modules/${name}/${file}`, content);
+  }
+}
+
+describe('copyFiles with npm: sources', () => {
+  it('copies a file from a scoped package', async () => {
+    await install('@scope/pkg', { 'a.txt': 'a' });
+
+    await copyFiles(['npm:@scope/pkg/a.txt'], ['out'], { cwd: temp.root });
+
+    expect(await read('out/a.txt')).toBe('a');
+  });
+
+  it('expands a glob pattern inside the package', async () => {
+    await install('plain', { 'a.txt': 'a', 'b.txt': 'b', 'c.md': 'c' });
+
+    const operations = await copyFiles(['npm:plain/*.txt'], ['out'], {
+      cwd: temp.root,
+    });
+
+    expect(operations).toHaveLength(2);
+    expect(await read('out/b.txt')).toBe('b');
+    expect(existsSync(path.join(temp.root, 'out/c.md'))).toBe(false);
+  });
+
+  it('finds the package from a folder below the one that installs it', async () => {
+    await install('plain', { 'a.txt': 'a' });
+    await mkdir(path.join(temp.root, 'packages/app'), { recursive: true });
+
+    await copyFiles(['npm:plain/a.txt'], ['out'], {
+      cwd: path.join(temp.root, 'packages/app'),
+    });
+
+    expect(await read('packages/app/out/a.txt')).toBe('a');
+  });
+
+  it('copies a linked package as a folder, not as a link', async () => {
+    await write(
+      'store/linked/package.json',
+      JSON.stringify({ name: 'linked' }),
+    );
+    await write('store/linked/a.txt', 'a');
+    await mkdir(path.join(temp.root, 'node_modules'), { recursive: true });
+    await symlink(
+      path.join(temp.root, 'store/linked'),
+      path.join(temp.root, 'node_modules/linked'),
+      'dir',
+    );
+
+    await copyFiles(['npm:linked'], ['out'], { cwd: temp.root });
+
+    const copied = await lstat(path.join(temp.root, 'out/linked'));
+
+    expect(copied.isDirectory()).toBe(true);
+    expect(await read('out/linked/a.txt')).toBe('a');
+  });
+
+  it('copies the file even when the exports do not list it', async () => {
+    await write(
+      'node_modules/exported/package.json',
+      JSON.stringify({ name: 'exported', exports: { './x': './x.js' } }),
+    );
+
+    await copyFiles(['npm:exported/package.json'], ['out'], { cwd: temp.root });
+
+    expect(await read('out/package.json')).toContain('"exported"');
+  });
+
+  it('rejects a package that is not installed', async () => {
+    await expect(
+      copyFiles(['npm:@scope/missing/a.txt'], ['out'], { cwd: temp.root }),
+    ).rejects.toThrow('Package is not installed: @scope/missing');
+  });
+
+  it.each(['npm:', 'npm:@scope', 'npm:../x', 'npm:*/a.txt'])(
+    'rejects the invalid package name in %s',
+    async (source) => {
+      await expect(
+        copyFiles([source], ['out'], { cwd: temp.root }),
+      ).rejects.toThrow(`Invalid package name in ${source}`);
+    },
+  );
+
+  it('rejects a path that leaves the package folder', async () => {
+    await install('plain', {});
+    await write('secret.txt', 'secret');
+
+    await expect(
+      copyFiles(['npm:plain/../../secret.txt'], ['out'], { cwd: temp.root }),
+    ).rejects.toThrow(
+      'Source path leaves its package: npm:plain/../../secret.txt',
+    );
+    expect(existsSync(path.join(temp.root, 'out'))).toBe(false);
+  });
+
+  it('rejects a file that the package does not have', async () => {
+    await install('plain', {});
+
+    await expect(
+      copyFiles(['npm:plain/nope.txt'], ['out'], { cwd: temp.root }),
+    ).rejects.toThrow('Source path does not exist: npm:plain/nope.txt');
   });
 });
 
