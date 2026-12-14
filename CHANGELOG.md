@@ -1,5 +1,15 @@
 # @famiglio/rites
 
+## 0.3.0
+
+### Minor Changes
+
+- [#46](https://github.com/famiglio/rites/pull/46) [`95c7236`](https://github.com/famiglio/rites/commit/95c723682987eaaac75ccb91941074e122383368) Thanks [@dcdavidev](https://github.com/dcdavidev)! - `rites skills --validate` also checks the links of each skill: every relative link in `SKILL.md`, and in the Markdown files it links directly, must point to a file that exists, and every file in `references/` must be named in `SKILL.md`. Links in code, URLs, anchors, absolute paths and templates (`*template*.md`) are not checked. Problems now print as `file:line message`, with the line of the field or the link, so that editors can jump to them.
+
+- [#46](https://github.com/famiglio/rites/pull/46) [`95c7236`](https://github.com/famiglio/rites/commit/95c723682987eaaac75ccb91941074e122383368) Thanks [@dcdavidev](https://github.com/dcdavidev)! - `rites skills --validate` has three new options. `--license <id>` and `--author <name>` require that every skill declares this `license` and `metadata.author`. `--standards <folder>` also checks the rules of the Famiglio documentation standard against the standards of the folder, as famiglio/rede's `lint-skills.ts` does: a description that says "Use when", a `#` title, `## Steps` and `## References` sections, a `metadata.standard` whose standard lists the skill back, the requirement block of that standard, and the requirement IDs that the skill and its linked files cite.
+
+- [#46](https://github.com/famiglio/rites/pull/46) [`95c7236`](https://github.com/famiglio/rites/commit/95c723682987eaaac75ccb91941074e122383368) Thanks [@dcdavidev](https://github.com/dcdavidev)! - New `rites skills --sync --standards <folder> [path ...]`: writes into each skill whose `metadata.standard` names a standard of the folder the requirement block of that standard, when it is missing or differs, as famiglio/rede's `sync-skills.ts` does. It changes only those blocks, and prints the files it changed. `rites skills --validate --standards` now names this command to fix a block.
+
 ## 0.2.0
 
 ### Minor Changes
