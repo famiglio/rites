@@ -13,6 +13,8 @@ import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { print, printError, printSuccess, printWarning } from '../output.js';
+
 /**
  * Matches the characters that make a path a glob pattern.
  */
@@ -379,7 +381,7 @@ export async function runCopyf(args: readonly string[]): Promise<number> {
   });
 
   if (values.help === true) {
-    console.log(COPYF_HELP);
+    print(COPYF_HELP);
 
     return 0;
   }
@@ -388,9 +390,7 @@ export async function runCopyf(args: readonly string[]): Promise<number> {
   const to = values.to ?? [];
 
   if (from.length === 0 || to.length === 0) {
-    console.error(
-      `rites copyf: --from and --to are required.\n\n${COPYF_HELP}`,
-    );
+    printError(`rites copyf: --from and --to are required.\n\n${COPYF_HELP}`);
 
     return 1;
   }
@@ -398,13 +398,13 @@ export async function runCopyf(args: readonly string[]): Promise<number> {
   const operations = await copyFiles(from, to);
 
   if (operations.length === 0) {
-    console.warn('rites copyf: no source or target folder matched.');
+    printWarning('rites copyf: no source or target folder matched.');
 
     return 0;
   }
 
   for (const { source, destination } of operations) {
-    console.log(`Copied: ${source} -> ${destination}`);
+    printSuccess(`Copied: ${source} -> ${destination}`);
   }
 
   return 0;

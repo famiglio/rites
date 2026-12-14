@@ -8,6 +8,7 @@ import { parseArgs } from 'node:util';
 
 import { runCopyf } from './commands/copyf.js';
 import { runSettings } from './commands/settings.js';
+import { print, printError, printHeader } from './output.js';
 
 /**
  * The commands of `rites`, by name.
@@ -78,6 +79,8 @@ export async function main(args: readonly string[]): Promise<number> {
   const run = first === undefined ? undefined : COMMANDS.get(first);
 
   if (run !== undefined) {
+    printHeader();
+
     return run(rest);
   }
 
@@ -92,20 +95,22 @@ export async function main(args: readonly string[]): Promise<number> {
   });
 
   if (values.version === true) {
-    console.log(info.version);
+    print(info.version);
 
     return 0;
   }
+
+  printHeader();
 
   const [command] = positionals;
 
   if (command === undefined || values.help === true) {
-    console.log(helpText(info));
+    print(helpText(info));
 
     return 0;
   }
 
-  console.error(`rites: unknown command "${command}". Run "rites --help".`);
+  printError(`rites: unknown command "${command}". Run "rites --help".`);
 
   return 1;
 }

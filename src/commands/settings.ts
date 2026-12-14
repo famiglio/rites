@@ -11,6 +11,7 @@
 import process from 'node:process';
 import { parseArgs } from 'node:util';
 
+import { print, printError, printSuccess, printWarning } from '../output.js';
 import { assertInstalled, createRunner } from '../run-program.js';
 import { applyRepositorySettings } from '../settings/repository-settings.js';
 import { RULESET_FILE, writeRulesetFile } from '../settings/write-ruleset.js';
@@ -41,21 +42,12 @@ export const SETTINGS_HELP: string = [
 ].join('\n');
 
 /**
- * Prints a line of the output.
- *
- * @param message - The line to print.
- */
-function log(message: string): void {
-  console.log(message);
-}
-
-/**
- * Prints a warning on the standard error.
+ * Prints a warning, in orange, on the standard error.
  *
  * @param message - The warning, without its `Warning:` prefix.
  */
 function warn(message: string): void {
-  console.warn(`Warning: ${message}`);
+  printWarning(`Warning: ${message}`);
 }
 
 /**
@@ -76,7 +68,7 @@ export async function runSettings(args: readonly string[]): Promise<number> {
   });
 
   if (values.help === true) {
-    console.log(SETTINGS_HELP);
+    print(SETTINGS_HELP);
 
     return 0;
   }
@@ -84,7 +76,7 @@ export async function runSettings(args: readonly string[]): Promise<number> {
   const [target, ...extra] = positionals;
 
   if (target !== 'ruleset' || extra.length > 0) {
-    console.error(
+    printError(
       `rites settings: ${target === undefined ? 'name what to set' : `unknown target "${[target, ...extra].join(' ')}"`}.\n\n${SETTINGS_HELP}`,
     );
 
@@ -95,7 +87,7 @@ export async function runSettings(args: readonly string[]): Promise<number> {
   const isApply = values.apply === true;
 
   if (isWrite && isApply) {
-    console.error(
+    printError(
       `rites settings ruleset: use --write or --apply, not both. Merge the written file through a pull request, then apply it.\n\n${SETTINGS_HELP}`,
     );
 
@@ -106,7 +98,8 @@ export async function runSettings(args: readonly string[]): Promise<number> {
   const { isUpToDate } = await writeRulesetFile({
     root: cwd,
     write: isWrite,
-    log,
+    log: print,
+    success: printSuccess,
     warn,
   });
 
@@ -115,7 +108,7 @@ export async function runSettings(args: readonly string[]): Promise<number> {
   }
 
   if (isApply && !isUpToDate) {
-    console.error(
+    printError(
       `rites settings ruleset: ${RULESET_FILE} is not up to date with the workflows. Run with --write, and merge the file through a pull request first. Nothing was changed.`,
     );
 
@@ -130,18 +123,19 @@ export async function runSettings(args: readonly string[]): Promise<number> {
     );
   }
 
-  log('');
+  print('');
   applyRepositorySettings({
     apply: isApply,
     cwd,
     gh: createRunner('gh', cwd),
     git: createRunner('git', cwd),
-    log,
+    log: print,
+    success: printSuccess,
     warn,
   });
 
   if (!isApply) {
-    console.log(
+    print(
       '\nNothing was changed. Run with --write to write the ruleset file, or with --apply to apply.',
     );
   }
