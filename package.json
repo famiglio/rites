@@ -15,6 +15,7 @@
     "utilities",
     "workflow"
   ],
+  "homepage": "https://github.com/famiglio/rites#readme",
   "bugs": {
     "url": "https://github.com/famiglio/rites/issues"
   },
@@ -33,25 +34,63 @@
     "rites": "./dist/index.js"
   },
   "files": [
-    "dist"
+    "dist/**",
+    "!**/*.tsbuildinfo"
   ],
+  "scripts": {
+    ".cmd:cspell": "cspell --no-progress --no-summary --validate-directives --show-suggestions",
+    ".cmd:eslint": "eslint --no-warn-ignored",
+    ".cmd:prettier": "prettier --ignore-unknown",
+    ".cmd:renovate-config-validator": "pnpm dlx --allow-build=core-js-pure,dtrace-provider,protobufjs,re2 --package renovate renovate-config-validator",
+    "audit:dependencies": "pnpm audit --audit-level=high",
+    "build": "tsc -p tsconfig.build.json",
+    "commit": "czg",
+    "fmt:check": "pnpm run .cmd:prettier --check .",
+    "fmt:fix": "pnpm run .cmd:prettier --write .",
+    "lint:check": "pnpm run .cmd:eslint . && pnpm run lint:types && pnpm run lint:spelling",
+    "lint:commits": "commitlint --verbose",
+    "lint:fix": "pnpm run .cmd:eslint --fix .",
+    "lint:spelling": "pnpm run .cmd:cspell .",
+    "lint:types": "tsc -p tsconfig.json && tsc -p tests",
+    "lint+fmt:check": "pnpm run lint:check && pnpm run fmt:check",
+    "lint+fmt:fix": "pnpm run lint:fix && pnpm run fmt:fix",
+    "prepare": "lefthook install",
+    "preview:pack": "pnpm pack --dry-run",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "validate:config:lefthook": "lefthook validate",
+    "validate:config:renovate": "pnpm run .cmd:renovate-config-validator --strict",
+    "validate:configs": "pnpm run \"/^validate:config:/\""
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@eslint/json": "^2.1.2",
+    "@famiglio/commitlint-config": "^5.1.0",
+    "@famiglio/cspell-config": "^5.1.0",
+    "@famiglio/cz-config": "^5.1.0",
+    "@famiglio/eslint-plugin": "^5.1.0",
+    "@famiglio/git-config": "^5.1.0",
+    "@famiglio/ide-config": "^5.1.0",
+    "@famiglio/prettier-config": "^5.1.0",
+    "@famiglio/typescript-config": "^5.1.0",
+    "@types/node": "^26.6.12",
+    "@typescript/native": "npm:typescript@7.1.0-beta",
+    "@vitest/coverage-v8": "^5.1.2",
+    "cspell": "^10.7.0",
+    "czg": "^1.14.1",
+    "eslint": "^10.16.0",
+    "lefthook": "^2.3.2",
+    "prettier": "^3.10.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vitest": "^5.1.2"
+  },
   "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=26"
   },
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "12.29.0",
-      "onFail": "download"
-    }
-  },
   "publishConfig": {
     "access": "public"
-  },
-  "dependencies": {
-    "@famiglio/editorconfig": "^5.0.0",
-    "@famiglio/git-config": "^5.0.0",
-    "@famiglio/vscode-config": "^5.0.0"
   }
 }

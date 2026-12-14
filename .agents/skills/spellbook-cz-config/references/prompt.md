@@ -1,0 +1,14 @@
+# The Prompt
+
+| Part             | Behavior                                                                                                                                                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Types            | `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `ci`, `build`, `revert`, each with its emoji and description.                                                                                           |
+| Emoji            | Shown in the list, but left out of the message unless `useEmoji: true`.                                                                                                                                                      |
+| Scopes           | `release` and the names of the workspace packages, found by asking the package manager (pnpm, Yarn, npm or Bun). Several can be selected, joined with `,`. An empty scope is allowed; custom scopes are disabled by default. |
+| Header           | At most 71 characters (72 with a breaking `!`), non-empty, with a lowercase first letter.                                                                                                                                    |
+| Body             | Wraps at 100 characters; type `\|` to start a new line.                                                                                                                                                                      |
+| Breaking changes | Marks `!` before the colon (`markBreakingChangeMode: true`); asked for `feat` and `fix`.                                                                                                                                     |
+| Issues           | An optional footer with `Closes`, `Fixes`, or `Refs`, such as `Closes #31, #34`.                                                                                                                                             |
+| Alias            | `pnpm exec czg :fd` commits `docs: fix typos` without questions.                                                                                                                                                             |
+| Theme            | Purple highlights, ANSI 256-color 135 (`#af5fff`).                                                                                                                                                                           |
+| AI               | Off.                                                                                                                                                                                                                         |

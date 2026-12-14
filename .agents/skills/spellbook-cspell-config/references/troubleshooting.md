@@ -1,0 +1,10 @@
+# Troubleshooting
+
+| Problem                                              | Cause                                                                 | Fix                                                                                                                      |
+| ---------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| A file is not checked                                | It matches an ignore pattern of the configuration, or Git ignores it. | Check `ignorePaths` and `.gitignore`. Run the check again with `--no-gitignore`: if the file is checked, Git ignores it. |
+| `No files found` in a Git hook                       | Every staged file is ignored.                                         | Pass `--no-must-find-files` in the hook.                                                                                 |
+| A project word is still unknown                      | The words file is not loaded.                                         | Check `dictionaryDefinitions` and `dictionaries`, and the path from `.config/`.                                          |
+| The words of the package are gone                    | A JavaScript configuration replaced `words`.                          | Spread `recommended.words` into `words`.                                                                                 |
+| Italian, Spanish, French or German words are unknown | The configuration checks English only.                                | Import `recommended-it`, `-es`, `-fr`, `-de` or `polyglot`.                                                              |
+| VS Code reports words that the command accepts       | The extension does not load the project configuration.                | Set `"cSpell.import": ["${workspaceFolder}/.config/cspell.yaml"]` in `.vscode/settings.json`.                            |

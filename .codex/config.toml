@@ -1,0 +1,6 @@
+[marketplaces.famiglio]
+source_type = 'git'
+source = 'https://github.com/famiglio/rede'
+
+[plugins.'rede@famiglio']
+enabled = true

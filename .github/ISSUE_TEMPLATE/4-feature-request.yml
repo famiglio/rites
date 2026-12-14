@@ -1,0 +1,52 @@
+name: Feature request
+description: Propose a new command, option, or improvement to rites.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem before the solution so we can agree on the approach. Search the [existing issues](https://github.com/famiglio/rites/issues) first to avoid duplicates.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package or area
+      description: Which package or area would this feature change?
+      options:
+        - Command (src/)
+        - Tests (tests/)
+        - Tooling and configuration
+        - CI and GitHub settings
+        - Documentation and standards
+        - New package
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem does this solve, and why is it needed?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior, configuration, preset, or API you want, with an example if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches or workarounds you considered.
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact and compatibility
+      description: Note any breaking changes to commands, options, exit codes, or docs.
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to open a pull request for this feature.

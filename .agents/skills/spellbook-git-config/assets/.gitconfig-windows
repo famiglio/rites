@@ -1,0 +1,11 @@
+[core]
+# Use VS Code as default editor and wait for the tab to close
+editor=code --wait
+# Enable filesystem caching to speed up status checks on large repositories
+fscache=true
+# Enable native symbolic links support
+symlinks=true
+
+[credential]
+# Use Git Credential Manager (included with Git for Windows)
+helper=manager

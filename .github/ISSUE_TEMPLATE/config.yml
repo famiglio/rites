@@ -1,0 +1,10 @@
+# Every issue starts from a form, so it has what the issue workflow asks for
+# (IW-4). The GitHub CLI can still open an issue with any body.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/famiglio/rites/security/advisories/new
+    about: Report security problems privately, never in a public issue (SECURITY.md).
+  - name: Contributing guide
+    url: https://github.com/famiglio/rites/blob/main/CONTRIBUTING.md
+    about: Read how to set up the repository and propose a change before opening an issue.

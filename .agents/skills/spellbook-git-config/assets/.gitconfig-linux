@@ -1,0 +1,7 @@
+[core]
+# Use nano as default text editor
+editor=nano
+
+[credential]
+# Cache credentials in memory for 1 hour (avoids GUI/libsecret dependencies)
+helper=cache --timeout=3600

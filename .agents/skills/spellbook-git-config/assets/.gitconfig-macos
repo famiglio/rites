@@ -1,0 +1,7 @@
+[core]
+# Use VS Code as default editor and wait for the tab to close
+editor=code --wait
+
+[credential]
+# Store credentials in the native macOS Keychain
+helper=osxkeychain

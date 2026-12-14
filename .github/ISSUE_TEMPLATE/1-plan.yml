@@ -1,0 +1,50 @@
+name: Plan
+description: Plan a request that takes more than one step, as a list of issues.
+title: 'Plan: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A plan lists the steps of one request, one issue per step or topic (IW-3). Open the step issues first, or add them as you go, and tick each one when its change is pushed (IW-7). A single-step request needs no plan: open a task instead.
+  - type: dropdown
+    id: packages
+    attributes:
+      label: Packages or areas
+      description: Which workspace packages or areas does this plan touch?
+      multiple: true
+      options:
+        - Command (src/)
+        - Tests (tests/)
+        - Tooling and configuration
+        - CI and GitHub settings
+        - Documentation and standards
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What is done when every step is done, and why it is needed.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: One line per issue, in the order they are delivered.
+      value: |
+        - [ ] #
+        - [ ] #
+    validations:
+      required: true
+  - type: textarea
+    id: decisions
+    attributes:
+      label: Decisions
+      description: What was decided before the work started, such as package exports, breaking changes, or scope left out.
+  - type: input
+    id: parent
+    attributes:
+      label: Part of
+      description: The larger issue this plan belongs to, if any.
+      placeholder: '#23'
