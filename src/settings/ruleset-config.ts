@@ -171,6 +171,11 @@ const PARAMETERLESS_RULE_TYPES = [
 ] as const;
 
 /**
+ * The most approving reviews that GitHub's pull request rule accepts.
+ */
+const MAX_APPROVING_REVIEW_COUNT = 10;
+
+/**
  * Reads values of the ruleset file and reports the first problem with the
  * path of the field.
  */
@@ -287,15 +292,20 @@ class Reader {
    *
    * @param value - The value to read.
    * @param field - The path of the field.
+   * @param max - The largest value allowed, when there is one.
    * @returns The integer.
    */
-  count(value: unknown, field: string): number {
+  count(value: unknown, field: string, max?: number): number {
     if (
       typeof value !== 'number' ||
       !Number.isSafeInteger(value) ||
       value < 0
     ) {
       throw this.fail(field, 'must be a non-negative integer');
+    }
+
+    if (max !== undefined && value > max) {
+      throw this.fail(field, `must be at most ${max}`);
     }
 
     return value;
@@ -430,7 +440,10 @@ function readPullRequestParameters(
   ]);
   const methods = parameters['allowed_merge_methods'];
 
-  if (methods !== undefined && read.array(methods, field).length === 0) {
+  if (
+    methods !== undefined &&
+    read.array(methods, `${field}.allowed_merge_methods`).length === 0
+  ) {
     throw read.fail(`${field}.allowed_merge_methods`, 'must not be empty');
   }
 
@@ -461,6 +474,7 @@ function readPullRequestParameters(
     required_approving_review_count: read.count(
       parameters['required_approving_review_count'],
       `${field}.required_approving_review_count`,
+      MAX_APPROVING_REVIEW_COUNT,
     ),
     required_review_thread_resolution: read.flag(
       parameters['required_review_thread_resolution'],

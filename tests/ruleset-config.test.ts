@@ -141,6 +141,42 @@ describe('parseRulesetConfig', () => {
     );
   });
 
+  it('rejects more than 10 approving reviews, and accepts 10', () => {
+    const ruleset = validRuleset();
+    const rules = ruleset['rules'] as Array<{ parameters?: object }>;
+    const withCount = (count: number): void => {
+      rules[1] = {
+        ...rules[1],
+        parameters: {
+          ...rules[1]?.parameters,
+          required_approving_review_count: count,
+        },
+      };
+    };
+
+    withCount(10);
+    expect(() => parse(ruleset)).not.toThrow();
+
+    withCount(11);
+    expect(() => parse(ruleset)).toThrow(
+      '"rules[1].parameters.required_approving_review_count" must be at most 10',
+    );
+  });
+
+  it('names the merge methods when they are not a list', () => {
+    const ruleset = validRuleset();
+    const rules = ruleset['rules'] as Array<{ parameters?: object }>;
+
+    rules[1] = {
+      ...rules[1],
+      parameters: { ...rules[1]?.parameters, allowed_merge_methods: 'squash' },
+    };
+
+    expect(() => parse(ruleset)).toThrow(
+      '"rules[1].parameters.allowed_merge_methods"',
+    );
+  });
+
   it('rejects an empty list of merge methods', () => {
     const ruleset = validRuleset();
     const rules = ruleset['rules'] as Array<{ parameters?: object }>;

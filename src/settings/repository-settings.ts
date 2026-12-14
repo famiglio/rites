@@ -159,9 +159,10 @@ export const CODE_SCANNING_DEFAULT_SETUP = {
 const PAGE_SIZE = 100;
 
 /**
- * The ref patterns that match every branch.
+ * The ref patterns that match every branch, including GitHub's `~ALL`.
  */
 const WILDCARD_REFS: ReadonlySet<string> = new Set([
+  '~ALL',
   'refs/heads/*',
   'refs/heads/**',
 ]);
@@ -571,11 +572,17 @@ export function applyRepositorySettings(
           JSON.stringify(CODE_SCANNING_DEFAULT_SETUP),
         );
       } catch (error: unknown) {
-        // GitHub refuses the default setup when no language of the repository
-        // is one that CodeQL scans. Keep the other settings, and say why.
-        const reason = error instanceof Error ? error.message : String(error);
+        // GitHub refuses the default setup with HTTP 422 when no language of
+        // the repository is one that CodeQL scans. Keep the other settings,
+        // say why, and rethrow every other error.
+        if (
+          !(error instanceof Error) ||
+          !error.message.includes('(HTTP 422)')
+        ) {
+          throw error;
+        }
 
-        warn(`Skipped the CodeQL default setup: ${reason}`);
+        warn(`Skipped the CodeQL default setup: ${error.message}`);
       }
     }
   } else {

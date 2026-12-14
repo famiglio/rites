@@ -61,7 +61,7 @@ pnpm exec rites settings repo --apply # apply them
 - Without `--apply`, it changes nothing, and warns about what would stop a real run.
 - `--apply` needs admin access to the repository, and a checkout on the default branch, with no change to the ruleset file and up to date with GitHub. It reads the ruleset from that commit.
 - The ruleset file must match the schema: an unknown or malformed field is an error that names the field.
-- It refuses to overwrite a ruleset that also targets other branches, or to choose between two matching rulesets.
+- It refuses to overwrite a ruleset that also targets other branches, or to choose between two matching rulesets. A matching ruleset that targets every branch (`~ALL`, `refs/heads/*` or `refs/heads/**`) is the exception: it warns, and narrows that ruleset to the default branch.
 
 ## Development
 

@@ -3,7 +3,11 @@
  * installed, and the errors of a program that fails or cannot start.
  */
 
-import { describe, expect, it } from 'vitest';
+import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   assertInstalled,
@@ -44,8 +48,24 @@ describe('runProgram', () => {
     expect(isInstalled('git')).toBe(true);
   });
 
-  it('returns the trimmed output', () => {
+  it('returns the output without the final line break', () => {
     expect(runProgram('git', ['--version'])).toMatch(/^git version \S+$/u);
+  });
+
+  it('keeps a space at the end of a path', async () => {
+    const parent = await mkdtemp(path.join(tmpdir(), 'rites-run-program-'));
+    const checkout = path.join(parent, 'repo ');
+
+    try {
+      await mkdir(checkout);
+      runProgram('git', ['init', '--quiet'], { cwd: checkout });
+
+      expect(
+        runProgram('git', ['rev-parse', '--show-toplevel'], { cwd: checkout }),
+      ).toMatch(/repo $/u);
+    } finally {
+      await rm(parent, { recursive: true, force: true });
+    }
   });
 
   it('throws the standard error of a failing program', () => {
@@ -53,4 +73,39 @@ describe('runProgram', () => {
       /no-such-command/u,
     );
   });
+});
+
+describe('isInstalled', () => {
+  let folder: string | undefined;
+
+  afterEach(async () => {
+    vi.unstubAllEnvs();
+
+    if (folder === undefined) {
+      return;
+    }
+
+    await rm(folder, { recursive: true, force: true });
+    folder = undefined;
+  });
+
+  it('returns false when the program is not found', () => {
+    vi.stubEnv('PATH', '');
+
+    expect(isInstalled('gh')).toBe(false);
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'throws when the program is found but cannot start',
+    async () => {
+      folder = await mkdtemp(path.join(tmpdir(), 'rites-run-program-'));
+      const program = path.join(folder, 'gh');
+
+      await writeFile(program, '#!/bin/sh\n');
+      await chmod(program, 0o644);
+      vi.stubEnv('PATH', folder);
+
+      expect(() => isInstalled('gh')).toThrow(/^Cannot start gh: /u);
+    },
+  );
 });

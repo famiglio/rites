@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 
 /**
  * Runs a program with arguments and an optional standard input, and returns
- * its standard output without the surrounding white space.
+ * its standard output without the final line break.
  */
 export type Runner = (args: readonly string[], input?: string) => string;
 
@@ -63,7 +63,8 @@ export function runProgram(
     );
   }
 
-  return result.stdout.trim();
+  // Remove only the final line break: a path can start or end with a space.
+  return result.stdout.replace(/\r?\n$/u, '');
 }
 
 /**
@@ -85,12 +86,24 @@ export function createRunner(program: Program, cwd: string): Runner {
  * Tells whether a program is installed, by running it with `--version`.
  *
  * @param program - The program to look for.
- * @returns `true` when the program starts.
+ * @returns `true` when the program starts, and `false` when it is not found.
+ * @throws {Error} When the program is found but cannot start, such as when it
+ * is not executable.
  */
 export function isInstalled(program: Program): boolean {
-  return (
-    spawnSync(program, ['--version'], { stdio: 'ignore' }).error === undefined
-  );
+  const { error } = spawnSync(program, ['--version'], { stdio: 'ignore' });
+
+  if (error === undefined) {
+    return true;
+  }
+
+  if ('code' in error && error.code === 'ENOENT') {
+    return false;
+  }
+
+  throw new Error(`Cannot start ${program}: ${error.message}`, {
+    cause: error,
+  });
 }
 
 /**

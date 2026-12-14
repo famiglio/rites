@@ -356,15 +356,25 @@ describe('applyRepositorySettings with apply', () => {
   it('warns and goes on when GitHub refuses the CodeQL setup', () => {
     const { gh, calls } = fakeGh((command) =>
       command.includes('code-scanning')
-        ? new Error('no CodeQL language')
+        ? new Error('no CodeQL language (HTTP 422)')
         : undefined,
     );
     const { warnings } = run(true, gh);
 
     expect(warnings).toEqual([
-      'Skipped the CodeQL default setup: no CodeQL language',
+      'Skipped the CodeQL default setup: no CodeQL language (HTTP 422)',
     ]);
     expect(writes(calls).at(-1)).toContain('rulesets');
+  });
+
+  it('stops when the CodeQL setup fails for another reason', () => {
+    const { gh } = fakeGh((command) =>
+      command.includes('code-scanning')
+        ? new Error('Bad credentials (HTTP 401)')
+        : undefined,
+    );
+
+    expect(() => run(true, gh)).toThrow('Bad credentials (HTTP 401)');
   });
 });
 
@@ -451,6 +461,18 @@ describe('findRuleset', () => {
         warnings.push(message);
       })?.id,
     ).toBe(3);
+    expect(warnings[0]).toContain('targets every branch');
+  });
+
+  it('treats ~ALL as every branch', () => {
+    const warnings: string[] = [];
+    const gh = listing([branchRuleset(4, 'Protect', ['~ALL'])]);
+
+    expect(
+      findRuleset(gh, REPO, 'Protect', 'main', (message) => {
+        warnings.push(message);
+      })?.id,
+    ).toBe(4);
     expect(warnings[0]).toContain('targets every branch');
   });
 });
