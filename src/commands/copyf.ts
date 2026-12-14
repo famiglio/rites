@@ -1,19 +1,32 @@
 /**
  * @file The `rites copyf` command: copies source files or folders, given as
- * paths or glob patterns, into each target folder. Writes to the file system,
- * creating the target folders when they are missing.
+ * paths or glob patterns, or as `npm:` paths inside installed packages, into
+ * each target folder. Writes to the file system, creating the target folders
+ * when they are missing.
  */
 
 import type { Stats } from 'node:fs';
-import { cp, glob, mkdir, stat } from 'node:fs/promises';
+import { cp, glob, mkdir, realpath, stat } from 'node:fs/promises';
+import { findPackageJSON } from 'node:module';
 import path from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 /**
  * Matches the characters that make a path a glob pattern.
  */
 const GLOB_PATTERN_REGEX = /[*?[\]{}]/u;
+
+/**
+ * The prefix of a source inside an installed package.
+ */
+const NPM_PREFIX = 'npm:';
+
+/**
+ * Matches a package name, scoped or not, with no glob or path characters.
+ */
+const PACKAGE_NAME_REGEX = /^(?:@[\w.~-]+\/)?[\w~-][\w.~-]*$/u;
 
 /**
  * The help text of the `copyf` command.
@@ -23,10 +36,11 @@ export const COPYF_HELP: string = [
   '',
   'Copies each source file or folder into each target folder.',
   'Sources and targets are paths or glob patterns, relative to the current folder.',
+  'A source npm:<package>/<path> is a path or glob pattern inside an installed package.',
   'A target folder that does not exist is created; a target pattern matches folders only.',
   '',
   'Options:',
-  '  -f, --from <source>  A source file, folder or glob pattern (repeatable)',
+  '  -f, --from <source>  A source file, folder, glob pattern or npm: path (repeatable)',
   '  -t, --to <folder>    A target folder or glob pattern (repeatable)',
   '  -h, --help           Show this help',
 ].join('\n');
@@ -93,12 +107,121 @@ async function expand(pattern: string, cwd: string): Promise<string[]> {
 }
 
 /**
- * Resolves the source paths and patterns into existing paths.
+ * Tells whether a path is a folder or inside it.
  *
- * @param patterns - The source paths or glob patterns.
+ * @param folder - The absolute path of the folder.
+ * @param target - The absolute path to check.
+ * @returns `true` when the path does not leave the folder.
+ */
+function isInside(folder: string, target: string): boolean {
+  const relative = path.relative(folder, target);
+
+  return (
+    relative !== '..' &&
+    !relative.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relative)
+  );
+}
+
+/**
+ * Finds the folder of an installed package, the way Node.js finds an import
+ * from the given folder, but without the package's `exports`.
+ *
+ * @param name - The scoped or unscoped name, such as `@famiglio/ide-config`.
+ * @param cwd - The folder the lookup starts from.
+ * @returns The real path of the package folder.
+ * @throws {Error} When the package is not installed.
+ */
+async function findPackageFolder(name: string, cwd: string): Promise<string> {
+  let packageJson: string | undefined;
+
+  try {
+    packageJson = findPackageJSON(
+      name,
+      pathToFileURL(path.join(cwd, 'index.js')),
+    );
+  } catch (error: unknown) {
+    // A missing package is reported below; every other error is real.
+    if (
+      !(error instanceof Error) ||
+      !('code' in error) ||
+      error.code !== 'ERR_MODULE_NOT_FOUND'
+    ) {
+      throw new Error(`Could not find the package ${name}`, { cause: error });
+    }
+  }
+
+  if (packageJson === undefined) {
+    throw new Error(`Package is not installed: ${name}`);
+  }
+
+  // pnpm links packages; the real path keeps a folder from being copied as a
+  // link.
+  return realpath(path.dirname(packageJson));
+}
+
+/**
+ * A source split into the folder it resolves against and the path or pattern
+ * inside that folder.
+ */
+interface SourceLocation {
+  /**
+  The absolute path of the folder the source resolves against.
+  */
+  base: string;
+  /**
+  The path or glob pattern inside the folder.
+  */
+  inner: string;
+  /**
+  Whether the source must stay inside `base`.
+  */
+  isConfined: boolean;
+}
+
+/**
+ * Splits a source into the folder it resolves against and the path inside
+ * it. An `npm:<package>/<path>` source resolves inside the package folder.
+ *
+ * @param source - The source as given on the command line.
+ * @param cwd - The folder that relative paths resolve against.
+ * @returns The folder and the path inside it.
+ * @throws {Error} When an `npm:` source has no valid package name, or the
+ * package is not installed.
+ */
+async function locateSource(
+  source: string,
+  cwd: string,
+): Promise<SourceLocation> {
+  if (!source.startsWith(NPM_PREFIX)) {
+    return { base: cwd, inner: source, isConfined: false };
+  }
+
+  const segments = source.slice(NPM_PREFIX.length).split('/');
+  const nameLength = segments[0]?.startsWith('@') === true ? 2 : 1;
+  const name = segments.slice(0, nameLength).join('/');
+
+  if (!PACKAGE_NAME_REGEX.test(name)) {
+    throw new Error(`Invalid package name in ${source}`);
+  }
+
+  const inner = segments.slice(nameLength).join('/');
+
+  return {
+    base: await findPackageFolder(name, cwd),
+    inner: inner === '' ? '.' : inner,
+    isConfined: true,
+  };
+}
+
+/**
+ * Resolves the source paths, patterns and `npm:` paths into existing paths.
+ *
+ * @param patterns - The source paths, glob patterns or `npm:` paths.
  * @param cwd - The folder they resolve against.
  * @returns The absolute paths, without duplicates.
- * @throws {Error} When a literal path does not exist.
+ * @throws {Error} When a literal path does not exist, an `npm:` package is
+ * not installed, or an `npm:` path leaves its package folder.
  */
 async function resolveSources(
   patterns: readonly string[],
@@ -107,17 +230,26 @@ async function resolveSources(
   const sources = new Set<string>();
 
   for (const pattern of patterns) {
-    const matches = await expand(pattern, cwd);
+    const { base, inner, isConfined } = await locateSource(pattern, cwd);
+    const resolved = path.resolve(base, inner);
+
+    if (isConfined && !isInside(base, resolved)) {
+      throw new Error(`Source path leaves its package: ${pattern}`);
+    }
+
+    const matches = await expand(inner, base);
 
     for (const match of matches) {
+      if (isConfined && !isInside(base, match)) {
+        throw new Error(`Source path leaves its package: ${pattern}`);
+      }
+
       sources.add(match);
     }
 
-    if (matches.length > 0 || GLOB_PATTERN_REGEX.test(pattern)) {
+    if (matches.length > 0 || GLOB_PATTERN_REGEX.test(inner)) {
       continue;
     }
-
-    const resolved = path.resolve(cwd, pattern);
 
     if ((await statIfExists(resolved)) === undefined) {
       throw new Error(`Source path does not exist: ${pattern}`);
@@ -169,12 +301,14 @@ async function resolveTargetFolders(
  * Copies each source file or folder into each target folder, replacing the
  * files that already exist there. A source is never copied into itself.
  *
- * @param sourcePatterns - The source paths or glob patterns.
+ * @param sourcePatterns - The source paths, glob patterns, or `npm:` paths
+ * inside installed packages.
  * @param targetPatterns - The target folder paths or glob patterns.
  * @param options - The folder that relative paths resolve against.
  * @returns The copies that were made, empty when nothing matched.
- * @throws {Error} When a literal source does not exist, or when two sources
- * with the same name would be copied to the same place.
+ * @throws {Error} When a literal source does not exist, an `npm:` source is
+ * invalid, not installed or leaves its package, or two sources with the same
+ * name would be copied to the same place.
  */
 export async function copyFiles(
   sourcePatterns: readonly string[],
