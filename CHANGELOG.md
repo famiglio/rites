@@ -1,5 +1,11 @@
 # @famiglio/rites
 
+## 0.2.0
+
+### Minor Changes
+
+- [#39](https://github.com/famiglio/rites/pull/39) [`c3ec55f`](https://github.com/famiglio/rites/commit/c3ec55faaf46b080a99a2f99d1edf1d834a71058) Thanks [@dcdavidev](https://github.com/dcdavidev)! - New `rites skills --validate [path ...]` command: checks each `SKILL.md` against the Agent Skills specification — the frontmatter fields, a `name` that matches its folder, a `description` of at most 1024 characters, and a body of at most 500 lines — and exits with 1 when a skill is invalid or none is found. Paths are files, folders or glob patterns, `.` by default; folders are searched without `node_modules` and `.git`, and `--ignore-pattern <text>` skips the matching files.
+
 ## 0.1.0
 
 ### Minor Changes
