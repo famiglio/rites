@@ -24,8 +24,8 @@ pnpm exec rites --version # show the version
 Copies each source file or folder into each target folder. Sources and targets are paths or glob patterns, relative to the current folder. Repeat `--from` (`-f`) and `--to` (`-t`) for more of them.
 
 ```sh
-rites copyf --from LICENSE --to 'packages/*'
-rites copyf -f .editorconfig -f .gitattributes -t packages/a -t packages/b
+pnpm exec rites copyf --from LICENSE --to 'packages/*'
+pnpm exec rites copyf -f .editorconfig -f .gitattributes -t packages/a -t packages/b
 ```
 
 - A target folder that does not exist is created, and files already in it are replaced.
