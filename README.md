@@ -42,25 +42,39 @@ pnpm exec rites copyf -f 'npm:@famiglio/ide-config/vscode/*.json' -t .vscode
 - Two sources with the same name in one target folder are an error.
 - A folder is never copied into itself.
 
-### `rites settings repo`
+### `rites settings ruleset`
 
-Shows the GitHub settings that the repository in the current folder does not hold in its files, and applies them with `--apply`:
+Shows `.github/rulesets/protect-default-branch.json` as the workflows of the current folder call for it, and the GitHub settings that the repository does not hold in its files. `--write` writes the ruleset file, and `--apply` applies the settings on GitHub:
 
 - Squash merges only, titled with the pull request title, and deleted branches after a merge.
 - Private vulnerability reporting and Dependabot alerts.
 - Secret scanning with push protection, and the CodeQL default setup, on a public repository.
 - The `dependencies` and `blocked` labels.
-- The ruleset in `.github/rulesets/protect-default-branch.json`, which updates the ruleset that already protects the default branch, or creates it.
+- The ruleset in the ruleset file, which updates the ruleset that already protects the default branch, or creates it.
+
+Run it at the root of the repository:
 
 ```sh
-pnpm exec rites settings repo         # show the changes, and change nothing
-pnpm exec rites settings repo --apply # apply them
+pnpm exec rites settings ruleset         # show the ruleset file and the settings, and change nothing
+pnpm exec rites settings ruleset --write # write the ruleset file
+pnpm exec rites settings ruleset --apply # apply the settings and the committed ruleset on GitHub
 ```
 
-- It needs the GitHub CLI (`gh`) and Git, and stops with an error when one of them is not installed.
-- Without `--apply`, it changes nothing, and warns about what would stop a real run.
-- `--apply` needs admin access to the repository, and a checkout on the default branch, with no change to the ruleset file and up to date with GitHub. It reads the ruleset from that commit.
+The ruleset file:
+
+- The fixed rules protect the default branch: no deletion or force-push, pull requests merged with squash only, and a linear history. Organization and repository administrators can bypass them.
+- It requires one check for each job of a workflow that runs on every pull request, with the job's `name`, or its ID when it has none. A matrix job gives one check for each combination, such as `Tests (ubuntu, 22)`, and a job that calls a workflow of `.github/workflows/` gives `caller / callee` checks.
+- It leaves out, with a warning, the workflows that run only on some pull requests (filtered by `paths`, `paths-ignore`, `branches`, `branches-ignore` or `types`), and the jobs with an `if`, because a required check that does not run blocks the pull request.
+- It also warns about the checks it cannot name, such as a matrix with `include` or a job that calls a workflow of another repository: add those by hand.
+- `--write` keeps the order of the checks of the current file, and puts new checks last. It formats the file with the Prettier of the repository, when it has one.
 - The ruleset file must match the schema: an unknown or malformed field is an error that names the field.
+
+The settings:
+
+- The command needs the GitHub CLI (`gh`) and Git, except with `--write`, and stops with an error when one of them is not installed.
+- Without `--write` or `--apply`, it changes nothing, and warns about what would stop a real run.
+- `--apply` needs admin access to the repository, a ruleset file up to date with the workflows, and a checkout on the default branch, with no change to the ruleset file and up to date with GitHub. It reads the ruleset from that commit, so administrators see each ruleset in a pull request before it is applied. Write the file with `--write`, merge it, then apply it.
+- `--write` and `--apply` cannot run together.
 - It refuses to overwrite a ruleset that also targets other branches, or to choose between two matching rulesets. A matching ruleset that targets every branch (`~ALL`, `refs/heads/*` or `refs/heads/**`) is the exception: it warns, and narrows that ruleset to the default branch.
 
 ## Development

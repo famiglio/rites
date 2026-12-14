@@ -109,7 +109,7 @@ export function isInstalled(program: Program): boolean {
 /**
  * Checks that the programs a command needs are installed, before it starts.
  *
- * @param command - The command that needs them, such as `settings repo`.
+ * @param command - The command that needs them, such as `settings ruleset`.
  * @param programs - The programs it needs.
  * @param isAvailable - Tells whether a program is installed.
  * @throws {Error} When a program is missing. The message names every missing
