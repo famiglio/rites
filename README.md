@@ -50,7 +50,7 @@ Shows the GitHub settings that the repository in the current folder does not hol
 - Private vulnerability reporting and Dependabot alerts.
 - Secret scanning with push protection, and the CodeQL default setup, on a public repository.
 - The `dependencies` and `blocked` labels.
-- The ruleset in `.github/rulesets/protect-default-branch.json`, which updates the ruleset that already protects the default branch, or creates it.
+- The ruleset in `.github/rulesets/protect-default-branch.json`, which updates the ruleset that already protects the default branch, or creates it. `rites settings ruleset` writes that file.
 
 ```sh
 pnpm exec rites settings repo         # show the changes, and change nothing
@@ -62,6 +62,22 @@ pnpm exec rites settings repo --apply # apply them
 - `--apply` needs admin access to the repository, and a checkout on the default branch, with no change to the ruleset file and up to date with GitHub. It reads the ruleset from that commit.
 - The ruleset file must match the schema: an unknown or malformed field is an error that names the field.
 - It refuses to overwrite a ruleset that also targets other branches, or to choose between two matching rulesets. A matching ruleset that targets every branch (`~ALL`, `refs/heads/*` or `refs/heads/**`) is the exception: it warns, and narrows that ruleset to the default branch.
+
+### `rites settings ruleset`
+
+Shows `.github/rulesets/protect-default-branch.json` as the workflows of the current folder call for it, and writes it with `--write`. Run it at the root of the repository.
+
+```sh
+pnpm exec rites settings ruleset         # show the file, or how it changes
+pnpm exec rites settings ruleset --write # write it
+```
+
+- The fixed rules protect the default branch: no deletion or force-push, pull requests merged with squash only, and a linear history. Organization and repository administrators can bypass them.
+- It requires one check for each job of a workflow that runs on every pull request, with the job's `name`, or its ID when it has none. A matrix job gives one check for each combination, such as `Tests (ubuntu, 22)`, and a job that calls a workflow of `.github/workflows/` gives `caller / callee` checks.
+- It leaves out, with a warning, the workflows that run only on some pull requests (filtered by `paths`, `paths-ignore`, `branches`, `branches-ignore` or `types`), and the jobs with an `if`, because a required check that does not run blocks the pull request.
+- It also warns about the checks it cannot name, such as a matrix with `include` or a job that calls a workflow of another repository: add those by hand.
+- It keeps the order of the checks of the current file, and puts new checks last. It formats the file with the Prettier of the repository, when it has one.
+- The file changes nothing on GitHub until an administrator runs `rites settings repo --apply`.
 
 ## Development
 

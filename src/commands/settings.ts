@@ -3,6 +3,8 @@
  * settings of the repository in the current folder, and applies them with
  * `--apply`. Stops first when `gh` or `git` is not installed. Runs `gh` and
  * `git`; with `--apply`, it changes the repository on GitHub.
+ * `rites settings ruleset` shows the ruleset file that the workflows of the
+ * current folder call for, and writes it with `--write`.
  */
 
 import process from 'node:process';
@@ -10,12 +12,14 @@ import { parseArgs } from 'node:util';
 
 import { assertInstalled, createRunner } from '../run-program.js';
 import { applyRepositorySettings } from '../settings/repository-settings.js';
+import { writeRulesetFile } from '../settings/write-ruleset.js';
 
 /**
  * The help text of the `settings` command.
  */
 export const SETTINGS_HELP: string = [
   'Usage: rites settings repo [--apply]',
+  '       rites settings ruleset [--write]',
   '',
   'Shows the GitHub settings that the repository in the current folder does',
   'not hold in its files, and applies them with --apply: squash merges only,',
@@ -27,8 +31,14 @@ export const SETTINGS_HELP: string = [
   '--apply needs admin access, and a checkout on the default branch, up to',
   'date with GitHub.',
   '',
+  'ruleset shows .github/rulesets/protect-default-branch.json as the',
+  'workflows of the current folder call for it, and writes it with --write:',
+  'the default branch rules, and one required check for each job that runs',
+  'on every pull request.',
+  '',
   'Options:',
-  '  --apply     Change the repository, instead of only showing the changes',
+  '  --apply     With repo: change the repository, instead of showing it',
+  '  --write     With ruleset: write the file, instead of showing it',
   '  -h, --help  Show this help',
 ].join('\n');
 
@@ -44,6 +54,7 @@ export async function runSettings(args: readonly string[]): Promise<number> {
     allowPositionals: true,
     options: {
       apply: { type: 'boolean' },
+      write: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -56,9 +67,45 @@ export async function runSettings(args: readonly string[]): Promise<number> {
 
   const [target, ...extra] = positionals;
 
+  if (target === 'ruleset' && extra.length === 0) {
+    if (values.apply === true) {
+      console.error(
+        `rites settings ruleset: --apply is an option of repo.\n\n${SETTINGS_HELP}`,
+      );
+
+      return 1;
+    }
+
+    const isWrite = values.write === true;
+    const { isUpToDate } = await writeRulesetFile({
+      root: process.cwd(),
+      write: isWrite,
+      log: (message) => {
+        console.log(message);
+      },
+      warn: (message) => {
+        console.warn(`Warning: ${message}`);
+      },
+    });
+
+    if (!isWrite && !isUpToDate) {
+      console.log('\nNothing was changed. Run with --write to write it.');
+    }
+
+    return 0;
+  }
+
   if (target !== 'repo' || extra.length > 0) {
     console.error(
       `rites settings: ${target === undefined ? 'name what to set' : `unknown target "${[target, ...extra].join(' ')}"`}.\n\n${SETTINGS_HELP}`,
+    );
+
+    return 1;
+  }
+
+  if (values.write === true) {
+    console.error(
+      `rites settings repo: --write is an option of ruleset.\n\n${SETTINGS_HELP}`,
     );
 
     return 1;
