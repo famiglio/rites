@@ -31,8 +31,8 @@ pnpm exec rites copyf -f .editorconfig -f .gitattributes -t packages/a -t packag
 A source can also come from an installed package: `npm:<package>/<path>`, where the path can be a glob pattern. The package is found the way Node.js finds an import from the current folder, and the path does not need to be in the package's `exports`.
 
 ```sh
-rites copyf -f npm:@famiglio/eslint-plugin/package.json -t tmp/
-rites copyf -f 'npm:@famiglio/ide-config/vscode/*.json' -t .vscode
+pnpm exec rites copyf -f npm:@famiglio/eslint-plugin/package.json -t tmp/
+pnpm exec rites copyf -f 'npm:@famiglio/ide-config/vscode/*.json' -t .vscode
 ```
 
 - A target folder that does not exist is created, and files already in it are replaced.
