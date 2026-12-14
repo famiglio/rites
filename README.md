@@ -42,6 +42,27 @@ pnpm exec rites copyf -f 'npm:@famiglio/ide-config/vscode/*.json' -t .vscode
 - Two sources with the same name in one target folder are an error.
 - A folder is never copied into itself.
 
+### `rites settings repo`
+
+Shows the GitHub settings that the repository in the current folder does not hold in its files, and applies them with `--apply`:
+
+- Squash merges only, titled with the pull request title, and deleted branches after a merge.
+- Private vulnerability reporting and Dependabot alerts.
+- Secret scanning with push protection, and the CodeQL default setup, on a public repository.
+- The `dependencies` and `blocked` labels.
+- The ruleset in `.github/rulesets/protect-default-branch.json`, which updates the ruleset that already protects the default branch, or creates it.
+
+```sh
+pnpm exec rites settings repo         # show the changes, and change nothing
+pnpm exec rites settings repo --apply # apply them
+```
+
+- It needs the GitHub CLI (`gh`) and Git, and stops with an error when one of them is not installed.
+- Without `--apply`, it changes nothing, and warns about what would stop a real run.
+- `--apply` needs admin access to the repository, and a checkout on the default branch, with no change to the ruleset file and up to date with GitHub. It reads the ruleset from that commit.
+- The ruleset file must match the schema: an unknown or malformed field is an error that names the field.
+- It refuses to overwrite a ruleset that also targets other branches, or to choose between two matching rulesets. A matching ruleset that targets every branch (`~ALL`, `refs/heads/*` or `refs/heads/**`) is the exception: it warns, and narrows that ruleset to the default branch.
+
 ## Development
 
 You need Node.js (the version in [`.nvmrc`](./.nvmrc)), pnpm (the version in the `packageManager` field of [`package.json`](./package.json)) and Git.
