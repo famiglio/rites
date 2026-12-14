@@ -42,6 +42,7 @@
     ".cmd:eslint": "eslint --no-warn-ignored",
     ".cmd:prettier": "prettier --ignore-unknown",
     ".cmd:renovate-config-validator": "pnpm dlx --allow-build=core-js-pure,dtrace-provider,protobufjs,re2 --package renovate renovate-config-validator",
+    ".cmd:rites": "tsx src/index.ts",
     "audit:dependencies": "pnpm audit --audit-level=high",
     "build": "tsc -p tsconfig.build.json",
     "commit": "czg",
@@ -56,6 +57,7 @@
     "lint+fmt:fix": "pnpm run lint:fix && pnpm run fmt:fix",
     "prepare": "lefthook install",
     "preview:pack": "pnpm pack --dry-run",
+    "rites": "pnpm run .cmd:rites",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
@@ -83,6 +85,7 @@
     "eslint": "^10.16.0",
     "lefthook": "^2.3.2",
     "prettier": "^3.10.2",
+    "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.1.2"
   },

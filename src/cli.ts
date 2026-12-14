@@ -1,10 +1,20 @@
 /**
- * @file The `rites` command: reads the arguments, prints the help or the
- * version, and reports an unknown command.
+ * @file The `rites` command: reads the arguments, runs a command, prints the
+ * help or the version, and reports an unknown command.
  */
 
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+
+import { runCopyf } from './commands/copyf.js';
+
+/**
+ * The commands of `rites`, by name.
+ */
+const COMMANDS: ReadonlyMap<
+  string,
+  (args: readonly string[]) => Promise<number>
+> = new Map([['copyf', runCopyf]]);
 
 /**
  * The fields of `package.json` that the command prints.
@@ -41,9 +51,14 @@ function helpText(info: PackageInfo): string {
     '',
     'Usage: rites [options] <command>',
     '',
+    'Commands:',
+    '  copyf          Copy files or folders into folders',
+    '',
     'Options:',
     '  -h, --help     Show this help',
     '  -v, --version  Show the version',
+    '',
+    'Run "rites <command> --help" for the options of a command.',
   ].join('\n');
 }
 
@@ -53,7 +68,14 @@ function helpText(info: PackageInfo): string {
  * @param args - The arguments, without the Node.js and script paths.
  * @returns The exit code.
  */
-export function main(args: readonly string[]): number {
+export async function main(args: readonly string[]): Promise<number> {
+  const [first, ...rest] = args;
+  const run = first === undefined ? undefined : COMMANDS.get(first);
+
+  if (run !== undefined) {
+    return run(rest);
+  }
+
   const info = readPackageInfo();
   const { values, positionals } = parseArgs({
     args: [...args],

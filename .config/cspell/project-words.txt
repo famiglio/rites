@@ -1,4 +1,5 @@
 buildx
+copyf
 ehthumbs
 fseventsd
 netrwhist

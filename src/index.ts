@@ -10,7 +10,7 @@ import process from 'node:process';
 import { main } from './cli.js';
 
 try {
-  process.exitCode = main(process.argv.slice(2));
+  process.exitCode = await main(process.argv.slice(2));
 } catch (error: unknown) {
   const message = error instanceof Error ? error.message : String(error);
 

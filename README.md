@@ -2,7 +2,7 @@
 
 Shared CLI scripts and automation utilities for Famiglio repositories. Reusable rituals to standardize builds, maintenance, and common workflows across projects.
 
-> **Status:** early development. The `rites` command prints its help and version; the commands come next.
+> **Status:** early development. More commands come next.
 
 ## Install
 
@@ -18,6 +18,21 @@ pnpm add -D @famiglio/rites
 pnpm exec rites --help    # show the help
 pnpm exec rites --version # show the version
 ```
+
+### `rites copyf`
+
+Copies each source file or folder into each target folder. Sources and targets are paths or glob patterns, relative to the current folder. Repeat `--from` (`-f`) and `--to` (`-t`) for more of them.
+
+```sh
+pnpm exec rites copyf --from LICENSE --to 'packages/*'
+pnpm exec rites copyf -f .editorconfig -f .gitattributes -t packages/a -t packages/b
+```
+
+- A target folder that does not exist is created, and files already in it are replaced.
+- A target pattern matches folders only.
+- A source path that does not exist is an error; a pattern that matches nothing copies nothing.
+- Two sources with the same name in one target folder are an error.
+- A folder is never copied into itself.
 
 ## Development
 

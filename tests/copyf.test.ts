@@ -1,0 +1,191 @@
+/**
+ * @file Tests of the `rites copyf` command: copying files and folders by path
+ * and by glob pattern, the errors it reports, and its exit codes. Each test
+ * works in its own folder in the system's temporary folder.
+ */
+
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { copyFiles, runCopyf } from '../src/commands/copyf.js';
+
+/**
+The folder of the running test, in the system's temporary folder.
+*/
+const temp = { root: '' };
+
+/**
+ * Writes a file under the test folder, creating its parent folders.
+ *
+ * @param relativePath - The path of the file under the test folder.
+ * @param content - The text to write.
+ */
+async function write(relativePath: string, content: string): Promise<void> {
+  const file = path.join(temp.root, relativePath);
+
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, content);
+}
+
+/**
+ * Reads a file under the test folder.
+ *
+ * @param relativePath - The path of the file under the test folder.
+ * @returns The text of the file.
+ */
+async function read(relativePath: string): Promise<string> {
+  return readFile(path.join(temp.root, relativePath), 'utf8');
+}
+
+beforeEach(async () => {
+  temp.root = await mkdtemp(path.join(tmpdir(), 'rites-copyf-'));
+});
+
+afterEach(async () => {
+  vi.restoreAllMocks();
+  await rm(temp.root, { recursive: true, force: true });
+});
+
+describe('copyFiles', () => {
+  it('copies a file into a folder that does not exist yet', async () => {
+    await write('a.txt', 'a');
+
+    const operations = await copyFiles(['a.txt'], ['out'], { cwd: temp.root });
+
+    expect(await read('out/a.txt')).toBe('a');
+    expect(operations).toEqual([
+      {
+        source: path.join(temp.root, 'a.txt'),
+        destination: path.join(temp.root, 'out', 'a.txt'),
+      },
+    ]);
+  });
+
+  it('copies a folder with its content and replaces existing files', async () => {
+    await write('shared/config/x.json', 'new');
+    await write('out/config/x.json', 'old');
+
+    await copyFiles(['shared/config'], ['out'], { cwd: temp.root });
+
+    expect(await read('out/config/x.json')).toBe('new');
+  });
+
+  it('copies every matched source into every matched folder', async () => {
+    await write('src/a.md', 'a');
+    await write('src/b.md', 'b');
+    await write('src/c.txt', 'c');
+    await mkdir(path.join(temp.root, 'packages/one'), { recursive: true });
+    await mkdir(path.join(temp.root, 'packages/two'), { recursive: true });
+    await write('packages/file.txt', 'not a folder');
+
+    const operations = await copyFiles(['src/*.md'], ['packages/*'], {
+      cwd: temp.root,
+    });
+
+    expect(operations).toHaveLength(4);
+
+    for (const folder of ['one', 'two']) {
+      expect(await read(`packages/${folder}/a.md`)).toBe('a');
+      expect(await read(`packages/${folder}/b.md`)).toBe('b');
+      expect(existsSync(path.join(temp.root, `packages/${folder}/c.txt`))).toBe(
+        false,
+      );
+    }
+  });
+
+  it('copies a source once when two patterns match it', async () => {
+    await write('a.txt', 'a');
+
+    const operations = await copyFiles(['a.txt', '*.txt'], ['out'], {
+      cwd: temp.root,
+    });
+
+    expect(operations).toHaveLength(1);
+  });
+
+  it('never copies a folder into itself', async () => {
+    await write('dir/a.txt', 'a');
+
+    const operations = await copyFiles(['dir'], ['dir'], { cwd: temp.root });
+
+    expect(operations).toEqual([]);
+    expect(existsSync(path.join(temp.root, 'dir/dir'))).toBe(false);
+  });
+
+  it('copies nothing when a pattern matches nothing', async () => {
+    await expect(
+      copyFiles(['*.missing'], ['out'], { cwd: temp.root }),
+    ).resolves.toEqual([]);
+    expect(existsSync(path.join(temp.root, 'out'))).toBe(false);
+  });
+
+  it('rejects a literal source that does not exist', async () => {
+    await expect(
+      copyFiles(['missing.txt'], ['out'], { cwd: temp.root }),
+    ).rejects.toThrow('Source path does not exist: missing.txt');
+  });
+
+  it('rejects two sources with the same name in one folder', async () => {
+    await write('one/a.txt', '1');
+    await write('two/a.txt', '2');
+
+    await expect(
+      copyFiles(['one/a.txt', 'two/a.txt'], ['out'], { cwd: temp.root }),
+    ).rejects.toThrow(/both copy to/u);
+    expect(existsSync(path.join(temp.root, 'out'))).toBe(false);
+  });
+});
+
+describe('runCopyf', () => {
+  it('copies and prints each copy', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    await write('a.txt', 'a');
+
+    const code = await runCopyf([
+      '-f',
+      path.join(temp.root, 'a.txt'),
+      '--to',
+      path.join(temp.root, 'out'),
+    ]);
+
+    expect(code).toBe(0);
+    expect(await read('out/a.txt')).toBe('a');
+    expect(log).toHaveBeenCalledWith(
+      `Copied: ${path.join(temp.root, 'a.txt')} -> ${path.join(temp.root, 'out', 'a.txt')}`,
+    );
+  });
+
+  it('warns and exits with 0 when nothing matches', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    expect(
+      await runCopyf(['-f', path.join(temp.root, '*.none'), '-t', temp.root]),
+    ).toBe(0);
+    expect(warn).toHaveBeenCalledWith(
+      'rites copyf: no source or target folder matched.',
+    );
+  });
+
+  it('exits with 1 when --from or --to is missing', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    expect(await runCopyf(['-f', 'a.txt'])).toBe(1);
+    expect(error.mock.calls[0]?.[0]).toContain('--from and --to are required');
+  });
+
+  it('prints its help with --help', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    expect(await runCopyf(['--help'])).toBe(0);
+    expect(log.mock.calls[0]?.[0]).toContain('Usage: rites copyf');
+  });
+
+  it('rejects an unknown option', async () => {
+    await expect(runCopyf(['--nope'])).rejects.toThrow(/Unknown option/u);
+  });
+});
