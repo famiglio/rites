@@ -73,7 +73,7 @@ If your work depends on a pull request that is not merged yet, ask before you st
 
 Take the steps in the order of the plan, one at a time:
 
-1. Make only the change of that issue. Add or update the tests, and update the README when the behavior or the options of the command change.
+1. Make only the change of that issue. Add or update the tests, and update the README when the behavior or the options of the command change. When users of `rites` should know about the change, such as a new command or option, or a fixed bug, add a changeset with `pnpm changeset` (see [`.changeset/README.md`](./.changeset/README.md)). Tests, CI and internal documentation need none.
 2. Run the checks:
 
    ```bash
@@ -142,6 +142,7 @@ The Git hooks check your work at each step: the staged files are linted, formatt
 - [ ] Each commit message and the pull request title follow the Conventional Commits format.
 - [ ] New and changed exports have JSDoc comments.
 - [ ] The README describes any change to the commands or their options.
+- [ ] A change that users should know about has a changeset (RL-8).
 - [ ] New dependencies are needed, reviewed and locked (DP-1, DP-2).
 
 ## License
