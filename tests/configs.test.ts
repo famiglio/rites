@@ -1,7 +1,8 @@
 /**
  * @file Tests of the `rites configs` command: the help, the usage errors, a
- * missing validator, and the exit code and arguments of the validators, with
- * a fake `coderabbit` and `pnpm` on the `PATH`.
+ * missing validator, the exit code and arguments of the validators, with a
+ * fake `coderabbit` and `pnpm` on the `PATH`, and the `.coderabbit.yaml`
+ * that `--create` writes in a temporary folder.
  */
 
 import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -11,8 +12,10 @@ import process from 'node:process';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { parse } from 'yaml';
+
 import { main } from '../src/cli.js';
-import { runConfigs } from '../src/commands/configs.js';
+import { CODERABBIT_TEMPLATE, runConfigs } from '../src/commands/configs.js';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -33,6 +36,8 @@ describe('runConfigs', () => {
     [[], 'name the configuration'],
     [['eslint', '--validate'], 'unknown configuration "eslint"'],
     [['coderabbit'], 'name what to do, such as --validate'],
+    [['renovate', '--create'], '--create works only with coderabbit'],
+    [['coderabbit', '--create', '--validate'], 'not both'],
   ])('exits with 1 for %j', async (args, message) => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -116,3 +121,69 @@ describe.skipIf(process.platform === 'win32')(
     });
   },
 );
+
+describe('runConfigs coderabbit --create', () => {
+  let folder = '';
+
+  beforeEach(async () => {
+    folder = await mkdtemp(path.join(tmpdir(), 'rites-configs-create-'));
+    vi.spyOn(process, 'cwd').mockReturnValue(folder);
+  });
+
+  afterEach(async () => {
+    await rm(folder, { recursive: true, force: true });
+  });
+
+  it('writes a basic .coderabbit.yaml in the current folder', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    expect(await runConfigs(['coderabbit', '--create'])).toBe(0);
+
+    const text = await readFile(path.join(folder, '.coderabbit.yaml'), 'utf8');
+    const config: unknown = parse(text);
+
+    expect(text).toBe(CODERABBIT_TEMPLATE);
+    expect(config).toMatchObject({
+      version: 3,
+      inheritance: true,
+      reviews: {
+        behavior: {
+          code_guidelines: {
+            enabled: true,
+            filePatterns: expect.arrayContaining([
+              '**/AGENTS.md',
+              { files: 'docs/standards/*.md', applyTo: '**' },
+            ]) as unknown,
+          },
+        },
+      },
+    });
+    expect(log.mock.calls[0]?.[0]).toContain('Wrote .coderabbit.yaml');
+  });
+
+  it('keeps an existing .coderabbit.yaml, and exits with 1', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const file = path.join(folder, '.coderabbit.yaml');
+
+    await writeFile(file, 'version: 3\n');
+
+    expect(await runConfigs(['coderabbit', '--create'])).toBe(1);
+    expect(await readFile(file, 'utf8')).toBe('version: 3\n');
+    expect(error.mock.calls[0]?.[0]).toContain(
+      '.coderabbit.yaml already exists, and was not changed',
+    );
+  });
+
+  it('wraps any other write error with its cause', async () => {
+    vi.spyOn(process, 'cwd').mockReturnValue(
+      path.join(folder, 'missing-folder'),
+    );
+
+    await expect(runConfigs(['coderabbit', '--create'])).rejects.toThrow(
+      expect.objectContaining({
+        message: 'Could not write .coderabbit.yaml',
+        cause: expect.objectContaining({ code: 'ENOENT' }) as unknown,
+      }),
+    );
+  });
+});
