@@ -506,7 +506,7 @@ export function buildRuleset(workflows: readonly WorkflowFile[]): BuiltRuleset {
 
   return {
     // The same schema as the ruleset file, so the result always passes
-    // `rites settings repo`.
+    // `rites settings ruleset --apply`.
     ruleset: parseRulesetConfig(JSON.stringify(ruleset), 'the built ruleset'),
     warnings: finder.warnings,
   };
