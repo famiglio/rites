@@ -1,5 +1,11 @@
 # @famiglio/rites
 
+## 0.7.0
+
+### Minor Changes
+
+- [#58](https://github.com/famiglio/rites/pull/58) [`b04a419`](https://github.com/famiglio/rites/commit/b04a4197cb53d8e56f1a227626d7c95ad73fb8ee) Thanks [@dcdavidev](https://github.com/dcdavidev)! - **Breaking:** replace `rites workspace review` with `rites review`, which runs `coderabbit review`. `--committed`, `--uncommitted` and `--untracked` choose the changes to review, and `--workspace` reviews every tracked file, also the files that did not change since the root commit, which `rites workspace review` skipped. To migrate, run `rites review --workspace` instead of `rites workspace review`.
+
 ## 0.6.0
 
 ### Minor Changes
