@@ -35,6 +35,10 @@ Use pnpm 12.29.0 and Node.js 26 (`.nvmrc`). `pnpm install` also installs the Git
 | Run the tests with coverage                            | `pnpm test:coverage`       |
 | Run the tests on every change                          | `pnpm test:watch`          |
 | Validate the CodeRabbit, Lefthook and Renovate configs | `pnpm validate:configs`    |
+| Review the changes with CodeRabbit                     | `pnpm review`              |
+| Review the committed changes only                      | `pnpm review:committed`    |
+| Review the uncommitted changes only                    | `pnpm review:uncommitted`  |
+| Review the uncommitted changes and untracked files     | `pnpm review:untracked`    |
 | List the files of the npm package                      | `pnpm preview:pack`        |
 | Write a commit message                                 | `pnpm commit`              |
 | Add a changeset                                        | `pnpm changeset`           |

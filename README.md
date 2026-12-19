@@ -68,6 +68,25 @@ pnpm exec rites fcp -f 'npm:@famiglio/ide-config/vscode/*.json' -t .vscode
 - A folder is never copied into itself.
 - `rites copyf`, the old name of the command, still works with the same options.
 
+### `rites review`
+
+Reviews the repository with the [CodeRabbit CLI](https://docs.coderabbit.ai/cli), in the current folder. The options after `--` go to `coderabbit review`:
+
+```sh
+pnpm exec rites review               # committed and uncommitted changes of tracked files
+pnpm exec rites review --committed   # committed changes only
+pnpm exec rites review --uncommitted # uncommitted changes of tracked files only
+pnpm exec rites review --untracked   # uncommitted changes, and the files not added to Git
+pnpm exec rites review --workspace   # every tracked file, changed or not
+pnpm exec rites review --workspace -- --agent
+```
+
+- It shows the output of CodeRabbit, and exits with its exit code. Only one scope can be used at a time.
+- It stops with an error when `git` or `coderabbit` is not installed.
+- `--workspace` compares an empty commit with the tracked files, uncommitted edits included, so that CodeRabbit reads each file as a new one. It does this in a temporary Git worktree, which it removes at the end, and changes no branch, index or file. Files not added to Git are left out.
+- With `--workspace`, CodeRabbit still skips the files that the `path_filters` of `.coderabbit.yaml` exclude, and the limits of your plan apply. CodeRabbit exits with 1 when it does not review every file. In a large repository, review one folder at a time, such as `rites review --workspace -- --dir src`.
+- With `--workspace`, the relative paths after `--` start at the root of the repository.
+
 ### `rites settings ruleset`
 
 Shows `.github/rulesets/protect-default-branch.json` as the workflows of the current folder call for it, and the GitHub settings that the repository does not hold in its files. `--write` writes the ruleset file, and `--apply` applies the settings on GitHub:
@@ -154,18 +173,6 @@ famiglio/rede checks its skills with `lint-skills.ts` and `sync-skills.ts`, whic
 | `node scripts/sync-skills.ts`                                 | `pnpm exec rites skills --sync skills/ --standards standards`                                     |
 
 `rites` also checks the Agent Skills specification and the links of every skill, and prints the line of each field. It writes "Copied … by `rites skills --sync`" in the blocks it adds, and keeps the comment of the blocks it replaces.
-
-### `rites workspace review`
-
-Reviews the whole repository with the [CodeRabbit CLI](https://docs.coderabbit.ai/cli), not only the changes of a branch, as famiglio/spellbook's `review-workspace.ts` does. It finds the root commit of `HEAD` and runs `coderabbit review --base-commit <root>` in the current folder. The options after `--` go to `coderabbit review`:
-
-```sh
-pnpm exec rites workspace review
-pnpm exec rites workspace review -- --agent
-```
-
-- It shows the output of CodeRabbit, and exits with its exit code.
-- It stops with an error when `git` or `coderabbit` is not installed, outside a Git repository, when `HEAD` has no commit, or when `HEAD` has more than one root commit, such as after merging an unrelated history. Then run `coderabbit review --base-commit <sha>` yourself.
 
 ## Development
 
