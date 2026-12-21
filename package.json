@@ -51,7 +51,6 @@
     ".cmd:rites": "tsx src/index.ts",
     ".cmd:tsc": "tsc",
     ".cmd:vitest": "vitest",
-    ".script:fcp": "node scripts/fcp.ts",
     ".script:start-release": "node scripts/start-release.ts",
     ".script:validate-skills": "node scripts/validate-skills.ts",
     "build": "pnpm run .cmd:tsc -p tsconfig.build.json",
