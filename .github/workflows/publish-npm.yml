@@ -1,0 +1,146 @@
+name: Publish npm
+
+# Starts from the tag of a release, such as v1.4.0, which release-packages.yml
+# creates. It packs the package and shows its files, then waits for the
+# approval of a person in the "npm" environment. It publishes the tarball that
+# the person checked, and does not build it again.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  # The Git hooks are not needed in CI.
+  LEFTHOOK: 0
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Never stop a publish that has started.
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check the package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The whole history, to look for the commit on main.
+          fetch-depth: 0
+
+      # Installs the pnpm version of packageManager in package.json.
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      # No cache: this job uses no file that another workflow has saved.
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Check that the tag is the version of the package
+        run: |
+          wrong=$(jq --raw-output --arg tag "$GITHUB_REF_NAME" '
+            select(.private != true and "v\(.version)" != $tag)
+            | "::error file=\(input_filename)::\(.name) has the version \(.version), and the tag is \($tag)."
+          ' package.json)
+          if [ -n "$wrong" ]; then
+            echo "$wrong"
+            exit 1
+          fi
+
+      - name: Check that the commit is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the package
+        run: pnpm build
+
+      - name: Pack the package
+        env:
+          TARBALLS: ${{ runner.temp }}/tarballs
+        run: |
+          mkdir "$TARBALLS"
+          pnpm pack --ignore-scripts --pack-destination "$TARBALLS" --json > "$TARBALLS/packed.json"
+
+      # The person who approves reads this list first. npm shows the same
+      # checksum, as dist.integrity.
+      - name: Show the files of the package
+        env:
+          TARBALLS: ${{ runner.temp }}/tarballs
+        run: |
+          jq --raw-output '"\(.name)@\(.version)", "  \(.integrity)", (.files[] | "  \(.path)"), ""' "$TARBALLS/packed.json"
+
+      - name: Keep the tarball for the publish job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarballs
+          path: ${{ runner.temp }}/tarballs
+          if-no-files-found: error
+          # For when a person runs all the jobs again.
+          overwrite: true
+
+  publish:
+    name: Publish to npm
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/@famiglio/rites
+    permissions:
+      contents: read
+      id-token: write # npm trusts this workflow, so there is no token to store.
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the pnpm version of packageManager in package.json.
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      # No cache: this job uses no file that another workflow has saved.
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      # The action stops if the files are not the ones that were uploaded.
+      - name: Download the checked tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarballs
+          path: ${{ runner.temp }}/tarballs
+
+      # After a failure, run the job again: it publishes only the version that
+      # npm does not have.
+      #
+      # A version such as 1.0.0-alpha.1 gets the tag "next", and never "latest".
+      - name: Publish the tarball
+        env:
+          TARBALLS: ${{ runner.temp }}/tarballs
+        run: |
+          case "$GITHUB_REF_NAME" in
+            *-*) tag=next ;;
+            *) tag=latest ;;
+          esac
+          version=$(jq --raw-output '"\(.name)@\(.version)"' "$TARBALLS/packed.json")
+          file=$(jq --raw-output '.filename | split("/") | last' "$TARBALLS/packed.json")
+          if pnpm view "$version" version > /dev/null 2>&1; then
+            echo "npm already has ${version}."
+            exit 0
+          fi
+          pnpm publish "$TARBALLS/$file" --provenance --access public --no-git-checks --tag "$tag"
