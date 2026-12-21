@@ -53,7 +53,7 @@ function helpText(info: PackageInfo): string {
     'Usage: rites [options] <command>',
     '',
     'Commands:',
-    '  sync                Copy files or folders into folders',
+    '  sync                Sync files or folders into target folders, as a rite',
     '',
     'Options:',
     '  -h, --help          Show this help',
