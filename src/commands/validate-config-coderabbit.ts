@@ -7,13 +7,11 @@
  */
 
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
-import { realpathSync, statSync } from 'node:fs';
-import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { type CommandCall, commandCall } from '../lib/command-call.js';
+import { resolveConfigFile } from '../lib/config-file.js';
 import { requireCommand } from '../lib/require-command.js';
-import { resolveInsideCwd } from '../lib/safe-path.js';
 import { print, printError } from '../output.js';
 
 /**
@@ -63,21 +61,6 @@ export interface RunOptions {
 }
 
 /**
- * Says whether an error means that a file does not exist.
- *
- * @param error - Any thrown value.
- * @returns Whether its code is `ENOENT`.
- */
-function isNotFound(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    error.code === 'ENOENT'
-  );
-}
-
-/**
  * Checks the optional configuration file argument inside the current folder
  * and builds the arguments for `coderabbit`.
  *
@@ -89,34 +72,13 @@ export function resolveConfigArgs(
   positionals: readonly string[],
   platform: NodeJS.Platform = process.platform,
 ): string[] {
-  if (positionals.length > 1) {
-    throw new Error('Pass at most one configuration file to validate.');
-  }
-  const [targetName = CODERABBIT_FILE] = positionals;
-
-  let resolved: string;
-  try {
-    resolved = resolveInsideCwd(targetName);
-  } catch (error) {
-    // Missing file: report a clear message instead of a raw ENOENT error.
-    if (isNotFound(error)) {
-      throw new Error(`"${targetName}" is not a file that exists.`, {
-        cause: error,
-      });
-    }
-    throw error;
-  }
-
-  if (!statSync(resolved).isFile()) {
-    throw new Error(`"${targetName}" is not a file that exists.`);
-  }
-
   // Always pass the path: without one, the CLI validates the file in the root
   // of the repository, which is not the checked file in a nested folder.
-  const rawRelative = path.relative(realpathSync(process.cwd()), resolved);
-  const relativePath =
-    platform === 'win32' ? rawRelative.replaceAll('\\', '/') : rawRelative;
-  return ['config', 'validate', relativePath];
+  return [
+    'config',
+    'validate',
+    resolveConfigFile(positionals, CODERABBIT_FILE, platform),
+  ];
 }
 
 /**
