@@ -74,7 +74,7 @@ describe('main', () => {
 
     expect(await main(['--help'])).toBe(0);
     expect(log.mock.calls.at(-1)?.[0]).toContain(
-      'sync                Copy files or folders into folders',
+      'sync                Sync files or folders into target folders, as a rite',
     );
   });
 });
