@@ -1,15 +1,40 @@
 /**
- * @file Compares the Node.js version of `.nvmrc` and `engines.node` of
- * `package.json` in the current folder with the latest release. Checks by
- * default; writes or creates both with `--fix`. Looks at every release, or
- * only at LTS ones with `--lts`. Stays in the same major, unless
- * `--allow-major` allows a newer one.
+ * @file The `rites sync version node` command: compares the Node.js version
+ * of `.nvmrc` and `engines.node` of `package.json` in the current folder with
+ * the latest release. Checks by default; writes or creates both with `--fix`.
+ * Looks at every release, or only at LTS ones with `--lts`. Stays in the same
+ * major, unless `--allow-major` allows a newer one.
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
+import { print, printError, printSuccess, printWarning } from '../output.js';
+
 const RELEASES_URL = 'https://nodejs.org/dist/index.json';
+
+/**
+ * The help text of the `sync version node` command.
+ */
+export const SYNC_VERSION_NODE_HELP: string = [
+  'Usage: rites sync version node [options]',
+  '',
+  'Checks .nvmrc and engines.node in package.json against the latest Node.js release.',
+  'Checks by default and exits with 1 when a version is outdated.',
+  'Stays in the same major unless --allow-major allows a newer one.',
+  'With --fix, updates or creates both files.',
+  '',
+  'Options:',
+  '      --lts             Accept only LTS releases',
+  '      --allow-major     Allow a newer major version',
+  '      --fix             Update .nvmrc and package.json instead of only checking',
+  '  -h, --help            Show this help',
+  '',
+  'Examples:',
+  '  rites sync version node',
+  '  rites sync version node --lts',
+  '  rites sync version node --lts --fix',
+].join('\n');
 
 /**
  * A release, as nodejs.org lists it.
@@ -190,7 +215,7 @@ export function readNodeVersions(): NodeVersions {
   try {
     nvmrc = readFileSync('.nvmrc', 'utf8').trim();
   } catch (error) {
-    // Without .nvmrc, the script checks or creates it from the latest release.
+    // Without .nvmrc, the command checks or creates it from the latest release.
     if (!isNotFound(error)) throw error;
   }
   return { engines, nvmrc };
@@ -289,9 +314,16 @@ export async function run(options: RunOptions): Promise<number> {
     options: {
       'allow-major': { default: false, type: 'boolean' },
       fix: { default: false, type: 'boolean' },
+      help: { default: false, short: 'h', type: 'boolean' },
       lts: { default: false, type: 'boolean' },
     },
   });
+
+  if (values.help) {
+    print(SYNC_VERSION_NODE_HELP);
+    return 0;
+  }
+
   const current = readNodeVersions();
   const releases = await loadReleases();
   const { expected, newerMajor } = planNodeVersion(current.nvmrc, releases, {
@@ -308,13 +340,13 @@ export async function run(options: RunOptions): Promise<number> {
 
   let exitCode = 0;
   if (changes.length === 0) {
-    console.log(`Node.js ${expected.nvmrc} is up to date.`);
+    print(`Node.js ${expected.nvmrc} is up to date.`);
   } else if (values.fix) {
     writeNodeVersions(expected);
-    console.log(`Updated:\n  ${changes.join('\n  ')}`);
+    printSuccess(`Updated:\n  ${changes.join('\n  ')}`);
   } else {
-    console.error(`Outdated:\n  ${changes.join('\n  ')}`);
-    console.error('Run this script again with --fix to update.');
+    printError(`Outdated:\n  ${changes.join('\n  ')}`);
+    printError('Run this command again with --fix to update.');
     exitCode = 1;
   }
 
@@ -323,20 +355,20 @@ export async function run(options: RunOptions): Promise<number> {
     (release) =>
       release.lts !== false && parseMajor(release.version) === newerMajor,
   );
-  console.warn(
-    `Node.js ${newerMajor} is available${isLts ? ' (LTS)' : ', but it is not LTS yet'}. A new major can break things: read its release notes, then run this script again with --fix --allow-major.`,
+  printWarning(
+    `Node.js ${newerMajor} is available${isLts ? ' (LTS)' : ', but it is not LTS yet'}. A new major can break things: read its release notes, then run this command again with --fix --allow-major.`,
   );
   return exitCode;
 }
 
-if (import.meta.main) {
-  try {
-    process.exitCode = await run({
-      args: process.argv.slice(2),
-      loadReleases: fetchReleases,
-    });
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-    process.exitCode = 1;
-  }
+/**
+ * Runs the `sync version node` command with its arguments.
+ *
+ * @param args - The arguments after `rites sync version node`.
+ * @returns The exit code.
+ */
+export async function runSyncVersionNode(
+  args: readonly string[],
+): Promise<number> {
+  return run({ args, loadReleases: fetchReleases });
 }

@@ -1,13 +1,14 @@
 /**
- * @file Compares the pnpm version of `packageManager` in `package.json` of the
- * current folder with the latest release, which `pnpm view` gives. Checks by
- * default; updates with `pnpm self-update` with `--fix`, which changes
- * `pnpm-lock.yaml` too, and the pnpm of the computer. Stays in the same major,
- * unless `--allow-major` allows a newer one.
+ * @file The `rites sync version pnpm` command: compares the pnpm version of
+ * `packageManager` in `package.json` of the current folder with the latest
+ * release, which `pnpm view` gives. Checks by default; updates with
+ * `pnpm self-update` with `--fix`, which changes `pnpm-lock.yaml` too, and the
+ * pnpm of the computer. Stays in the same major, unless `--allow-major` allows
+ * a newer one.
  *
  * The check never writes `pnpm-lock.yaml`. But when the file has no
  * `packageManagerDependencies`, `pnpm run` adds them as it starts, before this
- * script, as every pnpm command does that switches to `packageManager`.
+ * command, as every pnpm command does that switches to `packageManager`.
  */
 
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -15,8 +16,31 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { parseArgs } from 'node:util';
 
-import { commandCall } from './lib/command-call.ts';
-import { requireCommand } from './lib/require-command.ts';
+import { commandCall } from '../lib/command-call.js';
+import { requireCommand } from '../lib/require-command.js';
+import { print, printError, printSuccess, printWarning } from '../output.js';
+
+/**
+ * The help text of the `sync version pnpm` command.
+ */
+export const SYNC_VERSION_PNPM_HELP: string = [
+  'Usage: rites sync version pnpm [options]',
+  '',
+  'Checks packageManager in package.json against the latest pnpm release.',
+  'Checks by default and exits with 1 when the version is outdated.',
+  'Stays in the same major unless --allow-major allows a newer one.',
+  'With --fix, updates packageManager with "pnpm self-update".',
+  '',
+  'Options:',
+  '      --allow-major     Allow a newer major version',
+  '      --fix             Update packageManager instead of only checking',
+  '  -h, --help            Show this help',
+  '',
+  'Examples:',
+  '  rites sync version pnpm',
+  '  rites sync version pnpm --fix',
+  '  rites sync version pnpm --fix --allow-major',
+].join('\n');
 
 /**
  * The tags of pnpm on the registry, such as `latest` and `latest-12`, with the
@@ -43,6 +67,15 @@ export interface PlanOptions {
    * Whether to move to the newest major.
    */
   readonly allowMajor: boolean;
+}
+
+/**
+ * The parsed options of the command line.
+ */
+interface CommandOptions {
+  readonly allowMajor: boolean;
+  readonly fix: boolean;
+  readonly help: boolean;
 }
 
 /**
@@ -261,7 +294,7 @@ export function viewDistTags(env: NodeJS.ProcessEnv = process.env): DistTags {
 }
 
 /**
- * Finds the pnpm version that runs this script, without editing the project.
+ * Finds the pnpm version that runs this command, without editing the project.
  *
  * @param env - The environment variables to inspect and pass to pnpm.
  * @returns The version, such as `12.29.0`.
@@ -297,6 +330,28 @@ function selfUpdate(version: string): void {
 }
 
 /**
+ * Reads the options of the command line.
+ *
+ * @param args - The arguments after `rites sync version pnpm`.
+ * @returns The parsed options, with defaults applied.
+ */
+function parseOptions(args: readonly string[]): CommandOptions {
+  const { values } = parseArgs({
+    args: [...args],
+    options: {
+      'allow-major': { default: false, type: 'boolean' },
+      fix: { default: false, type: 'boolean' },
+      help: { default: false, short: 'h', type: 'boolean' },
+    },
+  });
+  return {
+    allowMajor: values['allow-major'],
+    fix: values.fix,
+    help: values.help,
+  };
+}
+
+/**
  * Where a run works, and what it uses.
  */
 export interface RunOptions {
@@ -326,30 +381,29 @@ export interface RunOptions {
  */
 export function run(options: RunOptions): number {
   const { args, loadRunning, loadTags, update } = options;
-  const { values } = parseArgs({
-    args: [...args],
-    options: {
-      'allow-major': { default: false, type: 'boolean' },
-      fix: { default: false, type: 'boolean' },
-    },
-  });
+  const { allowMajor, fix, help } = parseOptions(args);
+  if (help) {
+    print(SYNC_VERSION_PNPM_HELP);
+    return 0;
+  }
+
   const current = readPnpmVersion();
   const running = loadRunning();
-  console.log(`pnpm ${running} runs in this project.`);
+  print(`pnpm ${running} runs in this project.`);
   if (current !== undefined && running !== current) {
-    console.warn(
+    printWarning(
       `packageManager has pnpm@${current} instead. Check that pnpm can switch versions by itself, or install that version.`,
     );
   }
   const { expected, newerMajor } = planPnpmVersion(current, loadTags(), {
-    allowMajor: values['allow-major'],
+    allowMajor,
   });
   const change = `packageManager: ${current === undefined ? 'missing' : `pnpm@${current}`} -> pnpm@${expected}`;
 
   let exitCode = 0;
   if (current === expected) {
-    console.log(`pnpm ${expected} is up to date.`);
-  } else if (values.fix) {
+    print(`pnpm ${expected} is up to date.`);
+  } else if (fix) {
     update(expected);
     const updated = readPnpmVersion();
     if (updated !== expected) {
@@ -357,35 +411,41 @@ export function run(options: RunOptions): number {
         `pnpm self-update left ${updated === undefined ? 'nothing' : `pnpm@${updated}`} in packageManager, instead of pnpm@${expected}. Read its output above.`,
       );
     }
-    console.log(`Updated:\n  ${change}`);
+    printSuccess(`Updated:\n  ${change}`);
   } else {
-    console.error(`Outdated:\n  ${change}`);
-    console.error('Run this script again with --fix to update.');
+    printError(`Outdated:\n  ${change}`);
+    printError('Run this command again with --fix to update.');
     exitCode = 1;
   }
 
   if (newerMajor !== undefined) {
-    console.warn(
-      `pnpm ${newerMajor} is available. A new major can break things: read its release notes, then run this script again with --fix --allow-major.`,
+    printWarning(
+      `pnpm ${newerMajor} is available. A new major can break things: read its release notes, then run this command again with --fix --allow-major.`,
     );
   }
   return exitCode;
 }
 
-if (import.meta.main) {
-  try {
+/**
+ * Runs the `sync version pnpm` command with its arguments.
+ *
+ * @param args - The arguments after `rites sync version pnpm`.
+ * @returns The exit code.
+ */
+export async function runSyncVersionPnpm(
+  args: readonly string[],
+): Promise<number> {
+  const { help } = parseOptions(args);
+  if (!help) {
     requireCommand('pnpm', {
-      reason: 'The script needs it to find and install the latest release.',
+      reason: 'The rite needs it to find and install the latest release.',
       url: 'https://pnpm.io/installation',
     });
-    process.exitCode = run({
-      args: process.argv.slice(2),
-      loadRunning: () => readRunningVersion(),
-      loadTags: () => viewDistTags(),
-      update: selfUpdate,
-    });
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-    process.exitCode = 1;
   }
+  return run({
+    args,
+    loadRunning: () => readRunningVersion(),
+    loadTags: () => viewDistTags(),
+    update: selfUpdate,
+  });
 }

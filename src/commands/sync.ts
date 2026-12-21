@@ -14,6 +14,7 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { print, printError, printSuccess, printWarning } from '../output.js';
+import { runSyncVersion } from './sync-version.js';
 
 /**
  * Matches the characters that make a path a glob pattern.
@@ -47,10 +48,15 @@ export const SYNC_HELP: string = [
   '  -d, --dest <folder>    A target folder or glob pattern (repeatable)',
   '  -h, --help             Show this help',
   '',
+  'Commands:',
+  '  version                Check or update the Node.js or pnpm version',
+  '',
   'Examples:',
   "  rites sync --origin LICENSE --dest 'packages/*'",
   '  rites sync -o .gitattributes,.gitignore -d .,packages/**',
   '  rites sync -o npm:@famiglio/eslint-plugin/package.json -d tmp/',
+  '  rites sync version node --lts',
+  '  rites sync version pnpm --fix',
 ].join('\n');
 
 /**
@@ -418,6 +424,10 @@ export async function copyFiles(
  * @returns The exit code.
  */
 export async function runSync(args: readonly string[]): Promise<number> {
+  if (args[0] === 'version') {
+    return runSyncVersion(args.slice(1));
+  }
+
   const { values } = parseArgs({
     args: [...args],
     options: {

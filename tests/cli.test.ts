@@ -77,4 +77,32 @@ describe('main', () => {
       'sync                Sync files or folders into target folders, as a rite',
     );
   });
+
+  it('runs the sync version command and its subcommands', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    expect(await main(['sync', 'version', '--help'])).toBe(0);
+    expect(log).toHaveBeenLastCalledWith(
+      expect.stringContaining('Usage: rites sync version <node|pnpm>'),
+    );
+
+    expect(await main(['sync', 'version', 'node', '--help'])).toBe(0);
+    expect(log).toHaveBeenLastCalledWith(
+      expect.stringContaining('Usage: rites sync version node'),
+    );
+
+    expect(await main(['sync', 'version', 'pnpm', '--help'])).toBe(0);
+    expect(log).toHaveBeenLastCalledWith(
+      expect.stringContaining('Usage: rites sync version pnpm'),
+    );
+  });
+
+  it('reports an unknown sync version subcommand', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    expect(await main(['sync', 'version', 'nope'])).toBe(1);
+    expect(error).toHaveBeenCalledWith(
+      'rites sync version: unknown command "nope". Run "rites sync version --help".',
+    );
+  });
 });

@@ -1,6 +1,6 @@
 /**
- * @file Tests the sync-node-version script, with a fixed list of releases and a
- * temporary folder.
+ * @file Tests the `rites sync version node` command, with a fixed list of
+ * releases and a temporary folder.
  */
 
 import {
@@ -23,7 +23,7 @@ import {
   readNodeVersions,
   run,
   writeNodeVersions,
-} from './sync-node-version.ts';
+} from '../src/commands/sync-version-node.js';
 
 const releases: readonly NodeRelease[] = [
   { lts: false, version: 'v29.0.0-alpha.1' },
@@ -210,7 +210,7 @@ describe('the files of a project', () => {
       expect(readFileSync('package.json', 'utf8')).toBe(manifest);
       expect(error.mock.calls).toEqual([
         ['Outdated:\n  .nvmrc: 24.1.0 -> 24.24.0'],
-        ['Run this script again with --fix to update.'],
+        ['Run this command again with --fix to update.'],
       ]);
     });
 
@@ -251,7 +251,7 @@ describe('the files of a project', () => {
         [
           'Outdated:\n  .nvmrc: missing -> 26.15.0\n  engines.node: missing -> >=26',
         ],
-        ['Run this script again with --fix to update.'],
+        ['Run this command again with --fix to update.'],
       ]);
 
       expect(await run({ args: ['--lts', '--fix'], loadReleases })).toBe(0);
@@ -267,6 +267,13 @@ describe('the files of a project', () => {
 
       expect(await run({ args: ['--lts'], loadReleases })).toBe(0);
       expect(log).toHaveBeenCalledWith('Node.js 26.15.0 is up to date.');
+    });
+
+    it('prints the help and exits with 0', async () => {
+      expect(await run({ args: ['--help'], loadReleases })).toBe(0);
+      expect(log).toHaveBeenCalledWith(
+        expect.stringContaining('Usage: rites sync version node'),
+      );
     });
 
     it('refuses an unknown flag', async () => {

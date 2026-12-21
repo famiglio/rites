@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { hasCommand, requireCommand } from './require-command.ts';
 
 const help = {
-  reason: 'The script needs it to draw.',
+  reason: 'The rite needs it to draw.',
   url: 'https://example.com/install',
 };
 
@@ -67,7 +67,7 @@ describe('require-command', () => {
     expect(() => {
       requireCommand('draw', help, { PATH: root });
     }).toThrow(
-      'The command "draw" is not installed, or is not in PATH. The script needs it to draw.\nInstall it, then run this script again: https://example.com/install',
+      'The command "draw" is not installed, or is not in PATH. The rite needs it to draw.\nSummon it into your PATH, then cast this rite again: https://example.com/install',
     );
   });
 

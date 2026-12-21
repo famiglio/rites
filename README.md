@@ -46,6 +46,27 @@ pnpm exec rites sync -o 'npm:@famiglio/ide-config/vscode/*.json' -d .vscode
 - A folder is never copied into itself.
 - A comma inside braces (`{a,b}`) or brackets (`[a,b]`) stays part of the pattern.
 
+### `rites sync version node`
+
+Checks `.nvmrc` and `engines.node` in `package.json` of the current folder against the latest Node.js release, and exits with 1 when they are outdated. Stays in the same major unless `--allow-major` allows a newer one. `--lts` accepts only LTS releases, and `--fix` updates or creates both files.
+
+```sh
+pnpm exec rites sync version node
+pnpm exec rites sync version node --lts
+pnpm exec rites sync version node --lts --fix
+pnpm exec rites sync version node --lts --fix --allow-major
+```
+
+### `rites sync version pnpm`
+
+Checks `packageManager` in `package.json` against the latest pnpm release and exits with 1 when it is outdated. Stays in the same major unless `--allow-major` allows a newer one. `--fix` runs `pnpm self-update`, which also updates pnpm on the computer and can change `pnpm-lock.yaml`.
+
+```sh
+pnpm exec rites sync version pnpm
+pnpm exec rites sync version pnpm --fix
+pnpm exec rites sync version pnpm --fix --allow-major
+```
+
 ## Development
 
 You need Node.js (the version in [`.nvmrc`](./.nvmrc)), pnpm (the version in the `packageManager` field of [`package.json`](./package.json)) and Git. `pnpm validate:configs` also needs the [CodeRabbit CLI](https://docs.coderabbit.ai/cli).
