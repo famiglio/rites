@@ -69,6 +69,13 @@ describe('main', () => {
     );
   });
 
+  it('runs the release command with the arguments after its name', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    expect(await main(['release', '--help'])).toBe(0);
+    expect(log.mock.calls.at(-1)?.[0]).toContain('Usage: rites release');
+  });
+
   it('lists sync in the help', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 

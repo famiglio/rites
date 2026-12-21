@@ -8,7 +8,7 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { hasCommand, requireCommand } from './require-command.ts';
+import { hasCommand, requireCommand } from '../src/lib/require-command.js';
 
 const help = {
   reason: 'The rite needs it to draw.',
