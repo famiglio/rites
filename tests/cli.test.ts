@@ -52,26 +52,29 @@ describe('main', () => {
     await expect(main(['--nope'])).rejects.toThrow(/Unknown option/u);
   });
 
-  it('runs the fcp command with the arguments after its name', async () => {
+  it('runs the sync command with the arguments after its name', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
-    expect(await main(['fcp', '--help'])).toBe(0);
-    expect(log.mock.calls[0]?.[0]).toContain('Usage: rites fcp');
+    expect(await main(['sync', '--help'])).toBe(0);
+    expect(log.mock.calls[0]?.[0]).toContain('Usage: rites sync');
   });
 
-  it('keeps copyf as an alias of fcp', async () => {
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+  it('reports the old fcp and copyf commands as unknown', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(await main(['copyf', '--help'])).toBe(0);
-    expect(log.mock.calls[0]?.[0]).toContain('Usage: rites fcp');
+    expect(await main(['fcp'])).toBe(1);
+    expect(await main(['copyf'])).toBe(1);
+    expect(error).toHaveBeenCalledWith(
+      'rites: unknown command "fcp". Run "rites --help".',
+    );
   });
 
-  it('lists fcp and its alias in the help', async () => {
+  it('lists sync in the help', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     expect(await main(['--help'])).toBe(0);
     expect(log.mock.calls.at(-1)?.[0]).toContain(
-      'fcp                 Copy files or folders into folders (alias: copyf)',
+      'sync                Copy files or folders into folders',
     );
   });
 });

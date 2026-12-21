@@ -1,5 +1,5 @@
 /**
- * @file The `rites fcp` command: copies source files or folders, given as
+ * @file The `rites sync` command: copies source files or folders, given as
  * paths or glob patterns, or as `npm:` paths inside installed packages, into
  * each target folder. Writes to the file system, creating the target folders
  * when they are missing.
@@ -31,21 +31,63 @@ const NPM_PREFIX = 'npm:';
 const PACKAGE_NAME_REGEX = /^(?:@[\w.~-]+\/)?[\w~-][\w.~-]*$/u;
 
 /**
- * The help text of the `fcp` command.
+ * The help text of the `sync` command.
  */
-export const FCP_HELP: string = [
-  'Usage: rites fcp --from <source>... --to <folder>...',
+export const SYNC_HELP: string = [
+  'Usage: rites sync --origin <source>... --dest <folder>...',
   '',
   'Copies each source file or folder into each target folder.',
   'Sources and targets are paths or glob patterns, relative to the current folder.',
   'A source npm:<package>/<path> is a path or glob pattern inside an installed package.',
   'A target folder that does not exist is created; a target pattern matches folders only.',
+  'Each option accepts several patterns separated by commas.',
   '',
   'Options:',
-  '  -f, --from <source>  A source file, folder, glob pattern or npm: path (repeatable)',
-  '  -t, --to <folder>    A target folder or glob pattern (repeatable)',
-  '  -h, --help           Show this help',
+  '  -o, --origin <source>  A source file, folder, glob pattern or npm: path (repeatable)',
+  '  -d, --dest <folder>    A target folder or glob pattern (repeatable)',
+  '  -h, --help             Show this help',
 ].join('\n');
+
+/**
+ * Splits a comma-separated list of patterns. A comma inside braces (`{a,b}`)
+ * or brackets (`[a,b]`) stays part of the pattern.
+ *
+ * @param value - The option value as given on the command line.
+ * @returns The patterns, without empty entries.
+ */
+export function splitPatterns(value: string): string[] {
+  const patterns: string[] = [];
+  let current = '';
+  let braces = 0;
+  let brackets = 0;
+
+  for (const character of value) {
+    if (character === '{') {
+      braces += 1;
+    } else if (character === '}' && braces > 0) {
+      braces -= 1;
+    } else if (character === '[') {
+      brackets += 1;
+    } else if (character === ']' && brackets > 0) {
+      brackets -= 1;
+    } else if (character === ',' && braces === 0 && brackets === 0) {
+      if (current !== '') {
+        patterns.push(current);
+      }
+
+      current = '';
+      continue;
+    }
+
+    current += character;
+  }
+
+  if (current !== '') {
+    patterns.push(current);
+  }
+
+  return patterns;
+}
 
 /**
  * One copy of a source into a target folder.
@@ -365,40 +407,40 @@ export async function copyFiles(
 }
 
 /**
- * Runs the `fcp` command with its arguments, and prints each copy.
+ * Runs the `sync` command with its arguments, and prints each copy.
  *
- * @param args - The arguments after `fcp` (or its alias `copyf`).
+ * @param args - The arguments after `sync`.
  * @returns The exit code.
  */
-export async function runFcp(args: readonly string[]): Promise<number> {
+export async function runSync(args: readonly string[]): Promise<number> {
   const { values } = parseArgs({
     args: [...args],
     options: {
-      from: { type: 'string', short: 'f', multiple: true },
-      to: { type: 'string', short: 't', multiple: true },
+      origin: { type: 'string', short: 'o', multiple: true },
+      dest: { type: 'string', short: 'd', multiple: true },
       help: { type: 'boolean', short: 'h' },
     },
   });
 
   if (values.help === true) {
-    print(FCP_HELP);
+    print(SYNC_HELP);
 
     return 0;
   }
 
-  const from = values.from ?? [];
-  const to = values.to ?? [];
+  const origin = (values.origin ?? []).flatMap((value) => splitPatterns(value));
+  const dest = (values.dest ?? []).flatMap((value) => splitPatterns(value));
 
-  if (from.length === 0 || to.length === 0) {
-    printError(`rites fcp: --from and --to are required.\n\n${FCP_HELP}`);
+  if (origin.length === 0 || dest.length === 0) {
+    printError(`rites sync: --origin and --dest are required.\n\n${SYNC_HELP}`);
 
     return 1;
   }
 
-  const operations = await copyFiles(from, to);
+  const operations = await copyFiles(origin, dest);
 
   if (operations.length === 0) {
-    printWarning('rites fcp: no source or target folder matched.');
+    printWarning('rites sync: no source or target folder matched.');
 
     return 0;
   }

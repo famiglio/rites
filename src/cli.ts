@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
-import { runFcp } from './commands/fcp.js';
+import { runSync } from './commands/sync.js';
 import { print, printError, printHeader } from './output.js';
 
 /**
@@ -15,11 +15,7 @@ import { print, printError, printHeader } from './output.js';
 const COMMANDS: ReadonlyMap<
   string,
   (args: readonly string[]) => Promise<number>
-> = new Map([
-  // The old name of fcp, kept so that existing scripts still work.
-  ['copyf', runFcp],
-  ['fcp', runFcp],
-]);
+> = new Map([['sync', runSync]]);
 
 /**
  * The fields of `package.json` that the command prints.
@@ -57,7 +53,7 @@ function helpText(info: PackageInfo): string {
     'Usage: rites [options] <command>',
     '',
     'Commands:',
-    '  fcp                 Copy files or folders into folders (alias: copyf)',
+    '  sync                Copy files or folders into folders',
     '',
     'Options:',
     '  -h, --help          Show this help',

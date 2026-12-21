@@ -21,20 +21,21 @@ pnpm exec rites --version # show the version
 
 In a terminal, `rites` starts with a "Rites" header and colors its output: purple for normal output, green for success, orange for warnings and red for errors. Piped or redirected output has no header and no color. `NO_COLOR` turns the colors off, and `FORCE_COLOR` turns them on. [`.env.example`](./.env.example) lists every environment variable that `rites` reads.
 
-### `rites fcp`
+### `rites sync`
 
-Copies each source file or folder into each target folder. Sources and targets are paths or glob patterns, relative to the current folder. Repeat `--from` (`-f`) and `--to` (`-t`) for more of them.
+Copies each source file or folder into each target folder. Sources and targets are paths or glob patterns, relative to the current folder. Repeat `--origin` (`-o`) and `--dest` (`-d`) for more of them, or separate several patterns in one option with commas.
 
 ```sh
-pnpm exec rites fcp --from LICENSE --to 'packages/*'
-pnpm exec rites fcp -f .editorconfig -f .gitattributes -t packages/a -t packages/b
+pnpm exec rites sync --origin LICENSE --dest 'packages/*'
+pnpm exec rites sync -o .gitattributes,.gitignore -d .,packages/**
+pnpm exec rites sync -o .editorconfig -o .gitattributes -d packages/a -d packages/b
 ```
 
 A source can also come from an installed package: `npm:<package>/<path>`, where the path can be a glob pattern. The package is found the way Node.js finds an import from the current folder, and the path does not need to be in the package's `exports`.
 
 ```sh
-pnpm exec rites fcp -f npm:@famiglio/eslint-plugin/package.json -t tmp/
-pnpm exec rites fcp -f 'npm:@famiglio/ide-config/vscode/*.json' -t .vscode
+pnpm exec rites sync -o npm:@famiglio/eslint-plugin/package.json -d tmp/
+pnpm exec rites sync -o 'npm:@famiglio/ide-config/vscode/*.json' -d .vscode
 ```
 
 - A target folder that does not exist is created, and files already in it are replaced.
@@ -43,7 +44,7 @@ pnpm exec rites fcp -f 'npm:@famiglio/ide-config/vscode/*.json' -t .vscode
 - An `npm:` source whose package is not installed, or whose path leaves the package folder, is an error.
 - Two sources with the same name in one target folder are an error.
 - A folder is never copied into itself.
-- `rites copyf`, the old name of the command, still works with the same options.
+- A comma inside braces (`{a,b}`) or brackets (`[a,b]`) stays part of the pattern.
 
 ## Development
 
