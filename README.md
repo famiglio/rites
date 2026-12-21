@@ -21,29 +21,6 @@ pnpm exec rites --version # show the version
 
 In a terminal, `rites` starts with a "Rites" header and colors its output: purple for normal output, green for success, orange for warnings and red for errors. Piped or redirected output has no header and no color. `NO_COLOR` turns the colors off, and `FORCE_COLOR` turns them on. [`.env.example`](./.env.example) lists every environment variable that `rites` reads.
 
-### `rites configs`
-
-Checks a configuration file in the current folder with its own validator, shows its report, and exits with 1 when the file is invalid or missing:
-
-```sh
-pnpm exec rites configs coderabbit --validate # .coderabbit.yaml
-pnpm exec rites configs renovate --validate   # the Renovate configuration
-```
-
-- `coderabbit` runs `coderabbit config validate`. It needs the [CodeRabbit CLI](https://docs.coderabbit.ai/cli), with no login.
-- `renovate` runs `renovate-config-validator --strict` with `pnpm dlx`, which downloads Renovate, and allows the install scripts of `core-js-pure`, `dtrace-provider`, `protobufjs` and `re2`. It needs pnpm.
-- It stops with an error when the program it needs is not installed.
-
-`--create` writes a basic `.coderabbit.yaml` in the current folder, for `coderabbit` only:
-
-```sh
-pnpm exec rites configs coderabbit --create
-```
-
-- The file uses the v3 schema and `inheritance: true`, reviews drafts, and skips lock files and build and test output.
-- Its review guidelines are `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `docs/standards/*.md` and `docs/adr/*.md`.
-- It never replaces a `.coderabbit.yaml` that exists: it exits with 1 and leaves the file unchanged.
-
 ### `rites fcp`
 
 Copies each source file or folder into each target folder. Sources and targets are paths or glob patterns, relative to the current folder. Repeat `--from` (`-f`) and `--to` (`-t`) for more of them.
