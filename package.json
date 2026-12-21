@@ -51,7 +51,12 @@
     ".cmd:rites": "tsx src/index.ts",
     ".cmd:tsc": "tsc",
     ".cmd:vitest": "vitest",
+    ".script:fcp": "node scripts/fcp.ts",
+    ".script:start-release": "node scripts/start-release.ts",
+    ".script:sync-node-version": "node scripts/sync-node-version.ts --lts",
+    ".script:sync-pnpm-version": "node scripts/sync-pnpm-version.ts",
     ".script:validate-config-coderabbit": "node scripts/validate-config-coderabbit.ts",
+    ".script:validate-skills": "node scripts/validate-skills.ts",
     "audit:dependencies": "pnpm run .cmd:audit",
     "build": "pnpm run .cmd:tsc -p tsconfig.build.json",
     "bump:version": "pnpm run .cmd:changeset version && pnpm run fmt:fix",
@@ -114,7 +119,8 @@
     "prettier": "^3.10.3",
     "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   },
   "packageManager": "pnpm@12.30.1",
   "engines": {

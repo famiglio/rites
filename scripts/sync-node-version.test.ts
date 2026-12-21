@@ -1,0 +1,278 @@
+/**
+ * @file Tests the sync-node-version script, with a fixed list of releases and a
+ * temporary folder.
+ */
+
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  type NodeRelease,
+  parseReleases,
+  planNodeVersion,
+  readNodeVersions,
+  run,
+  writeNodeVersions,
+} from './sync-node-version.ts';
+
+const releases: readonly NodeRelease[] = [
+  { lts: false, version: 'v29.0.0-alpha.1' },
+  { lts: false, version: 'v27.1.0' },
+  { lts: 'Lithium', version: 'v26.9.1' },
+  { lts: 'Lithium', version: 'v26.15.0' },
+  { lts: false, version: 'v26.1.0' },
+  { lts: 'Krypton', version: 'v24.24.0' },
+];
+
+const every = { allowMajor: false, lts: false };
+const onlyLts = { allowMajor: false, lts: true };
+
+/**
+ * Gives the fixed list of releases, instead of downloading it.
+ *
+ * @returns The same list for every test.
+ */
+function loadReleases(): Promise<readonly NodeRelease[]> {
+  return Promise.resolve(releases);
+}
+
+describe('planNodeVersion', () => {
+  it('finds the latest minor and patch of the same major', () => {
+    expect(planNodeVersion('26.9.1', releases, every).expected).toEqual({
+      engines: '>=26',
+      nvmrc: '26.15.0',
+    });
+  });
+
+  it('picks the latest release when .nvmrc is missing, skipping prereleases', () => {
+    expect(planNodeVersion(undefined, releases, every)).toEqual({
+      expected: { engines: '>=27', nvmrc: '27.1.0' },
+      newerMajor: undefined,
+    });
+    expect(planNodeVersion(undefined, releases, onlyLts)).toEqual({
+      expected: { engines: '>=26', nvmrc: '26.15.0' },
+      newerMajor: undefined,
+    });
+  });
+
+  it('reports the newest major of any kind, without prereleases', () => {
+    expect(planNodeVersion('24.1.0', releases, every)).toEqual({
+      expected: { engines: '>=24', nvmrc: '24.24.0' },
+      newerMajor: 27,
+    });
+  });
+
+  it('reports only a newer LTS major with lts', () => {
+    expect(planNodeVersion('24.1.0', releases, onlyLts).newerMajor).toBe(26);
+    expect(
+      planNodeVersion('26.1.0', releases, onlyLts).newerMajor,
+    ).toBeUndefined();
+  });
+
+  it('moves to the newest major with allowMajor', () => {
+    const options = { allowMajor: true, lts: false };
+
+    expect(planNodeVersion('24.1.0', releases, options)).toEqual({
+      expected: { engines: '>=27', nvmrc: '27.1.0' },
+      newerMajor: undefined,
+    });
+  });
+
+  it('moves to the newest LTS major with lts and allowMajor', () => {
+    const options = { allowMajor: true, lts: true };
+
+    expect(planNodeVersion('24.1.0', releases, options).expected).toEqual({
+      engines: '>=26',
+      nvmrc: '26.15.0',
+    });
+  });
+
+  it('never moves back to an older LTS major', () => {
+    const options = { allowMajor: true, lts: true };
+
+    expect(() => planNodeVersion('27.0.0', releases, options)).toThrow(
+      'Node.js 27 has no LTS release.',
+    );
+  });
+
+  it('refuses an alias in .nvmrc', () => {
+    expect(() => planNodeVersion('lts/*', releases, every)).toThrow(
+      'exact version',
+    );
+  });
+
+  it('refuses a major without releases', () => {
+    expect(() => planNodeVersion('99.0.0', releases, every)).toThrow(
+      'Node.js 99 has no release.',
+    );
+  });
+});
+
+describe('parseReleases', () => {
+  it('accepts a list of releases, with other fields too', () => {
+    const data = [{ date: '2026-12-01', lts: false, version: 'v27.1.0' }];
+
+    expect(parseReleases(data)).toEqual(data);
+  });
+
+  it.each([
+    ['an object', {}],
+    ['an empty list', []],
+    ['a list with nothing in it', [null]],
+    ['a release without a version', [{ lts: false }]],
+    ['a release with a wrong lts', [{ lts: true, version: 'v27.1.0' }]],
+  ])('refuses %s', (_, data) => {
+    expect(() => parseReleases(data)).toThrow('did not send a list');
+  });
+});
+
+describe('the files of a project', () => {
+  const originalCwd = process.cwd();
+  let root: string;
+
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), 'sync-node-version-'));
+    process.chdir(root);
+    writeFileSync('.nvmrc', '24.1.0\n');
+    writeFileSync(
+      'package.json',
+      '{"name":"x","engines":{"node":">=24","pnpm":">=12"},"private":true}',
+    );
+  });
+
+  afterEach(() => {
+    process.chdir(originalCwd);
+    rmSync(root, { recursive: true });
+  });
+
+  it('reads both versions', () => {
+    expect(readNodeVersions()).toEqual({
+      engines: '>=24',
+      nvmrc: '24.1.0',
+    });
+  });
+
+  it('returns undefined for .nvmrc when it does not exist', () => {
+    rmSync('.nvmrc');
+
+    expect(readNodeVersions()).toEqual({
+      engines: '>=24',
+      nvmrc: undefined,
+    });
+  });
+
+  it('fails when package.json is missing', () => {
+    rmSync('package.json');
+
+    expect(() => readNodeVersions()).toThrow(
+      'package.json does not exist in the current folder.',
+    );
+  });
+
+  it('writes both versions and keeps the other fields', () => {
+    writeNodeVersions({ engines: '>=26', nvmrc: '26.15.0' });
+
+    expect(readFileSync('.nvmrc', 'utf8')).toBe('26.15.0\n');
+    const manifest = readFileSync('package.json', 'utf8');
+    expect(JSON.parse(manifest)).toEqual({
+      engines: { node: '>=26', pnpm: '>=12' },
+      name: 'x',
+      private: true,
+    });
+  });
+
+  describe('run', () => {
+    const log = vi.spyOn(console, 'log');
+    const error = vi.spyOn(console, 'error');
+    const warn = vi.spyOn(console, 'warn');
+
+    beforeEach(() => {
+      for (const spy of [log, error, warn]) {
+        spy.mockReset().mockReturnValue();
+      }
+    });
+
+    it('changes nothing without --fix, and says how to fix', async () => {
+      const manifest = readFileSync('package.json', 'utf8');
+
+      expect(await run({ args: ['--lts'], loadReleases })).toBe(1);
+      expect(readFileSync('.nvmrc', 'utf8')).toBe('24.1.0\n');
+      expect(readFileSync('package.json', 'utf8')).toBe(manifest);
+      expect(error.mock.calls).toEqual([
+        ['Outdated:\n  .nvmrc: 24.1.0 -> 24.24.0'],
+        ['Run this script again with --fix to update.'],
+      ]);
+    });
+
+    it('updates within the same major with --fix', async () => {
+      const args = ['--lts', '--fix'];
+
+      expect(await run({ args, loadReleases })).toBe(0);
+      expect(readNodeVersions()).toEqual({
+        engines: '>=24',
+        nvmrc: '24.24.0',
+      });
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('Node.js 26 is available (LTS).'),
+      );
+    });
+
+    it('moves to a newer major only with --allow-major', async () => {
+      const args = ['--lts', '--fix', '--allow-major'];
+
+      expect(await run({ args, loadReleases })).toBe(0);
+      expect(readNodeVersions()).toEqual({
+        engines: '>=26',
+        nvmrc: '26.15.0',
+      });
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('reports missing .nvmrc and engines.node without --fix, and creates them with --fix in a subfolder', async () => {
+      const pkgDir = path.join(root, 'packages', 'pkg-a');
+      mkdirSync(pkgDir, { recursive: true });
+      process.chdir(pkgDir);
+      writeFileSync('package.json', '{"name":"pkg-a"}');
+
+      expect(await run({ args: ['--lts'], loadReleases })).toBe(1);
+      expect(existsSync('.nvmrc')).toBe(false);
+      expect(readFileSync('package.json', 'utf8')).toBe('{"name":"pkg-a"}');
+      expect(error.mock.calls).toEqual([
+        [
+          'Outdated:\n  .nvmrc: missing -> 26.15.0\n  engines.node: missing -> >=26',
+        ],
+        ['Run this script again with --fix to update.'],
+      ]);
+
+      expect(await run({ args: ['--lts', '--fix'], loadReleases })).toBe(0);
+      expect(readFileSync('.nvmrc', 'utf8')).toBe('26.15.0\n');
+      expect(JSON.parse(readFileSync('package.json', 'utf8'))).toEqual({
+        engines: { node: '>=26' },
+        name: 'pkg-a',
+      });
+    });
+
+    it('passes when the versions are up to date', async () => {
+      writeNodeVersions({ engines: '>=26', nvmrc: '26.15.0' });
+
+      expect(await run({ args: ['--lts'], loadReleases })).toBe(0);
+      expect(log).toHaveBeenCalledWith('Node.js 26.15.0 is up to date.');
+    });
+
+    it('refuses an unknown flag', async () => {
+      await expect(run({ args: ['--update'], loadReleases })).rejects.toThrow(
+        '--update',
+      );
+    });
+  });
+});
