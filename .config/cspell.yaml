@@ -22,5 +22,5 @@ ignorePaths:
 overrides:
   - filename: 'tests/validate-config-coderabbit.test.ts'
     ignoreWords: ['règles']
-  - filename: 'scripts/validate-skills.test.ts'
+  - filename: 'tests/validate-skills.test.ts'
     ignoreWords: ['skils']

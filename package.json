@@ -52,7 +52,6 @@
     ".cmd:tsc": "tsc",
     ".cmd:vitest": "vitest",
     ".script:start-release": "node scripts/start-release.ts",
-    ".script:validate-skills": "node scripts/validate-skills.ts",
     "build": "pnpm run .cmd:tsc -p tsconfig.build.json",
     "bump:version": "pnpm run .cmd:changeset version && pnpm run fmt:fix",
     "commit": "pnpm run .cmd:czg",
@@ -95,7 +94,8 @@
     "validate:configs": "pnpm run --no-bail \"/^validate:config:/\""
   },
   "dependencies": {
-    "figlet": "^1.13.0"
+    "figlet": "^1.13.0",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",
@@ -120,8 +120,7 @@
     "prettier": "^3.10.3",
     "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vitest": "^5.1.2",
-    "yaml": "^2.9.1"
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.30.1",
   "engines": {

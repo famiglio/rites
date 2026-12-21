@@ -9,7 +9,7 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { commandCall } from './command-call.ts';
+import { commandCall } from '../src/lib/command-call.js';
 
 describe('command-call', () => {
   let root: string;
