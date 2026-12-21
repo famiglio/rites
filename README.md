@@ -78,7 +78,7 @@ pnpm exec rites validate config coderabbit config/coderabbit.yml
 
 ### `rites validate config lefthook`
 
-Checks the [Lefthook](https://lefthook.dev) configuration of the current folder with `lefthook validate`, and exits with 1 when it is not valid. It needs the `lefthook` command, which the project installs as a dependency.
+Checks the [Lefthook](https://lefthook.dev) configuration of the current folder with `lefthook validate`, and exits with 1 when it is not valid. It needs the `lefthook` command, which `rites` does not install: add it to your project.
 
 ```sh
 pnpm exec rites validate config lefthook
@@ -121,6 +121,6 @@ Read the [contributing guide](./CONTRIBUTING.md) before you open a pull request,
 This project is open-source software licensed under the [MIT License](./LICENSE).
 
 - **Author & Creator**: [Davide Di Criscito](https://github.com/dcdavidev)
-- **Copyright**: © 2026 Davide Di Criscito and contributors.
+- **Copyright**: © 2026 Famiglio.
 
 For full license details and permissions, see the [LICENSE](./LICENSE) file.
