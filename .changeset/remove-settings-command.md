@@ -2,4 +2,4 @@
 '@famiglio/rites': minor
 ---
 
-**Breaking:** remove the `rites settings ruleset` command. The ruleset file in `.github/rulesets/protect-default-branch.json` is now maintained by hand and applied by an administrator after review.
+**Breaking:** remove the `rites settings ruleset` command. It has no replacement: write the ruleset file by hand, and apply it in the settings of the repository on GitHub.
