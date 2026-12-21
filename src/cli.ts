@@ -8,7 +8,6 @@ import { parseArgs } from 'node:util';
 
 import { runConfigs } from './commands/configs.js';
 import { runFcp } from './commands/fcp.js';
-import { runReview } from './commands/review.js';
 import { runSettings } from './commands/settings.js';
 import { runSkills } from './commands/skills.js';
 import { print, printError, printHeader } from './output.js';
@@ -24,7 +23,6 @@ const COMMANDS: ReadonlyMap<
   // The old name of fcp, kept so that existing scripts still work.
   ['copyf', runFcp],
   ['fcp', runFcp],
-  ['review', runReview],
   ['settings', runSettings],
   ['skills', runSkills],
 ]);
@@ -68,7 +66,6 @@ function helpText(info: PackageInfo): string {
     '  configs             Create or validate .coderabbit.yaml, or validate the',
     '                      Renovate configuration',
     '  fcp                 Copy files or folders into folders (alias: copyf)',
-    '  review              Review the changes, or every file, with CodeRabbit',
     '  settings ruleset    Show, write or apply the ruleset and GitHub settings',
     '  skills              Validate Agent Skills against the specification',
     '',
