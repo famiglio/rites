@@ -75,7 +75,7 @@
 
   // Git (matches @famiglio/commitlint-config line limits)
   "git.inputValidation": true,
-  "git.inputValidationSubjectLength": 72,
+  "git.inputValidationSubjectLength": 100,
   "git.inputValidationLength": 100,
 
   // Language Specific Formatters
@@ -119,35 +119,35 @@
     "editor.defaultFormatter": "esbenp.prettier-vscode",
   },
 
-  // Rust (rust-analyzer formats with rustfmt: 4 spaces, 100 columns)
-  "[rust]": {
-    "editor.defaultFormatter": "rust-lang.rust-analyzer",
-    "editor.tabSize": 4,
-    "editor.rulers": [100],
-  },
-  "rust-analyzer.check.command": "clippy",
+  // // Rust (rust-analyzer formats with rustfmt: 4 spaces, 100 columns)
+  // "[rust]": {
+  //   "editor.defaultFormatter": "rust-lang.rust-analyzer",
+  //   "editor.tabSize": 4,
+  //   "editor.rulers": [100],
+  // },
+  // "rust-analyzer.check.command": "clippy",
 
-  // Python (Ruff formats and lints: 4 spaces, 88 columns)
-  "[python]": {
-    "editor.defaultFormatter": "charliermarsh.ruff",
-    "editor.tabSize": 4,
-    "editor.rulers": [88],
-    "editor.codeActionsOnSave": {
-      "source.fixAll.ruff": "explicit",
-      "source.organizeImports.ruff": "explicit",
-    },
-  },
-  "python.analysis.typeCheckingMode": "standard",
+  // // Python (Ruff formats and lints: 4 spaces, 88 columns)
+  // "[python]": {
+  //   "editor.defaultFormatter": "charliermarsh.ruff",
+  //   "editor.tabSize": 4,
+  //   "editor.rulers": [88],
+  //   "editor.codeActionsOnSave": {
+  //     "source.fixAll.ruff": "explicit",
+  //     "source.organizeImports.ruff": "explicit",
+  //   },
+  // },
+  // "python.analysis.typeCheckingMode": "standard",
 
-  // Go (golang.go formats with gofmt and organizes imports on save)
-  "[go]": {
-    "editor.defaultFormatter": "golang.go",
-    "editor.insertSpaces": false,
-    "editor.tabSize": 4,
-    "editor.codeActionsOnSave": {
-      "source.organizeImports": "explicit",
-    },
-  },
+  // // Go (golang.go formats with gofmt and organizes imports on save)
+  // "[go]": {
+  //   "editor.defaultFormatter": "golang.go",
+  //   "editor.insertSpaces": false,
+  //   "editor.tabSize": 4,
+  //   "editor.codeActionsOnSave": {
+  //     "source.organizeImports": "explicit",
+  //   },
+  // },
 
   // TOML (Cargo.toml, pyproject.toml): formatted by Prettier, like the CLI,
   // with the 100 print width of the prettier-config TOML override

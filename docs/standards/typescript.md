@@ -1,101 +1,204 @@
 ---
-id: typescript
-title: TypeScript
-summary: TypeScript is strict and erasable, with explicit types on every public export, so it runs without a build and publishes to npm and JSR.
-prefix: TS
-labels: [typescript, code]
-skills: []
-status: draft
+summary: TypeScript files have strict types and only syntax that Node.js can remove, so that they run without a build and the checker finds mistakes.
 ---
 
 # TypeScript
 
-## Decision
+These rules are for every TypeScript file that people write, tests included. Node.js can then run the files without a build, and the type checker finds mistakes before anyone runs the code.
 
-Famiglio TypeScript is written under the strict settings of
-`@famiglio/typescript-config`: `verbatimModuleSyntax`,
-`isolatedDeclarations`, `erasableSyntaxOnly` and
-`exactOptionalPropertyTypes`. Every public export has an explicit type, so
-the same source publishes to npm and to JSR, and only erasable syntax is
-used, so Node.js runs the files without a build. The rules that apply to
-JavaScript too, such as modules, imports and JSDoc, are in the
-[JavaScript](./javascript.md) standard.
+TypeScript files follow the rules of [JavaScript](javascript.md) too, which are about comments and modules.
 
-## Why
+## Rules
 
-Erasable syntax runs in Node.js without a build, and explicit public types
-let tools emit declarations without a full type check, which is what JSR
-requires and what makes builds fast. `any` turns the type checker off where
-it is needed most, and `unknown` keeps it on. Types already live in
-TypeScript, so comments that repeat them only drift. Shared presets keep the
-strict settings the same in every project.
+### `strict-settings`
 
-## Requirements
+`tsconfig.json` **must** turn on `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `erasableSyntaxOnly` and `verbatimModuleSyntax`, in the file or through a preset.
 
-### Configuration
+**Why:** the checker then finds the missing values, and enforces most of these rules.
 
-- **TS-1** (must) Extend a `@famiglio/typescript-config` preset, and keep its
-  strict settings.
-- **TS-2** (must not) Change compiler options outside the task.
+Good:
 
-### Types
-
-- **TS-3** (must) Import types with `import type`, or an inline `type`.
-- **TS-4** (must) Give every exported function an explicit return type, and
-  every exported constant and class property an explicit type, unless it is
-  a simple literal.
-- **TS-5** (must) Use union types and `as const` objects instead of `enum`,
-  `namespace` and parameter properties.
-- **TS-6** (must) Leave an optional property out instead of setting it to
-  `undefined`.
-- **TS-7** (must not) Use `any`. Use `unknown`, and narrow it.
-- **TS-8** (should not) Silence the type checker with `as`, `!` or
-  `@ts-expect-error`. Narrow the value instead, and when there is no other
-  way, write why in a comment.
-- **TS-9** (must not) Repeat the types in JSDoc: write
-  `@param from The first port`, not `@param {number} from`.
-
-### Exports
-
-- **TS-10** (must) Export values one by one, with their types, never by
-  destructuring, and declare all the properties of an object in its type.
-- **TS-11** (must not) Use `declare global`, `declare module` or
-  `export as namespace` in a published module.
-
-## Adopt it
-
-- Set up the tsconfig files with the `spellbook-typescript-config` skill.
-  Library presets turn on `isolatedDeclarations`, which finds the missing
-  public types.
-- Run `tsc` from the `lint:types` script, which `lint:check` runs.
-- Install TypeScript 7 next to TypeScript 6 while `typescript-eslint` does
-  not support it (QC-5).
-- Publishing to JSR adds `jsr.json`, with `license` and `exports` pointing to
-  the `.ts` sources.
-
-## Examples
-
-```ts
-/** The result of reading a configuration file. */
-export type ReadResult = { kind: 'found'; text: string } | { kind: 'missing' };
-
-export const MODES = ['check', 'fix'] as const;
-
-/** A mode of the lint scripts. */
-export type Mode = (typeof MODES)[number];
+```json
+{
+  "compilerOptions": {
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  }
+}
 ```
 
-Breaks the standard: `enum Mode { Check, Fix }` (TS-5),
-`function parse(input: any)` (TS-7), and `{ timeout: undefined }` for an
-optional property (TS-6).
+Bad:
+
+```json
+{ "compilerOptions": { "strict": false } }
+```
+
+### `documented-types`
+
+Each interface and type that has a name **must** have a JSDoc comment that starts with a sentence about what it is.
+
+**Why:** a name such as `Options` does not say enough, and editors show the comment wherever the type is used.
+
+Good:
+
+```ts
+/**
+ * The result of reading a configuration file.
+ */
+export type ReadResult = { kind: 'found'; text: string } | { kind: 'missing' };
+```
+
+Bad:
+
+```ts
+export type ReadResult = { kind: 'found'; text: string } | { kind: 'missing' };
+```
+
+### `no-repeated-types`
+
+A JSDoc comment **must not** repeat the types.
+
+**Why:** the code already has them, and two copies can disagree.
+
+Good:
+
+```ts
+/**
+ * @param port - The first port to try.
+ */
+```
+
+Bad:
+
+```ts
+/**
+ * @param {number} port - The first port to try.
+ */
+```
+
+### `removable-types`
+
+TypeScript code **must** use only syntax that disappears with the types. `enum`, `namespace` with code, and parameter properties are not allowed.
+
+**Why:** Node.js removes the types and runs the rest. It cannot run syntax that has to be translated.
+
+Good:
+
+```ts
+const levels = { high: 2, low: 1 } as const;
+```
+
+Bad:
+
+```ts
+enum Level {
+  Low = 1,
+  High = 2,
+}
+```
+
+### `explicit-export-types`
+
+An exported function **must** have a return type.
+
+**Why:** a change inside the function cannot change what other files receive without an error.
+
+Good:
+
+```ts
+export function countFiles(folder: string): number {
+  // ...
+}
+```
+
+Bad:
+
+```ts
+export function countFiles(folder: string) {
+  // ...
+}
+```
+
+### `type-imports`
+
+The import of a type **must** use `import type`, or `type` before its name.
+
+**Why:** Node.js removes the import with the types. Otherwise it looks for a value that does not exist.
+
+Good:
+
+```ts
+import type { Settings } from './settings.ts';
+```
+
+Bad:
+
+```ts
+import { Settings } from './settings.ts';
+```
+
+### `no-any`
+
+TypeScript code **must not** use `any`. Use `unknown`, and check the value before you use it.
+
+**Why:** `any` turns off the type checker for everything that the value touches.
+
+Good:
+
+```ts
+function readName(value: unknown): string {
+  return typeof value === 'string' ? value : '';
+}
+```
+
+Bad:
+
+```ts
+function readName(value: any): string {
+  return value.name;
+}
+```
+
+### `explained-assertions`
+
+A type assertion with `as` or `!`, and a `@ts-expect-error`, **must** have a comment that says why it is safe. Check the value instead when you can. `as const` needs no comment.
+
+**Why:** they turn off the checker, so the reader has to know why it is wrong.
+
+Good:
+
+```ts
+// The test above creates this file.
+const first = files[0]!;
+```
+
+Bad:
+
+```ts
+const first = files[0]!;
+```
+
+### `no-explicit-undefined`
+
+An optional property **must not** be set to `undefined`. Leave it out.
+
+**Why:** some code asks whether the property exists, and then finds it without a value.
+
+Good:
+
+```ts
+const options: { timeout?: number } = {};
+```
+
+Bad:
+
+```ts
+const options: { timeout?: number } = { timeout: undefined };
+```
 
 ## Exceptions
 
-A `.d.ts` file that types a package without its own types may use
-`declare module` (TS-11), when it is not published.
-
-## Related
-
-- [JavaScript](./javascript.md): modules, imports, headers and JSDoc.
-- [Quality checks](./quality-checks.md): the type check in `lint:check`.
-- [Releases](./releases.md): publishing to npm and JSR.
+- Generated files, such as build output, do not follow these rules.

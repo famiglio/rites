@@ -1,4 +1,4 @@
-# Line endings and binary files, as the repository-baseline standard says (RB-8).
+# Line endings and binary files, as the rule repository/same-line-endings says.
 
 # Default: let Git detect text files, store them with LF, and check them out with LF
 # on every platform, whatever the contributor's core.autocrlf setting.
@@ -52,7 +52,7 @@
 *.tgz binary
 *.7z binary
 
-# Lock files: mark generated for GitHub UI/language stats while keeping text diffs readable (DP-11).
+# Lock files: mark generated for GitHub UI/language stats while keeping text diffs readable.
 # JavaScript / TypeScript
 pnpm-lock.yaml linguist-generated=true
 package-lock.json linguist-generated=true

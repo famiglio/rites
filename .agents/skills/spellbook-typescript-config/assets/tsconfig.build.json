@@ -1,3 +1,0 @@
-{
-  "extends": "@famiglio/typescript-config/build/node-library.json",
-}

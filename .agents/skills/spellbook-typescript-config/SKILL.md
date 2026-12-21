@@ -1,56 +1,80 @@
 ---
 name: spellbook-typescript-config
-description: Set up tsconfig.json, tsconfig.build.json and the tests tsconfig with the @famiglio/typescript-config presets for Node.js libraries and apps, Express, React libraries and Vite apps, Next.js, Astro, SvelteKit and Cloudflare Workers, and write code that their strict options accept. Use when the user creates or changes tsconfig*.json, chooses a preset, sets up type checks for tests, or fixes a TypeScript error caused by the strict options in a project that uses the spellbook configs.
+description: Sets up tsconfig.json, tsconfig.build.json, and tests/tsconfig.json using @famiglio/typescript-config presets and fixes strict TypeScript errors across Node.js, React, Next.js, Astro, SvelteKit, Express, and Cloudflare Workers. Use when creating or editing tsconfig*.json, choosing presets, configuring test type checks, or resolving strict TS errors.
 license: MIT
+compatibility: Needs Node.js, pnpm, and TypeScript 5.8 or later.
 metadata:
   author: famiglio
   package: '@famiglio/typescript-config'
 ---
 
-# spellbook TypeScript
+# Configure TypeScript
 
-`@famiglio/typescript-config` ships `tsconfig` presets with strict settings. Each project type has a `check/` preset to type-check the code, a `build/` preset when `tsc` builds it, and `test/` presets for the test runners.
+1. See what the project already has:
 
-## Steps
+   ```sh
+   git ls-files | grep -E 'tsconfig|package\.json'
+   cat package.json
+   ```
 
-1. **Install** the package and TypeScript as dev dependencies:
+   Presets use `NodeNext` modules, so root and workspace `package.json` files need `"type": "module"`.
+
+2. Install `@famiglio/typescript-config`, `typescript`, and `@types/node` as dev dependencies:
 
    ```sh
    pnpm add -D @famiglio/typescript-config typescript @types/node
    ```
 
-   The presets need TypeScript 5.5 or later, and 5.7 for `build/node-native.json`. The Node.js presets and most `test/` presets load the `node` types, so install `@types/node` too.
+   If the project lints with `typescript-eslint` or `@famiglio/eslint-plugin`, install `typescript@6` instead: they do not support TypeScript 7 yet.
 
-2. **Make the project an ES module.** The presets use `NodeNext` modules, so `package.json` needs `"type": "module"`.
+3. Choose the presets matching the project type (extend only `check/`, `build/`, and `test/` exports; never extend internal `presets/layers/`):
+   - **Check presets (`check/`):** `node-library`, `node-app`, `node-native`, `express`, `react-library`, `react-app`, `nextjs`, `astro`, `sveltekit`, `vite-node`, `cloudflare-workers`.
+   - **Build presets (`build/`):** `node-library`, `node-library-bundled`, `node-app`, `node-native`, `express`, `react-library`.
+   - **Test presets (`test/`):** `vitest`, `vitest-globals`, `jest`, `node-test`, `playwright`.
 
-3. **Choose the presets** of the project type: [references/presets.md](references/presets.md) lists them, with the extra steps for Vite, SvelteKit and Cloudflare Workers.
-4. **Write the files.** For a Node.js library, copy the files of [assets/](assets/): `tsconfig.json` to type-check, `tsconfig.build.json` to build, and `tests/tsconfig.json` for the tests. For other project types and for monorepos, read [references/layouts.md](references/layouts.md).
-5. **Add the scripts** to `package.json`:
+4. Write `tsconfig.json`, `tsconfig.build.json` (when `tsc` compiles output), and `tests/tsconfig.json`. Never use a `test/` preset alone: extend the project's `check/` preset first, then the `test/` preset. Paths in `include`/`exclude` resolve from the project `tsconfig.json` directory:
+
+   ```json
+   // tsconfig.json
+   {
+     "$schema": "https://json.schemastore.org/tsconfig",
+     "extends": "@famiglio/typescript-config/check/node-library.json"
+   }
+   ```
+
+   ```json
+   // tsconfig.build.json
+   {
+     "$schema": "https://json.schemastore.org/tsconfig",
+     "extends": "@famiglio/typescript-config/build/node-library.json"
+   }
+   ```
+
+   ```json
+   // tests/tsconfig.json
+   {
+     "$schema": "https://json.schemastore.org/tsconfig",
+     "extends": [
+       "@famiglio/typescript-config/check/node-library.json",
+       "@famiglio/typescript-config/test/vitest.json"
+     ]
+   }
+   ```
+
+5. Add `build` (if compiling) and `lint:types` scripts to `package.json` and run them:
 
    ```json
    {
      "scripts": {
-       "build": "tsc -p tsconfig.build.json",
-       "lint:types": "tsc -p tsconfig.json && tsc -p tests"
+       ".cmd:tsc": "pnpm exec tsc",
+       "build": "pnpm run .cmd:tsc -p tsconfig.build.json",
+       "lint:types": "pnpm run .cmd:tsc -p tsconfig.json && pnpm run .cmd:tsc -p tests"
      }
    }
    ```
 
-6. **Check** the types with `pnpm run lint:types`. For the errors that the strict options cause, read [references/strict-code.md](references/strict-code.md).
+   ```sh
+   pnpm run lint:types
+   ```
 
-## Rules
-
-- Extend only the presets of the package root, `check/`, `build/` and `test/`. Never extend the files of `presets/layers/`: they are internal.
-- Never use a `test/` preset alone: list the `check/` preset of the project first, then the `test/` preset.
-- After `extends`, add only what the project needs, such as `compilerOptions.paths` or more `include` entries.
-- Paths in the presets resolve from the folder of the project `tsconfig.json`, not from the package.
-- When you write code, follow the strict options: `.js` extensions in relative imports, `import type`, explicit types on exports, and no `enum`. See [references/strict-code.md](references/strict-code.md).
-
-## References
-
-| File                                        | Read it to                                                                   |
-| ------------------------------------------- | ---------------------------------------------------------------------------- |
-| [presets.md](references/presets.md)         | Choose the presets of a project type, including Vite, SvelteKit and Workers. |
-| [layouts.md](references/layouts.md)         | Lay out the `tsconfig` files of a library, an app, the tests and a monorepo. |
-| [tests.md](references/tests.md)             | Choose the `test/` preset of Vitest, Jest, `node --test` or Playwright.      |
-| [strict-code.md](references/strict-code.md) | Write code that the strict options accept, and fix their errors.             |
+6. Fix strict-mode errors at their source rather than loosening options: end relative imports with `.js` (or `.ts` with `node-native`), use `import type`, give public exports explicit types (`isolatedDeclarations`), omit optional properties instead of assigning `undefined` (`exactOptionalPropertyTypes`), and avoid `enum`, `namespace`, and `any`.

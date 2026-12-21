@@ -23,6 +23,7 @@ jobs:
     timeout-minutes: 5
 
     steps:
+      # The whole history, to read every commit of the pull request.
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -48,10 +49,10 @@ jobs:
       - name: Check the pull request title with Commitlint
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: printf '%s\n' "${PR_TITLE}" | pnpm lint:commits
+        run: printf '%s\n' "${PR_TITLE}" | pnpm exec commitlint --verbose
 
       - name: Check the pull request commit messages with Commitlint
         env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: pnpm lint:commits --from "${PR_BASE_SHA}" --to "${PR_HEAD_SHA}"
+        run: pnpm exec commitlint --verbose --from "${PR_BASE_SHA}" --to "${PR_HEAD_SHA}"

@@ -1,134 +1,153 @@
 ---
-id: quality-checks
-title: Quality checks
-summary: Every project runs the same fixers and checks on the computer, in Git hooks and in CI, with scripts that say whether they change files.
-prefix: QC
-labels: [quality, tooling, formatting]
-skills: [configure-lefthook, run-quality-checks]
-status: draft
+summary: The same checks run on every computer, before each commit and in CI, so that problems are found early and by everyone in the same way.
 ---
 
 # Quality checks
 
-## Decision
+Tools can find most mistakes before a person does. These rules are about when the checks run, and what to do when one fails. [package.json](packagejson.md) has the names of the scripts.
 
-Every Famiglio project has one set of checks: lint, formatting, spelling,
-types and tests. JavaScript and TypeScript projects use ESLint, Prettier,
-CSpell and TypeScript with the shared spellbook configurations, and Lefthook
-for the Git hooks. People and agents run the checks on their computer, the
-hooks run them on the staged files, and CI runs them on every pull request.
-`*:fix` scripts change files; `*:check` scripts only report.
+## Rules
 
-## Why
+### `single-check-command`
 
-A problem found on the computer costs a minute; the same problem found in CI
-costs a push and a wait, and one found in review costs a person's time.
-Shared configurations stop every project from debating spaces, quotes and
-rules again. Hooks on the staged files stay fast enough that nobody skips
-them; the full checks run in CI, where they cannot be skipped. When the checks
-differ between a computer and CI, people stop trusting both, and a check said
-to pass that did not run is worse than none.
+One command **must** run the lint and format checks together, and change nothing.
 
-## Requirements
+**Why:** people can ask "is everything fine?" without knowing each tool.
 
-### Scripts
+Good:
 
-- **QC-1** (must) Have the scripts `lint:check`, `lint:fix`, `fmt:check`,
-  `fmt:fix` and `test`, named as the [naming](./naming.md) standard says. A
-  `*:check` script never changes files; a `*:fix` script can.
-- **QC-2** (must) Keep `lint:check` running every static check, and
-  `lint+fmt:check` running it with `fmt:check`, so one command tells whether
-  the project is clean.
-- **QC-3** (must) Configure ESLint, Prettier and CSpell from the spellbook
-  packages, and put the project's changes after the shared configuration.
-- **QC-4** (should) Add project words to the CSpell words file of the
-  project, instead of turning CSpell off in a file.
-- **QC-5** (must not) Use TypeScript 7 for ESLint until `typescript-eslint`
-  supports it. Install it next to TypeScript 6 when the project needs it.
+```sh
+pnpm lint+fmt:check
+```
 
-### Running them
+Bad: the README lists five commands to run one after the other.
 
-- **QC-6** (must) Read what a script does in `package.json` before running
-  it, and know which scripts change files.
-- **QC-7** (must) After a fixer runs, read the diff before committing: fixers
-  can change files that were not edited.
-- **QC-8** (must) Before each commit, run the checks and the tests that
-  apply, fix every failure, and run the check again.
-- **QC-9** (should) Fix a failure at its cause. An ignore comment names the
-  rule and says why.
-- **QC-10** (must not) Report that a check passed when it did not run. Name
-  the checks that did not run, and why.
+### `checks-before-commit`
 
-### Hooks and CI
+Before you commit, you **must** run the checks and the tests that cover your change, and fix what fails.
 
-- **QC-11** (must) Fix and check the staged files in a `pre-commit` hook, and
-  check the message with Commitlint in a `commit-msg` hook, with one hook
-  manager: Lefthook, or Husky when the project already has it.
-- **QC-12** (must not) Check the whole repository, or run the full test
-  suite, in a `pre-commit` hook.
-- **QC-13** (must) Run the same `*:check` scripts and the tests in CI, after
-  a frozen install with the pinned runtime. CI runs no check that is not a
-  script.
+**Why:** a problem costs the least while you still remember the change.
 
-## Adopt it
+Good:
 
-- Set up ESLint, Prettier, CSpell and the tsconfig files with the
-  `spellbook-*` skills.
-- Lefthook has no spellbook package: set it up with the `configure-lefthook`
-  skill, which holds the hooks of the example below.
-- Add the CI jobs as the [continuous integration](./continuous-integration.md)
-  standard says.
-- Agents run the checks with the `run-quality-checks` skill.
+```sh
+pnpm lint+fmt:check
+pnpm lint:types
+pnpm test
+```
 
-| Script           | Runs                                           | Changes files |
-| ---------------- | ---------------------------------------------- | ------------- |
-| `lint:fix`       | ESLint `--fix`                                 | Yes           |
-| `lint:check`     | ESLint, CSpell, `tsc`, and the project's lints | No            |
-| `fmt:fix`        | Prettier `--write`                             | Yes           |
-| `fmt:check`      | Prettier `--check`                             | No            |
-| `lint+fmt:fix`   | `lint:fix`, then `fmt:fix`                     | Yes           |
-| `lint+fmt:check` | `lint:check`, then `fmt:check`                 | No            |
-| `test`           | The tests, once, without watching              | No            |
+Bad: push, and wait for GitHub to say what is wrong.
 
-## Examples
+### `read-fixed-files`
 
-`.config/lefthook.yml`:
+After a tool has changed files, you **must** read what it changed.
+
+**Why:** a fixer can change files that you did not touch, or change what the code does.
+
+Good:
+
+```sh
+pnpm lint+fmt:fix
+git diff
+```
+
+Bad:
+
+```sh
+pnpm lint+fmt:fix && git commit -am "style: format the files"
+```
+
+### `fixed-at-cause`
+
+A failed check **must** be fixed where the problem is. Do not turn off the rule, or the check, only to make it pass.
+
+**Why:** the problem is still there, and now nobody sees it.
+
+Good: the checker finds a missing value, so the code handles it.
+
+Bad:
+
+```js
+// eslint.config.js
+rules: { 'no-undef': 'off' }
+```
+
+### `explained-ignores`
+
+A comment that turns off a rule **must** name the rule, and say why.
+
+**Why:** the next person knows whether it is still needed.
+
+Good:
+
+```js
+// eslint-disable-next-line no-await-in-loop -- The server allows one request at a time.
+```
+
+Bad:
+
+```js
+/* eslint-disable */
+```
+
+### `staged-files-hook`
+
+A `pre-commit` hook **must** check only the files of the commit, and not run all the tests.
+
+**Why:** a slow hook is a hook that people skip.
+
+Good:
 
 ```yaml
 pre-commit:
-  piped: true
   jobs:
-    - name: 'lint:fix'
-      run: 'pnpm exec eslint --no-warn-ignored --fix {staged_files}'
+    - run: pnpm exec eslint --fix {staged_files}
       stage_fixed: true
-    - name: 'fmt:fix'
-      run: 'pnpm exec prettier --ignore-unknown --write {staged_files}'
-      stage_fixed: true
-    - name: 'spelling'
-      run: 'git diff --cached --name-only --diff-filter=d | pnpm exec cspell --no-progress --no-must-find-files --file-list stdin'
-commit-msg:
-  jobs:
-    - name: 'lint:commit'
-      run: 'pnpm exec commitlint --edit {1} --verbose'
 ```
 
-Breaks the standard: a `lint` script that also fixes files (QC-1), "all
-checks pass" when the tests did not run (QC-10), `pnpm test` in `pre-commit`
-(QC-12), and `git commit --no-verify` to get past a hook (GC-5).
+Bad:
+
+```yaml
+pre-commit:
+  jobs:
+    - run: pnpm lint && pnpm test
+```
+
+### `single-hook-manager`
+
+A project **must** have only one tool for the Git hooks, such as [Lefthook](https://lefthook.dev/), and install it with the dependencies.
+
+**Why:** two tools overwrite the hooks of each other.
+
+Good:
+
+```json
+{ "scripts": { "prepare": "lefthook install" } }
+```
+
+Bad: `.husky/` and `lefthook.yml` in the same project.
+
+### `same-checks-in-ci`
+
+CI **must** run the same checks on the whole project, and the tests.
+
+**Why:** hooks can be missing on one computer. CI is the same for everyone.
+
+Good:
+
+```yaml
+- name: Lint
+  run: pnpm lint
+- name: Types
+  run: pnpm lint:types
+- name: Format
+  run: pnpm fmt
+- name: Test
+  run: pnpm test
+```
+
+Bad: the checks run only in the hooks.
 
 ## Exceptions
 
-- A project without TypeScript skips `lint:types`, and one without tests says
-  so in its README.
-- Generated or vendored files can be excluded in the tool's ignore file, with
-  a comment that says where they come from.
-
-## Related
-
-- [Naming](./naming.md): the names of the scripts.
-- [Continuous integration](./continuous-integration.md): where CI runs the
-  checks.
-- [Git commits](./git-commits.md): never skipping the hooks (GC-5).
-- [Commit messages](./commit-messages.md): the Commitlint check (CM-9).
-- [Testing](./testing.md): what the tests check, and with which runner.
-- [TypeScript](./typescript.md): the type check of `lint:types`.
+Files that a tool creates, or that come from another project, can be left out of the checks. Say where they come from, next to the line that leaves them out.

@@ -1,101 +1,171 @@
 ---
-id: logging
-title: Logging
-summary: Services log one JSON object per line, with static messages, consistent fields and no secrets, so logs can be searched and followed across services.
-prefix: LG
-labels: [code, security]
-skills: [add-structured-logs]
-status: draft
+summary: Services write logs that tools can search, with the same fields everywhere and no private data, so that we can find out what happened.
 ---
 
 # Logging
 
-## Decision
+When something goes wrong in production, the logs are often all that we have. These rules are for services, which write for tools. A command that people run writes plain text for them instead.
 
-Services log through one configured logger, such as pino, as one JSON object
-per line on `stdout`. Every line has an ISO 8601 UTC `time`, a `level` name,
-a static `message`, the `service`, and the `trace_id` of the request when
-there is one. Values go in fields, errors are logged as objects, and secrets
-and personal data are redacted in the configuration of the logger.
-Command-line tools write for people instead.
+## Rules
 
-## Why
+### `single-logger`
 
-Text logs can be read but not queried: to find every failed order of one
-customer, the values must be fields, and the message must be the same for
-every event of a kind. A trace ID follows one request across services.
-Logging an error as an object keeps its type, stack and cause, which a string
-throws away. Logs are copied to many systems and kept for months, so a
-password or a token in a log is a leak; redacting in the configuration
-catches what a call site forgets.
+A service **must** write all its logs with one logger, and not with `console.log`.
 
-## Requirements
+**Why:** the format, the level and the hidden fields are set in one place.
 
-- **LG-1** (must) In services, log through one logger as one JSON object per
-  line on `stdout`. Never use `console.log`.
-- **LG-2** (must) Write on each line an ISO 8601 UTC `time`, a `level`, a
-  static `message`, the `service`, and the `trace_id` when there is one, with
-  the same field names in every service.
-- **LG-3** (must) Keep the message static, and put the values in fields:
-  `logger.info({ orderId, durationMs }, 'order created')`.
-- **LG-4** (must) Use the levels consistently: `debug` for diagnostics,
-  `info` for milestones, `warn` for problems the code recovers from, `error`
-  for failed operations, and `fatal` for errors that stop the process.
-- **LG-5** (must) Log errors as objects, with their type, message, stack and
-  cause.
-- **LG-6** (must) Redact credentials, authorization headers, cookies and
-  personal data in the configuration of the logger.
-- **LG-7** (must not) Log full request or response bodies, or large arrays,
-  at `info` on hot paths.
-- **LG-8** (should) Log an error once, where it is handled, not at every
-  layer it passes through.
+Good:
 
-## Adopt it
+```ts
+import { logger } from './logger.ts';
 
-- A command-line tool writes its output to `stdout` and its errors to
-  `stderr` directly, for people (EH-6).
-- Agents follow the same steps as people, with the `add-structured-logs`
-  skill.
+logger.info('server started');
+```
 
-## Examples
+Bad:
 
-```js
-import pino from 'pino';
+```ts
+console.log('server started');
+```
 
-export const logger = pino({
-  base: { service: 'orders' },
-  messageKey: 'message',
-  timestamp: pino.stdTimeFunctions.isoTime,
-  formatters: { level: (label) => ({ level: label }) },
-  redact: ['req.headers.authorization', 'req.headers.cookie', '*.password'],
-});
+### `json-lines`
 
+Each log **must** be one JSON object on one line of `stdout`.
+
+**Why:** tools can read it without guessing, and the server decides where to store it.
+
+Good:
+
+```text
+{"level":"info","message":"server started","service":"orders","time":"2026-01-31T10:15:00.000Z"}
+```
+
+Bad:
+
+```text
+[10:15] server started!!
+```
+
+### `shared-fields`
+
+Each log **must** have `time` in UTC, `level`, `message` and `service`, and `trace_id` when it belongs to a request. Every service uses the same names.
+
+**Why:** one search finds the whole way of a request through all the services.
+
+Good:
+
+```text
+{"level":"info","message":"order created","service":"orders","time":"2026-01-31T10:15:00.000Z","trace_id":"4bf92f35"}
+```
+
+Bad:
+
+```json
+{ "msg": "order created", "when": "today", "app": "orders" }
+```
+
+### `static-message`
+
+The message **must** always be the same text. Put the values in fields.
+
+**Why:** you can count and find all the logs of one kind.
+
+Good:
+
+```ts
+logger.info({ orderId }, 'order created');
+```
+
+Bad:
+
+```ts
+logger.info(`order ${orderId} created`);
+```
+
+### `matching-level`
+
+The level **must** match what happened:
+
+| Level   | Use it for                                  |
+| ------- | ------------------------------------------- |
+| `debug` | Details that help to find a bug             |
+| `info`  | Something important that went well          |
+| `warn`  | A problem that the service solved by itself |
+| `error` | Something that failed                       |
+| `fatal` | A problem that stops the service            |
+
+**Why:** people get an alarm for `error`. With false alarms, they stop looking.
+
+Good:
+
+```ts
+logger.warn({ attempt: 2 }, 'payment service did not answer, trying again');
+```
+
+Bad:
+
+```ts
+logger.error('user typed a wrong password');
+```
+
+### `whole-errors`
+
+An error **must** be logged as an object, with its type, message, stack and cause.
+
+**Why:** the message alone does not say where the problem is.
+
+Good:
+
+```ts
 logger.error({ err: error, orderId }, 'order failed');
 ```
 
-```json
-{
-  "level": "error",
-  "time": "2026-12-08T10:15:00.000Z",
-  "service": "orders",
-  "trace_id": "4bf92f3577b34da6",
-  "orderId": "o_123",
-  "message": "order failed"
-}
+Bad:
+
+```ts
+logger.error(error.message);
 ```
 
-Breaks the standard: ``logger.info(`order ${id} created`)`` (LG-3),
-`console.log(error.message)` in a service (LG-1, LG-5), and a log of the
-request headers with the `Authorization` token (LG-6).
+### `hidden-private-data`
 
-## Exceptions
+The logger **must** remove passwords, tokens, cookies and personal data, with its own settings, listing paths for every sensitive field the service handles.
 
-Command-line tools and build scripts skip LG-1 and LG-2.
+**Why:** nobody has to remember it for each log. Logs are copied and kept for months.
 
-## Related
+Good:
 
-- [Error handling](./error-handling.md): where an error is handled and
-  logged (EH-7).
-- [Input validation](./input-validation.md): what reaches the logs from
-  outside.
-- [Secrets](./secrets.md): what never reaches a log (SC-6).
+```ts
+const logger = pino({
+  redact: [
+    'req.headers.authorization',
+    'req.headers.cookie',
+    '*.password',
+    '*.token',
+    '*.email',
+  ],
+});
+```
+
+Bad:
+
+```ts
+logger.info({ headers: request.headers }, 'request received');
+```
+
+### `no-large-logs`
+
+A log **must not** hold a whole request, a whole answer or a long list.
+
+**Why:** it costs money, slows the service, and often has private data inside.
+
+Good:
+
+```ts
+logger.info({ count: users.length }, 'users imported');
+```
+
+Bad:
+
+```ts
+logger.info({ users }, 'users imported');
+```

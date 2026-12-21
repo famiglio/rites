@@ -8,13 +8,16 @@
     ':maintainLockFilesWeekly',
     // Pin the GitHub Actions to a commit SHA, with the version in a comment.
     'helpers:pinGitHubActionDigests',
+    // Update the *_VERSION variables of the workflows that have a "# renovate:"
+    // comment above them.
+    'customManagers:githubActionsVersions',
   ],
   // Times are in UTC.
   schedule: ['before 6am on monday'],
   labels: ['dependencies'],
 
   // Commit messages must pass @famiglio/commitlint-config: "deps" is not an
-  // allowed scope and the header is limited to 72 characters, so the commits
+  // allowed scope and the header is limited to 100 characters, so the commits
   // use the "build" type with no scope and a short topic, for example
   // "build: update eslint to v10.16.0".
   semanticCommits: 'enabled',
@@ -36,7 +39,21 @@
   // as they are written and only bump them.
   rangeStrategy: 'bump',
 
+  // Track CodeRabbit CLI releases from its official release metadata endpoint.
+  customDatasources: {
+    'coderabbit-cli': {
+      defaultRegistryUrlTemplate: 'https://cli.coderabbit.ai/releases/latest/bundle.json',
+      format: 'json',
+      transformTemplates: ['{"releases": [{"version": version}]}'],
+    },
+  },
+
   packageRules: [
+    {
+      description: 'The CodeRabbit CLI feed has no release timestamps, so minimumReleaseAge cannot check it.',
+      matchDatasources: ['custom.coderabbit-cli'],
+      minimumReleaseAge: null,
+    },
     {
       description: 'Override the "chore" and "fix(deps)" types that config:recommended sets.',
       matchPackageNames: ['*'],
@@ -49,9 +66,21 @@
       enabled: false,
     },
     {
-      description: 'Keep the exact Node.js version of .nvmrc (26.14.0), replaced by the new one.',
+      description: 'Keep the exact Node.js version of .nvmrc , replaced by the new one.',
       matchManagers: ['nvm'],
       rangeStrategy: 'replace',
+    },
+    {
+      description: 'Keep the major of @types/node equal to the major of .nvmrc.',
+      matchPackageNames: ['@types/node'],
+      matchUpdateTypes: ['major'],
+      enabled: false,
+    },
+    {
+      description: 'Move to a new Node.js major by hand, together with engines.node.',
+      matchManagers: ['nvm'],
+      matchUpdateTypes: ['major'],
+      enabled: false,
     },
     {
       description: 'Skip the nightly builds of TypeScript 7: only take betas, RCs and stable releases. Remove once TypeScript 7 is stable and replaces @typescript/native.',
@@ -66,7 +95,7 @@
     },
     {
       description: 'Workflow updates use the "ci" commit type.',
-      matchManagers: ['github-actions'],
+      matchFileNames: ['.github/workflows/**'],
       semanticCommitType: 'ci',
     },
     {
@@ -89,7 +118,7 @@
       groupName: 'famiglio spellbook packages',
     },
     {
-      description: 'Hold TypeScript 6, the "typescript" alias that ESLint loads, below 6.1: typescript-eslint and @famiglio/eslint-plugin need ">=4.8.4 <6.1.0" (QC-5). Remove when typescript-eslint supports a newer version.',
+      description: 'Hold TypeScript 6, the "typescript" alias that ESLint loads, below 6.1: typescript-eslint and @famiglio/eslint-plugin need ">=4.8.4 <6.1.0". Remove when typescript-eslint supports a newer version.',
       matchPackageNames: ['@typescript/typescript6'],
       allowedVersions: '<6.1.0',
     },

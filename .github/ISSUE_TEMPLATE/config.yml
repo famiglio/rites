@@ -1,5 +1,5 @@
 # Every issue starts from a form, so it has what the issue workflow asks for
-# (IW-4). The GitHub CLI can still open an issue with any body.
+# (docs/standards/work-on-issue.md). The GitHub CLI can still open an issue with any body.
 blank_issues_enabled: false
 contact_links:
   - name: Report a vulnerability

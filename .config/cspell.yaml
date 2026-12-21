@@ -13,9 +13,6 @@ dictionaries:
   - project-words
 
 ignorePaths:
-  - '.agents/skills/**'
-  - '.changeset/**'
   - '.claude/skills/**'
   - '.config/cspell/**'
   - 'docs/standards/**/!(*.local).md'
-  - '**/.coderabbit/instructions/**'

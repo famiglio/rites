@@ -21,6 +21,11 @@ import {
 const TTY = { isTTY: true };
 
 /**
+ * The escape code that starts a color sequence, `ESC`.
+ */
+const ANSI_ESCAPE = '\u{1B}';
+
+/**
  * Wraps a text in the escape codes of a color, as the output writes them.
  *
  * @param code - The color code, such as `35` or `38;5;214`.
@@ -28,7 +33,7 @@ const TTY = { isTTY: true };
  * @returns The colored text.
  */
 function ansi(code: string, text: string): string {
-  return `\u{1B}[${code}m${text}\u{1B}[39m`;
+  return `${ANSI_ESCAPE}[${code}m${text}${ANSI_ESCAPE}[39m`;
 }
 
 const STDOUT_TTY = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');

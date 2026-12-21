@@ -42,6 +42,11 @@ export function headerText(): string {
 }
 
 /**
+ * The escape code that starts a color sequence, `ESC`.
+ */
+const ANSI_ESCAPE = '\u{1B}';
+
+/**
  * The escape codes of each color, by the color depth of the terminal: 24-bit,
  * 256 colors, and the 16 basic colors.
  */
@@ -95,7 +100,9 @@ export function paint(
   // Color each line, so a pager or a terminal that wraps keeps the color.
   return text
     .split('\n')
-    .map((line) => (line === '' ? line : `\u{1B}[${code}m${line}\u{1B}[39m`))
+    .map((line) =>
+      line === '' ? line : `${ANSI_ESCAPE}[${code}m${line}${ANSI_ESCAPE}[39m`,
+    )
     .join('\n');
 }
 
