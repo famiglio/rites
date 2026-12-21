@@ -47,9 +47,11 @@
     ".cmd:eslint": "eslint --no-warn-ignored",
     ".cmd:lefthook": "lefthook",
     ".cmd:prettier": "prettier --ignore-unknown",
+    ".cmd:renovate-config-validator": "pnpm --allow-build=core-js-pure,dtrace-provider,protobufjs,re2 dlx --package renovate renovate-config-validator --strict",
     ".cmd:rites": "tsx src/index.ts",
     ".cmd:tsc": "tsc",
     ".cmd:vitest": "vitest",
+    ".script:validate-config-coderabbit": "node scripts/validate-config-coderabbit.ts",
     "audit:dependencies": "pnpm run .cmd:audit",
     "build": "pnpm run .cmd:tsc -p tsconfig.build.json",
     "bump:version": "pnpm run .cmd:changeset version && pnpm run fmt:fix",
@@ -81,14 +83,13 @@
     "test": "pnpm run .cmd:vitest run",
     "test:coverage": "pnpm run .cmd:vitest run --coverage",
     "test:watch": "pnpm run .cmd:vitest",
-    "validate:config:coderabbit": "pnpm run .cmd:rites configs coderabbit --validate",
+    "validate:config:coderabbit": "pnpm run .script:validate-config-coderabbit",
     "validate:config:lefthook": "pnpm run .cmd:lefthook validate",
-    "validate:config:renovate": "pnpm run .cmd:rites configs renovate --validate",
+    "validate:config:renovate": "pnpm run .cmd:renovate-config-validator --no-global .github/renovate.json5",
     "validate:configs": "pnpm run \"/^validate:config:/\""
   },
   "dependencies": {
-    "figlet": "^1.13.0",
-    "yaml": "^2.9.1"
+    "figlet": "^1.13.0"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",
@@ -115,7 +116,7 @@
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=26"
   },

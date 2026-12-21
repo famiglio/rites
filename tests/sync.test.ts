@@ -1,5 +1,5 @@
 /**
- * @file Tests of the `rites fcp` command: copying files and folders by path
+ * @file Tests of the `rites sync` command: copying files and folders by path
  * by glob pattern and by `npm:` path inside an installed package, the errors it reports, and its exit codes. Each test
  * works in its own folder in the system's temporary folder.
  */
@@ -19,7 +19,7 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { copyFiles, runFcp } from '../src/commands/fcp.js';
+import { copyFiles, runSync, splitPatterns } from '../src/commands/sync.js';
 
 /**
 The folder of the running test, in the system's temporary folder.
@@ -50,7 +50,7 @@ async function read(relativePath: string): Promise<string> {
 }
 
 beforeEach(async () => {
-  temp.root = await mkdtemp(path.join(tmpdir(), 'rites-fcp-'));
+  temp.root = await mkdtemp(path.join(tmpdir(), 'rites-sync-'));
 });
 
 afterEach(async () => {
@@ -265,16 +265,43 @@ describe('copyFiles with npm: sources', () => {
   });
 });
 
-describe('runFcp', () => {
+describe('splitPatterns', () => {
+  it('splits patterns on commas', () => {
+    expect(splitPatterns('.gitattributes,.gitignore')).toEqual([
+      '.gitattributes',
+      '.gitignore',
+    ]);
+  });
+
+  it('keeps commas inside braces and brackets', () => {
+    expect(splitPatterns('src/{a,b}.ts,packages/[a,b]/**')).toEqual([
+      'src/{a,b}.ts',
+      'packages/[a,b]/**',
+    ]);
+  });
+
+  it('keeps commas in nested braces', () => {
+    expect(splitPatterns('src/{a,{b,c}}.ts,out')).toEqual([
+      'src/{a,{b,c}}.ts',
+      'out',
+    ]);
+  });
+
+  it('skips empty entries', () => {
+    expect(splitPatterns('a.txt,,b.txt,')).toEqual(['a.txt', 'b.txt']);
+  });
+});
+
+describe('runSync', () => {
   it('copies and prints each copy', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     await write('a.txt', 'a');
 
-    const code = await runFcp([
-      '-f',
+    const code = await runSync([
+      '-o',
       path.join(temp.root, 'a.txt'),
-      '--to',
+      '--dest',
       path.join(temp.root, 'out'),
     ]);
 
@@ -285,32 +312,79 @@ describe('runFcp', () => {
     );
   });
 
+  it('copies comma-separated origins and destinations', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    await write('a.txt', 'a');
+    await write('b.txt', 'b');
+    await mkdir(path.join(temp.root, 'one'));
+    await mkdir(path.join(temp.root, 'two'));
+
+    const code = await runSync([
+      '-o',
+      `${path.join(temp.root, 'a.txt')},${path.join(temp.root, 'b.txt')}`,
+      '-d',
+      `${path.join(temp.root, 'one')},${path.join(temp.root, 'two')}`,
+    ]);
+
+    expect(code).toBe(0);
+    expect(await read('one/a.txt')).toBe('a');
+    expect(await read('one/b.txt')).toBe('b');
+    expect(await read('two/a.txt')).toBe('a');
+    expect(await read('two/b.txt')).toBe('b');
+  });
+
+  it('keeps a brace glob in one pattern when values are comma-separated', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(process, 'cwd').mockReturnValue(temp.root);
+    await write('src/a.ts', 'a');
+    await write('src/b.ts', 'b');
+    await write('src/c.js', 'c');
+
+    const code = await runSync(['-o', 'src/{a,b}.ts', '-d', 'out']);
+
+    expect(code).toBe(0);
+    expect(await read('out/a.ts')).toBe('a');
+    expect(await read('out/b.ts')).toBe('b');
+    expect(existsSync(path.join(temp.root, 'out/c.js'))).toBe(false);
+  });
+
   it('warns and exits with 0 when nothing matches', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     expect(
-      await runFcp(['-f', path.join(temp.root, '*.none'), '-t', temp.root]),
+      await runSync(['-o', path.join(temp.root, '*.none'), '-d', temp.root]),
     ).toBe(0);
     expect(warn).toHaveBeenCalledWith(
-      'rites fcp: no source or target folder matched.',
+      'rites sync: no source or target folder matched.',
     );
   });
 
-  it('exits with 1 when --from or --to is missing', async () => {
+  it('exits with 1 when --origin or --dest is missing', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    expect(await runFcp(['-f', 'a.txt'])).toBe(1);
-    expect(error.mock.calls[0]?.[0]).toContain('--from and --to are required');
+    expect(await runSync(['-o', 'a.txt'])).toBe(1);
+    expect(error.mock.calls[0]?.[0]).toContain(
+      '--origin and --dest are required',
+    );
+  });
+
+  it('rejects the old flags', async () => {
+    await expect(runSync(['-f', 'a.txt', '-t', 'out'])).rejects.toThrow(
+      /Unknown option/u,
+    );
   });
 
   it('prints its help with --help', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
-    expect(await runFcp(['--help'])).toBe(0);
-    expect(log.mock.calls[0]?.[0]).toContain('Usage: rites fcp');
+    expect(await runSync(['--help'])).toBe(0);
+    expect(log.mock.calls[0]?.[0]).toContain('Usage: rites sync');
+    expect(log.mock.calls[0]?.[0]).toContain(
+      'rites sync -o .gitattributes,.gitignore -d .,packages/**',
+    );
   });
 
   it('rejects an unknown option', async () => {
-    await expect(runFcp(['--nope'])).rejects.toThrow(/Unknown option/u);
+    await expect(runSync(['--nope'])).rejects.toThrow(/Unknown option/u);
   });
 });

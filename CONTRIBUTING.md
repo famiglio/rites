@@ -136,17 +136,18 @@ The Git hooks check your work at each step: the staged files are linted, formatt
 
 ## Release
 
-The [Release Package](./.github/workflows/release-package.yml) workflow runs after each push to `main`:
+Two workflows make each release, and a person approves it:
 
-1. With changesets in `.changeset/`, it opens or updates the version pull request, `chore(release): ♻️ version package`, which runs `pnpm bump:version`: it bumps the version in `package.json` and writes `CHANGELOG.md`.
-2. A maintainer reviews and squash-merges that pull request.
-3. No changeset is pending any more, and the version has no `v<version>` tag, so the workflow waits for a maintainer to approve the `npm` environment. It then publishes `@famiglio/rites` with trusted publishing and provenance, and creates the tag and the GitHub release.
+1. Every Wednesday at 4:00, Italian time, [`release-packages.yml`](./.github/workflows/release-packages.yml) opens the `chore(release): ♻️ version package` pull request with the new version and `CHANGELOG.md`, if `main` has changesets. You can also start it from the Actions tab: choose **Release Packages**, then **Run workflow**, on `main`. While the pull request is open, each push to `main` updates it. `pnpm bump:version` bumps the version in `package.json` and writes `CHANGELOG.md`.
+2. Review the version and the changelog, then merge the pull request.
+3. After the merge, the **Tag and release** job creates the `v<version>` tag and the GitHub release. If it fails, run it again.
+4. The tag starts [`publish-npm.yml`](./.github/workflows/publish-npm.yml). Its **Check the package** job packs the package and lists the files and checksum of the tarball. Read that list, then approve the **Publish to npm** job. It publishes that same tarball, without another build, with provenance: stable versions to `latest`, and prereleases (such as `1.0.0-alpha.1`) to `next`. If it fails, run only that job again: it publishes only the version npm does not have.
 
-The workflow needs, in the repository settings:
+The workflows need, in the repository settings:
 
-- A `release` environment with the `RELEASE_APP_CLIENT_ID` variable and the `RELEASE_APP_PRIVATE_KEY` secret of a GitHub App that can write contents and pull requests. A pull request opened with the default token would not start the required checks.
-- An `npm` environment with required reviewers.
-- On npm, this repository, the `release-package.yml` workflow and the `npm` environment as the trusted publisher of `@famiglio/rites`. No npm token is stored anywhere.
+- A `release` environment, which only `main` can use, with the `RELEASE_APP_CLIENT_ID` variable and the `RELEASE_APP_PRIVATE_KEY` secret of a GitHub App that can write contents and pull requests. A pull request opened with the default token would not start the required checks.
+- An `npm` environment, which only tags with the form `v*` can use, with required reviewers.
+- On npm, this repository, the `publish-npm.yml` workflow and the `npm` environment as the trusted publisher of `@famiglio/rites`. No npm token is stored anywhere.
 
 ## Pull Request Checklist
 
