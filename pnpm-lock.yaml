@@ -188,9 +188,6 @@ importers:
       figlet:
         specifier: ^1.13.0
         version: 1.13.0
-      yaml:
-        specifier: ^2.9.1
-        version: 2.9.1
     devDependencies:
       '@changesets/changelog-github':
         specifier: ^2.0.1
