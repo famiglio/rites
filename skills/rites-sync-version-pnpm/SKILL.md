@@ -19,17 +19,19 @@ metadata:
    - If `rites` is not found, ask the user before you add it with `pnpm add -D @famiglio/rites`.
    - If the command is unknown, the installed version is too old. Ask the user before you update it.
 
-   The [guide of the command](https://github.com/famiglio/rites/blob/main/docs/rites/sync-version-pnpm.md) has every option, exit code and error.
+2. Read [the options](references/options.md) before you run the command: they say how it chooses the version, and what it changes.
 
-2. Check the version. This changes nothing:
+3. Check the version. This changes nothing:
 
    ```sh
    pnpm exec rites sync version pnpm
    ```
 
+   `Outdated:` means that there is an update, and is not an error. For any other failure, find the message in [the errors](references/errors.md).
+
    If it says that the version is up to date, tell the user, and stop. If it warns about a newer major version, tell the user, but do not move to it without a yes.
 
-3. If the user asked for the update, tell them that it also updates the pnpm of their computer, and not only the one of the project. Then run:
+4. If the user asked for the update, tell them that it also updates the pnpm of their computer, and not only the one of the project. Then run:
 
    ```sh
    pnpm exec rites sync version pnpm --fix
@@ -37,7 +39,7 @@ metadata:
 
    For a newer major version, read its release notes, tell the user what breaks, and add `--allow-major` only after a yes.
 
-4. Check that the project still installs, and read what changed:
+5. Check that the project still installs, and read what changed:
 
    ```sh
    pnpm install --frozen-lockfile
@@ -46,4 +48,4 @@ metadata:
 
    `package.json` and `pnpm-lock.yaml` belong in the same commit.
 
-5. If the user wants to update Node.js too, use the skill `rites-sync-version-node`.
+6. If the user wants to update Node.js too, use the skill `rites-sync-version-node`.

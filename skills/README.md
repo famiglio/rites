@@ -1,6 +1,8 @@
 # rites Agent Skills
 
-[Agent skills](https://agentskills.io) that teach coding agents, such as Claude Code, Codex and Cursor, how to use the commands of `rites`. Each skill runs one command, reads its report, and fixes what it finds. The [guide of each command](../docs/rites/README.md) has the options and the errors.
+[Agent skills](https://agentskills.io) that teach coding agents, such as Claude Code, Codex and Cursor, how to use the commands of `rites`. Each skill runs one command, reads its report, and fixes what it finds.
+
+The steps are in `SKILL.md`, and link to the files in `references/` when the agent needs them: the options before it runs the command, and the errors when it fails. People read the [guides of the commands](../docs/rites/README.md) instead.
 
 ## Skills
 

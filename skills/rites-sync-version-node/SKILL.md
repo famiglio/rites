@@ -19,17 +19,19 @@ metadata:
    - If `rites` is not found, ask the user before you add it with `pnpm add -D @famiglio/rites`.
    - If the command is unknown, the installed version is too old. Ask the user before you update it.
 
-   The [guide of the command](https://github.com/famiglio/rites/blob/main/docs/rites/sync-version-node.md) has every option, exit code and error.
+2. Read [the options](references/options.md) before you run the command: they say how it chooses the version, and what it changes.
 
-2. Check the version. This changes nothing. Keep `--lts`, unless the user wants releases that are not LTS:
+3. Check the version. This changes nothing. Keep `--lts`, unless the user wants releases that are not LTS:
 
    ```sh
    pnpm exec rites sync version node --lts
    ```
 
+   `Outdated:` means that there is an update, and is not an error. For any other failure, find the message in [the errors](references/errors.md).
+
    If it says that everything is up to date, tell the user, and stop. If it warns about a newer major version, tell the user, but do not move to it without a yes.
 
-3. If the user asked for the update, write the new version:
+4. If the user asked for the update, write the new version:
 
    ```sh
    pnpm exec rites sync version node --lts --fix
@@ -37,13 +39,13 @@ metadata:
 
    For a newer major version, read its release notes, tell the user what breaks, and add `--allow-major` only after a yes.
 
-4. Look for other places that name the version, which the command does not change, such as a Dockerfile, a workflow or the major version of `@types/node`:
+5. Look for other places that name the version, which the command does not change, such as a Dockerfile, a workflow or the major version of `@types/node`:
 
    ```sh
    git diff
    git grep -nE 'node:[0-9]+|node-version|@types/node'
    ```
 
-5. Tell the user to install the new version, such as with `nvm install`, because the command does not. Run the tests of the project with it, and say which version ran them.
+6. Tell the user to install the new version, such as with `nvm install`, because the command does not. Run the tests of the project with it, and say which version ran them.
 
-6. If the user wants to update pnpm too, use the skill `rites-sync-version-pnpm`.
+7. If the user wants to update pnpm too, use the skill `rites-sync-version-pnpm`.

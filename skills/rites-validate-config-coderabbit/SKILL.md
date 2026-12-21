@@ -20,16 +20,16 @@ metadata:
    - If the command is unknown, the installed version is too old. Ask the user before you update it.
    - If `coderabbit` is missing, ask the user to install the [CodeRabbit CLI](https://docs.coderabbit.ai/cli). The check needs no login.
 
-   The [guide of the command](https://github.com/famiglio/rites/blob/main/docs/rites/validate-config-coderabbit.md) has every option, exit code and error.
+2. Read [the options](references/options.md) before you run the command.
 
-2. Check the file. The default is `.coderabbit.yaml`. For another one, add its path:
+3. Check the file. The default is `.coderabbit.yaml`. For another one, add its path:
 
    ```sh
    pnpm exec rites validate config coderabbit
    ```
 
-3. If it fails, read the report of `coderabbit` above the last line, and correct each field that it names. Look up the right name and values in the [CodeRabbit reference](https://docs.coderabbit.ai/reference/configuration), and do not guess them. If you must remove a setting that does not exist any more, tell the user what it did.
+4. If it fails, find the message in [the errors](references/errors.md). Then read the report of `coderabbit` above the last line, and correct each field that it names. Do not guess a name or a value. If you must remove a setting that does not exist any more, tell the user what it did.
 
-4. Run the check again until it exits with 0, then show the user the difference.
+5. Run the check again until it exits with 0, then show the user the difference.
 
-5. To check the other tools too, use the skill `rites-validate-configs`.
+6. To check the other tools too, use the skill `rites-validate-configs`.

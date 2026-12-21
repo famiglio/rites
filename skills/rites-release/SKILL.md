@@ -20,27 +20,24 @@ metadata:
    - If the command is unknown, the installed version is too old. Ask the user before you update it.
    - If `gh` is missing or not signed in, ask the user to install it or to run `gh auth login`.
 
-   The [guide of the command](https://github.com/famiglio/rites/blob/main/docs/rites/release.md) has every option, exit code and error.
+2. Read [the options](references/options.md) before you run the command, and [the release convention](references/release-convention.md), which the repository must follow.
 
-2. Check the release. This starts nothing:
+3. Check the release. This starts nothing:
 
    ```sh
    pnpm exec rites release
    ```
 
-   It reads `main` on GitHub, so local changes and changesets that are not merged do not count. If it fails:
-   - `Nothing to release`: tell the user, and stop. Do not write a changeset only to make it pass.
-   - `main has no .github/workflows/...`: look for the release workflow in `.github/workflows/`, and run the check again with `--workflow <file>`.
-   - `no "workflow_dispatch" trigger`, or required inputs: the workflow does not follow the [release convention](https://github.com/famiglio/rites/blob/main/docs/rites/release.md#the-release-convention). Propose the change. It works only after it is merged into `main`.
+   If it fails, find the message in [the errors](references/errors.md), and do what it says. If there is nothing to release, stop.
 
-3. Show the user the changesets that the check listed, and ask for a yes before you start. The release runs on GitHub, where other people see it. If the user only wanted to know the state, stop here.
+4. Show the user the changesets that the check listed, and ask for a yes before you start. The release runs on GitHub, where other people see it. If the user only wanted to know the state, stop here.
 
-4. Start it, with the same `--workflow` as in the check:
+5. Start it, with the same `--workflow` as in the check:
 
    ```sh
    pnpm exec rites release --start
    ```
 
-   It waits until the workflow ends, which can take some minutes, so give the command enough time. If it stops halfway, do not start it again: find the run with `gh run list --workflow <file>`, and follow that one.
+   It waits until the workflow ends, which can take some minutes, so give the command enough time. If it stops halfway, do not start it again: find the run with `gh run list --workflow <file>`, and follow that one. For any other failure, read [the errors](references/errors.md) first.
 
-5. Give the user the address of the version pull request that the command prints. Do not merge it, and do not approve the publish: a person reads the changelog and does both.
+6. Give the user the address of the version pull request that the command prints. Do not merge it, and do not approve the publish: a person reads the changelog and does both.

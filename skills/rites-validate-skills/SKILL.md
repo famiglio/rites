@@ -19,9 +19,9 @@ metadata:
    - If `rites` is not found, ask the user before you add it with `pnpm add -D @famiglio/rites`.
    - If the command is unknown, the installed version is too old. Ask the user before you update it.
 
-   The [guide of the command](https://github.com/famiglio/rites/blob/main/docs/rites/validate-skills.md) has every option, exit code and error.
+2. Read [the options](references/options.md) before you run the command.
 
-2. Find where the skills are, and check them. The default folder is `skills`. For another one, add its path:
+3. Find where the skills are, and check them. The default folder is `skills`. For another one, add its path:
 
    ```sh
    git ls-files | grep 'SKILL.md$'
@@ -30,8 +30,10 @@ metadata:
 
    Zero skills gives only a warning and the exit code 0, so read how many it checked. Skip the skills that a tool installed from another project, with `--ignore <path>`: their next update would undo your changes.
 
-3. Each problem starts with the rule that it breaks. The [table of the rules](https://github.com/famiglio/rites/blob/main/docs/rites/validate-skills.md#rules) explains them. Correct the skill, and keep what its steps do.
+4. If a skill is not valid, read [the rules](references/rules.md): each problem starts with the one that it breaks. For any other message, read [the errors](references/errors.md).
+
+   Correct the skill, and keep what its steps do.
    - Before you rename a skill, ask the user: people call it by that name. Rename its folder too, and correct every place that names it.
    - A `description` decides when an agent loads the skill. Write what the skill really does, and not only what the rule accepts.
 
-4. Run the check again until it exits with 0, then show the user the difference.
+5. Run the check again until it exits with 0, then show the user the difference.

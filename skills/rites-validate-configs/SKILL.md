@@ -19,15 +19,13 @@ metadata:
    - If `rites` is not found, ask the user before you add it with `pnpm add -D @famiglio/rites`.
    - If the command is unknown, the installed version is too old. Ask the user before you update it.
 
-   The [guide of the command](https://github.com/famiglio/rites/blob/main/docs/rites/validate-configs.md) has every option, exit code and error.
-
 2. Run every check:
 
    ```sh
    pnpm exec rites validate configs
    ```
 
-   The checks run at the same time, so their reports can be mixed. The last line names the ones that failed.
+   The checks run at the same time, so their reports can be mixed. The last line names the ones that failed. For any other message, read [the errors](references/errors.md).
 
 3. For each check that failed, use the skill of its tool. It runs that check alone, and fixes the file:
    - CodeRabbit: `rites-validate-config-coderabbit`

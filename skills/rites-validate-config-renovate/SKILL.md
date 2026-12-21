@@ -19,21 +19,18 @@ metadata:
    - If `rites` is not found, ask the user before you add it with `pnpm add -D @famiglio/rites`.
    - If the command is unknown, the installed version is too old. Ask the user before you update it.
 
-   The [guide of the command](https://github.com/famiglio/rites/blob/main/docs/rites/validate-config-renovate.md) has every option, exit code and error.
+2. Read [the options](references/options.md) before you run the command: they say which file it checks.
 
-2. Check the configuration. The command finds the file where Renovate does. For a shared preset, such as `default.json`, add its path:
+3. Check the configuration. For a shared preset, such as `default.json`, add its path:
 
    ```sh
    pnpm exec rites validate config renovate
    ```
 
-   If Renovate is not installed, the command downloads it, so the first run is slow. `No Renovate configuration found` is a warning with the exit code 0: if the project should have one, look for a file with a wrong name.
+   If Renovate is not installed, the command downloads it, so the first run is slow. Read the warnings too: without a configuration, the exit code is 0.
 
-3. If it fails, read the report above the last line:
-   - `Config migration necessary`: apply the lines with `+` and `-` of the report to the file. Keep its comments.
-   - `Invalid configuration option`: look up the right name in the [options of Renovate](https://docs.renovatebot.com/configuration-options/), and do not guess it.
-   - If the download failed, it is not a problem of the file. Check the connection, and try again.
+4. If it fails, or warns, find each message in [the errors](references/errors.md), and correct the file. Do not guess the name of an option.
 
-4. Run the check again until it exits with 0, then show the user the difference, and say if it changes what Renovate does.
+5. Run the check again until it exits with 0, then show the user the difference, and say if it changes what Renovate does.
 
-5. To check the other tools too, use the skill `rites-validate-configs`.
+6. To check the other tools too, use the skill `rites-validate-configs`.

@@ -114,7 +114,7 @@ Names of files follow the [file names standard](docs/standards/filenames.md).
 
 ## Before you finish
 
-1. Run `pnpm build` if you changed anything that the command runs. Update the guide in `docs/rites/`, and the skill in `skills/`, if you changed what a command does or its options.
+1. Run `pnpm build` if you changed anything that the command runs. Update the guide in `docs/rites/`, and the skill in `skills/` with its `references/`, if you changed what a command does or its options.
 2. Run `pnpm lint+fmt:fix`, and read the diff: it can change files that you did not edit.
 3. Run `pnpm lint+fmt:check`, `pnpm lint:types`, `pnpm lint:spelling`, and `pnpm test`. Run `pnpm validate:configs` too if you changed `.coderabbit.yaml`, `.config/lefthook.yml`, or `.github/renovate.json5`, and `pnpm validate:skills` if you changed `skills/`.
 4. Fix each failure at its cause. Do not turn off a rule, or change a test, only to make a check pass.
