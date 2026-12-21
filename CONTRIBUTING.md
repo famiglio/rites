@@ -77,7 +77,7 @@ If your work depends on a pull request that is not merged yet, ask before you st
 
 Take the steps in the order of the plan, one at a time:
 
-1. Make only the change of that issue. Add or update the tests, and update the README when the behavior or the options of the command change. When users of `rites` should know about the change, such as a new command or option, or a fixed bug, add a changeset with `pnpm note:change` (see [`.changeset/README.md`](./.changeset/README.md)). Tests, CI and internal documentation need none.
+1. Make only the change of that issue. Add or update the tests, and update the guide in [`docs/rites/`](./docs/rites/README.md) when the behavior or the options of a command change. When users of `rites` should know about the change, such as a new command or option, or a fixed bug, add a changeset with `pnpm note:change` (see [`.changeset/README.md`](./.changeset/README.md)). Tests, CI and internal documentation need none.
 2. Run the checks:
 
    ```bash
@@ -162,7 +162,7 @@ The workflows need, in the repository settings:
 - [ ] New features and bug fixes have tests.
 - [ ] Each commit message and the pull request title follow the Conventional Commits format.
 - [ ] New and changed exports have JSDoc comments.
-- [ ] The README describes any change to the commands or their options.
+- [ ] The guides in `docs/rites/` describe any change to the commands or their options.
 - [ ] A change that users should know about has a changeset.
 - [ ] New dependencies are needed, reviewed and locked.
 

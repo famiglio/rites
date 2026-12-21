@@ -2,7 +2,7 @@
 
 Instructions for AI agents that work on this repository. People start from the [README](README.md).
 
-`@famiglio/rites` is a Node.js command-line tool, `rites`, with shared scripts and automation for Famiglio repositories. It is written in TypeScript in `src/`, built to `dist/`, and tested with Vitest in `tests/`.
+`@famiglio/rites` is a Node.js command-line tool, `rites`, with shared scripts and automation for Famiglio repositories. It is written in TypeScript in `src/`, built to `dist/`, and tested with Vitest in `tests/`. Each command has a guide in [`docs/rites/`](docs/rites/README.md).
 
 ## Start of every session
 
@@ -104,7 +104,7 @@ Read the standard that covers your work. If `docs/standards/` also has a `<stand
 | `.config/lefthook.yml`, ESLint, Prettier, CSpell      | [Quality checks](docs/standards/quality-checks.md)                   |
 | `commitlint.config.mjs`, `cz.config.mjs`              | [Commit messages](docs/standards/commit-messages.md)                 |
 | `.github/rulesets/`                                   | [Branch protection](docs/standards/branch-protection.md)             |
-| Documentation                                         | [Documentation](docs/standards/documentation.md)                     |
+| Documentation, `docs/rites/`                          | [Documentation](docs/standards/documentation.md)                     |
 | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`                 | [AI agents](docs/standards/ai-agents.md)                             |
 | `README.md`, `LICENSE`, `.gitignore`, `.editorconfig` | [Repository](docs/standards/repository.md)                           |
 | `CONTRIBUTING.md`                                     | [Development environment](docs/standards/development-environment.md) |
@@ -115,7 +115,7 @@ Names of files follow the [file names standard](docs/standards/filenames.md).
 
 ## Before you finish
 
-1. Run `pnpm build` if you changed anything that the command runs.
+1. Run `pnpm build` if you changed anything that the command runs. Update the guide in `docs/rites/` if you changed what a command does or its options.
 2. Run `pnpm lint+fmt:fix`, and read the diff: it can change files that you did not edit.
 3. Run `pnpm lint+fmt:check`, `pnpm lint:types`, `pnpm lint:spelling`, and `pnpm test`. Run `pnpm validate:configs` too if you changed `.coderabbit.yaml`, `.config/lefthook.yml`, or `.github/renovate.json5`.
 4. Fix each failure at its cause. Do not turn off a rule, or change a test, only to make a check pass.
