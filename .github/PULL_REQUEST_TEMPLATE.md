@@ -26,4 +26,4 @@ Closes #
 
 - [ ] I read the whole diff against `main`, and removed debug output and temporary files.
 - [ ] The pull request delivers one plan, or one part of it, in about 400 changed lines or fewer.
-- [ ] I added a changeset (`pnpm note:change`) if users of `rites` will notice the change, and updated the README when the behavior or the options of the command changed.
+- [ ] I added a changeset (`pnpm note:change`) if users of `rites` will notice the change, and updated its guide in `docs/rites/` when the behavior or the options of the command changed.

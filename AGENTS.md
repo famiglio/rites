@@ -2,7 +2,7 @@
 
 Instructions for AI agents that work on this repository. People start from the [README](README.md).
 
-`@famiglio/rites` is a Node.js command-line tool, `rites`, with shared scripts and automation for Famiglio repositories. It is written in TypeScript in `src/`, built to `dist/`, and tested with Vitest in `tests/`.
+`@famiglio/rites` is a Node.js command-line tool, `rites`, with shared scripts and automation for Famiglio repositories. It is written in TypeScript in `src/`, built to `dist/`, and tested with Vitest in `tests/`. Each command has a guide in [`docs/rites/`](docs/rites/README.md).
 
 ## Start of every session
 
@@ -13,36 +13,40 @@ Instructions for AI agents that work on this repository. People start from the [
 
 ## Commands
 
-Use pnpm 12.29.0 and Node.js 26 (`.nvmrc`). `pnpm install` also installs the Git hooks of `.config/lefthook.yml`.
+Use the pnpm version of `packageManager` in `package.json`, and the Node.js version of `.nvmrc`. `pnpm exec lefthook install` installs the Git hooks of `.config/lefthook.yml`: `pnpm install` does not. Do not run it when another tool sets `core.hooksPath`, because it replaces the hooks of that tool.
 
-| Task                                                   | Command                   | Changes files |
-| ------------------------------------------------------ | ------------------------- | ------------- |
-| Install                                                | `pnpm install`            | Yes           |
-| Build                                                  | `pnpm build`              | Yes           |
-| Fix the lint problems and format the files             | `pnpm lint+fmt:fix`       | Yes           |
-| Check the lint and the format, without changes         | `pnpm lint+fmt:check`     | No            |
-| Lint the code, JSON, Markdown, CSS and shell           | `pnpm lint`               | No            |
-| Fix the ESLint findings                                | `pnpm lint:fix`           | Yes           |
-| Check the formatting                                   | `pnpm fmt`                | No            |
-| Format the files                                       | `pnpm fmt:fix`            | Yes           |
-| Check the spelling                                     | `pnpm lint:spelling`      | No            |
-| Check the types                                        | `pnpm lint:types`         | No            |
-| Check the commit messages of the branch                | `pnpm lint:commit`        | No            |
-| Audit the dependencies                                 | `pnpm audit:dependencies` | No            |
-| Run the tests                                          | `pnpm test`               | No            |
-| Run the tests with coverage                            | `pnpm test:coverage`      | No            |
-| Run the tests on every change                          | `pnpm test:watch`         | No            |
-| Validate the CodeRabbit, Lefthook and Renovate configs | `pnpm validate:configs`   | No            |
-| Review the changes with CodeRabbit                     | `pnpm review`             | No            |
-| Review the committed changes only                      | `pnpm review:committed`   | No            |
-| Review the uncommitted changes only                    | `pnpm review:uncommitted` | No            |
-| Review the uncommitted changes and untracked files     | `pnpm review:untracked`   | No            |
-| List the files of the npm package                      | `pnpm preview:pack`       | No            |
-| Write a commit message                                 | `pnpm commit`             | No            |
-| Add a changeset                                        | `pnpm note:change`        | Yes           |
-| Apply the changesets to the version and changelog      | `pnpm bump:version`       | Yes           |
+| Task                                                   | Command                   | Changes files          |
+| ------------------------------------------------------ | ------------------------- | ---------------------- |
+| Install                                                | `pnpm install`            | Yes                    |
+| Build                                                  | `pnpm build`              | Yes                    |
+| Fix the lint problems and format the files             | `pnpm lint+fmt:fix`       | Yes                    |
+| Check the lint and the format, without changes         | `pnpm lint+fmt:check`     | No                     |
+| Lint the code, JSON, Markdown, CSS and shell           | `pnpm lint`               | No                     |
+| Fix the ESLint findings                                | `pnpm lint:fix`           | Yes                    |
+| Check the formatting                                   | `pnpm fmt`                | No                     |
+| Format the files                                       | `pnpm fmt:fix`            | Yes                    |
+| Check the spelling                                     | `pnpm lint:spelling`      | No                     |
+| Check the types                                        | `pnpm lint:types`         | No                     |
+| Check the commit messages of the branch                | `pnpm lint:commit`        | No                     |
+| Run the tests                                          | `pnpm test`               | No                     |
+| Run the tests with coverage                            | `pnpm test:coverage`      | No                     |
+| Validate the CodeRabbit, Lefthook and Renovate configs | `pnpm validate:configs`   | No                     |
+| Review the changes with CodeRabbit                     | `pnpm review`             | No                     |
+| Review the committed changes only                      | `pnpm review:committed`   | No                     |
+| Review the uncommitted changes only                    | `pnpm review:uncommitted` | No                     |
+| Review the uncommitted changes and untracked files     | `pnpm review:untracked`   | No                     |
+| List the files of the npm package                      | `pnpm preview:pack`       | No                     |
+| Write a commit message                                 | `pnpm commit`             | No                     |
+| Add a changeset                                        | `pnpm note:change`        | Yes                    |
+| Apply the changesets to the version and changelog      | `pnpm bump:version`       | Yes                    |
+| Run `rites` from the source                            | `pnpm rites`              | Depends on the command |
+| Check the Node.js and pnpm versions                    | `pnpm sync:version`       | No                     |
+| Update the Node.js and pnpm versions                   | `pnpm sync:fix:version`   | Yes                    |
+| Start a release on GitHub: ask a person first          | `pnpm start:release`      | No                     |
 
-The tests are in `tests/`, with Vitest, and `lint:types` also checks their types.
+`lint`, `lint:fix` and `validate:config` also have scripts for one target, such as `lint:md` and `validate:config:lefthook`.
+
+The tests are in `tests/`, and the tests of `scripts/` are next to each script. `lint:types` also checks their types.
 
 ## TypeScript versions
 
@@ -100,7 +104,7 @@ Read the standard that covers your work. If `docs/standards/` also has a `<stand
 | `.config/lefthook.yml`, ESLint, Prettier, CSpell      | [Quality checks](docs/standards/quality-checks.md)                   |
 | `commitlint.config.mjs`, `cz.config.mjs`              | [Commit messages](docs/standards/commit-messages.md)                 |
 | `.github/rulesets/`                                   | [Branch protection](docs/standards/branch-protection.md)             |
-| Documentation                                         | [Documentation](docs/standards/documentation.md)                     |
+| Documentation, `docs/rites/`                          | [Documentation](docs/standards/documentation.md)                     |
 | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`                 | [AI agents](docs/standards/ai-agents.md)                             |
 | `README.md`, `LICENSE`, `.gitignore`, `.editorconfig` | [Repository](docs/standards/repository.md)                           |
 | `CONTRIBUTING.md`                                     | [Development environment](docs/standards/development-environment.md) |
@@ -111,7 +115,7 @@ Names of files follow the [file names standard](docs/standards/filenames.md).
 
 ## Before you finish
 
-1. Run `pnpm build` if you changed anything that the command runs.
+1. Run `pnpm build` if you changed anything that the command runs. Update the guide in `docs/rites/` if you changed what a command does or its options.
 2. Run `pnpm lint+fmt:fix`, and read the diff: it can change files that you did not edit.
 3. Run `pnpm lint+fmt:check`, `pnpm lint:types`, `pnpm lint:spelling`, and `pnpm test`. Run `pnpm validate:configs` too if you changed `.coderabbit.yaml`, `.config/lefthook.yml`, or `.github/renovate.json5`.
 4. Fix each failure at its cause. Do not turn off a rule, or change a test, only to make a check pass.

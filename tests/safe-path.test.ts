@@ -16,7 +16,11 @@ import path from 'node:path';
 
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { isInside, readInsideCwd, resolveInsideCwd } from './safe-path.ts';
+import {
+  isInside,
+  readInsideCwd,
+  resolveInsideCwd,
+} from '../src/lib/safe-path.js';
 
 const originalCwd = process.cwd();
 const temporary = mkdtempSync(path.join(tmpdir(), 'safe-path-'));

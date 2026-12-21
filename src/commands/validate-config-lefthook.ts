@@ -1,8 +1,8 @@
 /**
  * @file The `rites validate config lefthook` command: checks the Lefthook
  * configuration of the current folder with `lefthook validate`, and shows its
- * report. Checks first that `lefthook` is installed. Only checks: the
- * problems need a person, so there is no `--fix`.
+ * report. Checks first that `lefthook` is installed, and that the folder is
+ * in a Git repository. Only checks: the problems need a person, so there is no `--fix`.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -47,6 +47,26 @@ export interface ValidatorResult {
    * What the command wrote on the standard output.
    */
   readonly stdout: string;
+}
+
+/**
+ * Stops the command outside a Git repository: there, `lefthook validate`
+ * prints an error, but exits with 0.
+ */
+export function requireGitRepository(): void {
+  const { args, file, shell } = commandCall('git', ['rev-parse', '--git-dir']);
+  const { error, status, stderr } = spawnSync(file, args, {
+    encoding: 'utf8',
+    shell,
+  });
+  if (error) {
+    throw new Error(`Could not run git: ${error.message}`, { cause: error });
+  }
+  if (status !== 0) {
+    throw new Error(
+      `Lefthook can check its configuration only in a Git repository. Run this command inside one.\n${stderr.trim()}`,
+    );
+  }
 }
 
 /**
@@ -133,6 +153,11 @@ export function runValidateConfigLefthook(args: readonly string[]): number {
       reason: 'The rite needs it to validate the Lefthook configuration.',
       url: LEFTHOOK_URL,
     });
+    requireCommand('git', {
+      reason: 'Lefthook needs it to find the repository.',
+      url: 'https://git-scm.com/downloads',
+    });
+    requireGitRepository();
   }
 
   return run({ args, validate: runLefthookValidate });

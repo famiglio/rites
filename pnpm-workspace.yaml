@@ -4,7 +4,9 @@ allowedDeprecatedVersions:
 
 allowBuilds:
   esbuild: true # It installs the esbuild binary that tsx runs.
-  lefthook: true # It installs the Git hooks.
+  # Its script replaces the Git hooks at each installation. People install them
+  # with "pnpm exec lefthook install".
+  lefthook: false
 
 minimumReleaseAge: 1440
 

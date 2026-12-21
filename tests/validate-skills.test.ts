@@ -1,12 +1,8 @@
 /**
- * @file Tests the validate-skills script, with skills in a temporary folder.
+ * @file Tests of the `rites validate skills` command, with skills in a temporary folder.
  */
 
-import {
-  execFileSync,
-  spawnSync,
-  type SpawnSyncReturns,
-} from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import {
   mkdirSync,
   mkdtempSync,
@@ -20,11 +16,23 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
-import { createIgnore, findSkills, validateSkill } from './validate-skills.ts';
+import {
+  createIgnore,
+  findSkills,
+  runValidateSkills,
+  validateSkill,
+} from '../src/commands/validate-skills.js';
 
-const script = path.join(import.meta.dirname, 'validate-skills.ts');
 const description =
   'Reviews a pull request for bugs. Use when the user asks to review a PR.';
 const body = '# Review code\n\n1. Read the whole diff.\n';
@@ -134,30 +142,6 @@ function find(
  */
 function brokenRules(file: string): string[] {
   return [...new Set(validateSkill(file).map(({ rule }) => rule))];
-}
-
-/**
- * Runs the script in a given folder.
- *
- * @param cwd - The folder where the command runs.
- * @param args - The arguments of the command line.
- * @returns The exit code and the output.
- */
-function runIn(cwd: string, ...args: string[]): SpawnSyncReturns<string> {
-  return spawnSync(process.execPath, [script, ...args], {
-    cwd,
-    encoding: 'utf8',
-  });
-}
-
-/**
- * Runs the script in the temporary folder.
- *
- * @param args - The arguments of the command line.
- * @returns The exit code and the output.
- */
-function run(...args: string[]): SpawnSyncReturns<string> {
-  return runIn(root, ...args);
 }
 
 describe('findSkills', () => {
@@ -509,80 +493,99 @@ describe('validateSkill', () => {
   });
 });
 
-describe('command line', () => {
-  it('exits with 0 when every skill in skills/ is valid', () => {
-    writeSkill('skills/review-code');
-    const { status, stdout } = run();
-
-    expect(status).toBe(0);
-    expect(stdout).toBe('Every skill is valid (1).\n');
+describe('runValidateSkills', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
-  it('exits with 1, names the rule, and changes nothing', () => {
-    const file = writeSkill('skills/review');
-    const skillPath = path.join(root, 'skills/review/SKILL.md');
-    const content = readFileSync(skillPath, 'utf8');
-    const { status, stderr } = run('skills/**');
+  it('returns 0 when every skill in skills/ is valid', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    writeSkill('skills/review-code');
 
-    expect(status).toBe(1);
-    expect(stderr).toContain('skills/review/SKILL.md\n  verb-and-object: ');
-    expect(readFileSync(skillPath, 'utf8')).toBe(content);
+    expect(runValidateSkills([])).toBe(0);
+    expect(log.mock.calls).toEqual([['Every skill is valid (1).']]);
+  });
+
+  it('returns 1, names the rule, and changes nothing', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const file = writeSkill('skills/review');
+    const content = readFileSync(file, 'utf8');
+
+    expect(runValidateSkills(['skills/**'])).toBe(1);
+    expect(error.mock.calls[0]?.[0]).toContain(
+      'skills/review/SKILL.md\n  verb-and-object: ',
+    );
+    expect(error.mock.calls[1]?.[0]).toContain('1 of 1 skills are not valid.');
+    expect(readFileSync(file, 'utf8')).toBe(content);
     expect(readdirSync(path.dirname(file))).toEqual(['SKILL.md']);
   });
 
-  it('asks to install Git only when it needs it', () => {
-    writeSkill('skills/review-code');
-    const options = {
-      cwd: root,
-      encoding: 'utf8',
-      env: { PATH: root },
-    } as const;
-    const node = process.execPath;
-    const withGit = spawnSync(node, [script, '--include-gitignore'], options);
-    const withoutGit = spawnSync(node, [script], options);
+  it('warns and returns 0 when a glob matches no skill', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    expect(withGit.status).toBe(1);
-    expect(withGit.stderr).toMatch(/^The command "git" is not installed/u);
-    expect(withoutGit.status).toBe(0);
+    expect(runValidateSkills(['missing/**'])).toBe(0);
+    expect(warn).toHaveBeenCalledWith('Warning: no SKILL.md found.');
+  });
+
+  it('skips what --ignore names', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    writeSkill('skills/review-code');
+    writeSkill('skills/drafts/review');
+
+    expect(runValidateSkills(['--ignore', 'skills/drafts'])).toBe(0);
+    expect(log).toHaveBeenCalledWith('Every skill is valid (1).');
+  });
+
+  it('asks to install Git only when it needs it', () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.stubEnv('PATH', root);
+    writeSkill('skills/review-code');
+
+    expect(() => runValidateSkills(['--include-gitignore'])).toThrow(
+      'The command "git" is not installed',
+    );
+    expect(runValidateSkills([])).toBe(0);
   });
 
   it('refuses --include-gitignore outside a Git repository', () => {
     writeSkill('skills/review-code');
-    const { status, stderr } = run('--include-gitignore');
 
-    expect(status).toBe(1);
-    expect(stderr).toBe(
-      '--include-gitignore works only in a Git repository.\n',
+    expect(() => runValidateSkills(['--include-gitignore'])).toThrow(
+      '--include-gitignore works only in a Git repository.',
     );
   });
 
-  it('prints only the message of an error', () => {
-    const { status, stderr } = run('missing');
-
-    expect(status).toBe(1);
-    expect(stderr).toBe('"missing" is not a file or a folder that exists.\n');
-  });
-
-  it('works when invoked from a subfolder of a Git repository', () => {
+  it('works in a subfolder of a Git repository', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     execFileSync('git', ['init', '--quiet'], { cwd: root });
     writeSkill('packages/pkg-a/skills/review-code');
-    const { status, stdout } = runIn(path.join(root, 'packages/pkg-a'));
+    process.chdir(path.join(root, 'packages/pkg-a'));
 
-    expect(status).toBe(0);
-    expect(stdout).toBe('Every skill is valid (1).\n');
+    expect(runValidateSkills([])).toBe(0);
+    expect(log).toHaveBeenCalledWith('Every skill is valid (1).');
   });
 
   it('fails when the default skills folder does not exist', () => {
-    const { status, stderr } = run();
-
-    expect(status).toBe(1);
-    expect(stderr).toBe('"skills" is not a file or a folder that exists.\n');
+    expect(() => runValidateSkills([])).toThrow(
+      '"skills" is not a file or a folder that exists.',
+    );
   });
 
   it('refuses a location outside the current folder', () => {
-    const { status, stderr } = run('..');
+    expect(() => runValidateSkills(['..'])).toThrow('must stay inside');
+  });
 
-    expect(status).toBe(1);
-    expect(stderr).toContain('must stay inside');
+  it('refuses an unknown flag', () => {
+    expect(() => runValidateSkills(['--fix'])).toThrow('--fix');
+  });
+
+  it('prints the help and validates nothing with --help', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    expect(runValidateSkills(['--help'])).toBe(0);
+    expect(log).toHaveBeenCalledWith(
+      expect.stringContaining('Usage: rites validate skills'),
+    );
   });
 });

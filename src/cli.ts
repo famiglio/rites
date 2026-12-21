@@ -58,7 +58,7 @@ function helpText(info: PackageInfo): string {
     '',
     'Commands:',
     '  sync                Sync files or folders into target folders, as a rite',
-    '  validate            Check the configuration files of the project',
+    '  validate            Check the configuration files and the skills of the project',
     '',
     'Options:',
     '  -h, --help          Show this help',

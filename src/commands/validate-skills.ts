@@ -1,8 +1,9 @@
 /**
- * @file Validates agent skills against the Agent Skills specification and
- * `standards/skills.md`. Looks for every `SKILL.md` in `skills/` by default,
- * or in the given folders, files or globs inside the current folder. Only
- * reads files: names and descriptions need a person, so there is no `--fix`.
+ * @file The `rites validate skills` command: checks agent skills against the
+ * Agent Skills specification and the skills standard of Famiglio. Looks for
+ * every `SKILL.md` in `skills/` by default, or in the given folders, files or
+ * globs inside the current folder. Only reads files: names and descriptions
+ * need a person, so there is no `--fix`.
  *
  * Skips what `--ignore` matches (a path, or a regular expression when no such
  * path exists) and, with `--include-gitignore`, what Git ignores. Only that
@@ -24,8 +25,9 @@ import { parseArgs } from 'node:util';
 
 import { parseDocument } from 'yaml';
 
-import { requireCommand } from './lib/require-command.ts';
-import { isInside, readInsideCwd, resolveInsideCwd } from './lib/safe-path.ts';
+import { requireCommand } from '../lib/require-command.js';
+import { isInside, readInsideCwd, resolveInsideCwd } from '../lib/safe-path.js';
+import { print, printError, printSuccess, printWarning } from '../output.js';
 
 const SKILL_FILE = 'SKILL.md';
 const PLUGIN_MANIFESTS = ['.claude-plugin/plugin.json', 'plugin.json'] as const;
@@ -42,6 +44,27 @@ const MAX_NAME = 64;
 const MAX_DESCRIPTION = 1024;
 const MAX_COMPATIBILITY = 500;
 const MAX_LINES = 500;
+
+/**
+ * The help text of the `validate skills` command.
+ */
+export const VALIDATE_SKILLS_HELP: string = [
+  'Usage: rites validate skills [path ...] [options]',
+  '',
+  'Checks every SKILL.md against the Agent Skills specification and the skills standard of Famiglio.',
+  'A path is a folder, a file or a glob pattern inside the current folder. The default is skills.',
+  'Exits with 1 when a skill is not valid. Changes no files.',
+  '',
+  'Options:',
+  '      --ignore <path>       Skip a path, or what a regular expression matches (repeatable)',
+  '      --include-gitignore   Skip what Git ignores too',
+  '  -h, --help                Show this help',
+  '',
+  'Examples:',
+  '  rites validate skills',
+  '  rites validate skills .agents/skills',
+  "  rites validate skills 'packages/*/skills' --ignore drafts",
+].join('\n');
 
 /**
  * Says whether to skip an absolute path.
@@ -668,16 +691,27 @@ export function validateSkill(
 }
 
 /**
- * Runs the script from the command line.
+ * Runs the `validate skills` command with its arguments, and prints the
+ * problems of each skill.
+ *
+ * @param args - The arguments after `rites validate skills`.
+ * @returns The exit code: 1 when a skill is not valid.
  */
-function main(): void {
+export function runValidateSkills(args: readonly string[]): number {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
+    args: [...args],
     options: {
+      help: { default: false, short: 'h', type: 'boolean' },
       ignore: { default: [], multiple: true, type: 'string' },
       'include-gitignore': { default: false, type: 'boolean' },
     },
   });
+  if (values.help) {
+    print(VALIDATE_SKILLS_HELP);
+
+    return 0;
+  }
   if (values['include-gitignore']) {
     requireCommand('git', {
       reason: '--include-gitignore needs it to know which files to skip.',
@@ -698,29 +732,22 @@ function main(): void {
     const problems = validateSkill(skill, isIgnored);
     if (problems.length === 0) continue;
     invalid += 1;
-    console.error(toRelative(base, skill));
-    for (const { message, rule } of problems) {
-      console.error(`  ${rule}: ${message}`);
-    }
+    const lines = problems.map(({ message, rule }) => `  ${rule}: ${message}`);
+    printError([toRelative(base, skill), ...lines].join('\n'));
   }
 
   if (invalid > 0) {
-    console.error(
+    printError(
       `\n${invalid} of ${skills.length} skills are not valid. Fix the problems above: each one starts with the rule that it breaks.`,
     );
-    process.exitCode = 1;
-  } else if (skills.length === 0) {
-    console.log(`No ${SKILL_FILE} found.`);
-  } else {
-    console.log(`Every skill is valid (${skills.length}).`);
-  }
-}
 
-if (import.meta.main) {
-  try {
-    main();
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-    process.exitCode = 1;
+    return 1;
   }
+  if (skills.length === 0) {
+    printWarning(`Warning: no ${SKILL_FILE} found.`);
+  } else {
+    printSuccess(`Every skill is valid (${skills.length}).`);
+  }
+
+  return 0;
 }

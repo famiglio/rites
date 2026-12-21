@@ -17,10 +17,14 @@ You need Node.js (the version in `.nvmrc`), pnpm (the version in the `packageMan
 git clone https://github.com/YOUR-USERNAME/rites.git
 cd rites
 pnpm install
+pnpm exec lefthook install
 pnpm build
+pnpm test
 ```
 
-Replace `YOUR-USERNAME` with your GitHub username if you work on a fork. `pnpm install` also installs the Git hooks with Lefthook. `pnpm build` compiles `src/` to `dist/`, where the `rites` binary runs from.
+Replace `YOUR-USERNAME` with your GitHub username if you work on a fork. `pnpm exec lefthook install` installs the Git hooks: you need it only once. `pnpm build` compiles `src/` to `dist/`, where the `rites` binary runs from. `pnpm test` ends without errors when everything works.
+
+[`AGENTS.md`](./AGENTS.md#commands) lists every script, with what it does and whether it changes files.
 
 ## Work in Issues
 
@@ -73,12 +77,14 @@ If your work depends on a pull request that is not merged yet, ask before you st
 
 Take the steps in the order of the plan, one at a time:
 
-1. Make only the change of that issue. Add or update the tests, and update the README when the behavior or the options of the command change. When users of `rites` should know about the change, such as a new command or option, or a fixed bug, add a changeset with `pnpm note:change` (see [`.changeset/README.md`](./.changeset/README.md)). Tests, CI and internal documentation need none.
+1. Make only the change of that issue. Add or update the tests, and update the guide in [`docs/rites/`](./docs/rites/README.md) when the behavior or the options of a command change. When users of `rites` should know about the change, such as a new command or option, or a fixed bug, add a changeset with `pnpm note:change` (see [`.changeset/README.md`](./.changeset/README.md)). Tests, CI and internal documentation need none.
 2. Run the checks:
 
    ```bash
    pnpm build
    pnpm lint+fmt:check
+   pnpm lint:types
+   pnpm lint:spelling
    pnpm test
    ```
 
@@ -138,7 +144,7 @@ The Git hooks check your work at each step: the staged files are linted, formatt
 
 Two workflows make each release, and a person approves it:
 
-1. Every Wednesday at 4:00, Italian time, [`release-packages.yml`](./.github/workflows/release-packages.yml) opens the `chore(release): ♻️ version package` pull request with the new version and `CHANGELOG.md`, if `main` has changesets. You can also start it from the Actions tab: choose **Release Packages**, then **Run workflow**, on `main`. While the pull request is open, each push to `main` updates it. `pnpm bump:version` bumps the version in `package.json` and writes `CHANGELOG.md`.
+1. Every Wednesday at 4:00, Italian time, [`release-packages.yml`](./.github/workflows/release-packages.yml) opens the `chore(release): ♻️ version package` pull request with the new version and `CHANGELOG.md`, if `main` has changesets. You can also start it with `pnpm start:release`, or from the Actions tab: choose **Release Packages**, then **Run workflow**, on `main`. While the pull request is open, each push to `main` updates it. `pnpm bump:version` bumps the version in `package.json` and writes `CHANGELOG.md`.
 2. Review the version and the changelog, then merge the pull request.
 3. After the merge, the **Tag and release** job creates the `v<version>` tag and the GitHub release. If it fails, run it again.
 4. The tag starts [`publish-npm.yml`](./.github/workflows/publish-npm.yml). Its **Check the package** job packs the package and lists the files and checksum of the tarball. Read that list, then approve the **Publish to npm** job. It publishes that same tarball, without another build, with provenance: stable versions to `latest`, and prereleases (such as `1.0.0-alpha.1`) to `next`. If it fails, run only that job again: it publishes only the version npm does not have.
@@ -152,11 +158,11 @@ The workflows need, in the repository settings:
 ## Pull Request Checklist
 
 - [ ] Each change of the pull request has its own issue, and the body links the plan and has `Closes #N` for each one.
-- [ ] `pnpm build`, `pnpm lint+fmt:check`, and `pnpm test` pass.
+- [ ] `pnpm build`, `pnpm lint+fmt:check`, `pnpm lint:types`, `pnpm lint:spelling`, and `pnpm test` pass.
 - [ ] New features and bug fixes have tests.
 - [ ] Each commit message and the pull request title follow the Conventional Commits format.
 - [ ] New and changed exports have JSDoc comments.
-- [ ] The README describes any change to the commands or their options.
+- [ ] The guides in `docs/rites/` describe any change to the commands or their options.
 - [ ] A change that users should know about has a changeset.
 - [ ] New dependencies are needed, reviewed and locked.
 

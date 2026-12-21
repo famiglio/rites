@@ -1,10 +1,11 @@
 /**
- * @file The `rites validate` command: checks the configuration files of the
- * project.
+ * @file The `rites validate` command: checks the configuration files and the
+ * agent skills of the project.
  */
 
 import { print, printError } from '../output.js';
 import { runValidateConfig, runValidateConfigs } from './validate-config.js';
+import { runValidateSkills } from './validate-skills.js';
 
 /**
  * The help text of the `validate` command.
@@ -12,11 +13,12 @@ import { runValidateConfig, runValidateConfigs } from './validate-config.js';
 export const VALIDATE_HELP: string = [
   'Usage: rites validate <command> [options]',
   '',
-  'Checks the configuration files of the project.',
+  'Checks the configuration files and the agent skills of the project.',
   '',
   'Commands:',
   '  config              Check the configuration files of a tool',
   '  configs             Check every configuration file at once, in parallel',
+  '  skills              Check the agent skills',
   '',
   'Run "rites validate <command> --help" for the options of a command.',
 ].join('\n');
@@ -42,6 +44,10 @@ export async function runValidate(args: readonly string[]): Promise<number> {
 
   if (command === 'configs') {
     return runValidateConfigs(rest);
+  }
+
+  if (command === 'skills') {
+    return runValidateSkills(rest);
   }
 
   printError(

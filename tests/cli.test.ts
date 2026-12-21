@@ -77,7 +77,7 @@ describe('main', () => {
       'sync                Sync files or folders into target folders, as a rite',
     );
     expect(log.mock.calls.at(-1)?.[0]).toContain(
-      'validate            Check the configuration files of the project',
+      'validate            Check the configuration files and the skills of the project',
     );
   });
 
@@ -102,6 +102,11 @@ describe('main', () => {
     expect(await main(['validate', 'configs', '--help'])).toBe(0);
     expect(log).toHaveBeenLastCalledWith(
       expect.stringContaining('Usage: rites validate configs'),
+    );
+
+    expect(await main(['validate', 'skills', '--help'])).toBe(0);
+    expect(log).toHaveBeenLastCalledWith(
+      expect.stringContaining('Usage: rites validate skills'),
     );
   });
 
