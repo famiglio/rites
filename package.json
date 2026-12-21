@@ -91,7 +91,7 @@
     "@famiglio/cspell-config": "^5.1.0",
     "@famiglio/cz-config": "^5.1.0",
     "@famiglio/eslint-plugin": "^5.1.0",
-    "@famiglio/git-config": "^5.1.0",
+    "@famiglio/git-config": "^5.1.1",
     "@famiglio/ide-config": "^5.1.0",
     "@famiglio/prettier-config": "^5.1.0",
     "@famiglio/typescript-config": "^5.1.0",

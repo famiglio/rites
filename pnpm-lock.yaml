@@ -220,8 +220,8 @@ importers:
         specifier: ^5.1.0
         version: 5.1.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0))(prettier@3.10.2)(typescript@7.1.0-beta)
       '@famiglio/git-config':
-        specifier: ^5.1.0
-        version: 5.1.0
+        specifier: ^5.1.1
+        version: 5.2.0
       '@famiglio/ide-config':
         specifier: ^5.1.0
         version: 5.1.0
@@ -1038,8 +1038,8 @@ packages:
       eslint: ^10.16.0
       typescript: '>=4.8.4 <6.1.0'
 
-  '@famiglio/git-config@5.1.0':
-    resolution: {integrity: sha512-ECYdmzMCguCvSgIwTpIo1q1um3nqYGYFWJzx/Yvu9cULjXlzMkHcGk7h3CEk7u6Y2GhzwHbHmC49PNe7iJTuTw==}
+  '@famiglio/git-config@5.2.0':
+    resolution: {integrity: sha512-7s1awJKZiBwnyjJOSExC8K6OtXOptoR7QqWgx1Ww3njuu1cm6qIOccY4s3cdBVnlrpL9pzIKmnrOhp4UvKviFQ==}
 
   '@famiglio/ide-config@5.1.0':
     resolution: {integrity: sha512-LSJNpH4/6WKzYYE0DhbaQv8odv1HWi1MIsxf+2UbX0OYzfboh/9Iz1irv2J1gWXsFV5uNs7Q8lSEMgaQ5p9xDg==}
@@ -4189,7 +4189,7 @@ snapshots:
       - prettier
       - supports-color
 
-  '@famiglio/git-config@5.1.0': {}
+  '@famiglio/git-config@5.2.0': {}
 
   '@famiglio/ide-config@5.1.0': {}
 
