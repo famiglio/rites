@@ -80,31 +80,13 @@ jobs:
           # No cache: this job uses no file that another workflow has saved.
           cache: false
 
-      # A pull request opened with GITHUB_TOKEN starts no workflow, so its
-      # required checks would wait forever.
-      - name: Create the token of famiglio-herald
-        id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      # Does nothing without changesets.
+      - name: Open or update the version pull request
+        uses: famiglio/cantrips/actions/open-version-pr@3d2141b8a98cac87f5a4d48913f36febea67d1c3 # v0.5.0
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-pull-requests: write
-
-      # Does nothing without changesets. It pushes with the GitHub API, so the
-      # checkout does not need credentials.
-      - name: Open or update the version pull request
-        uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
-        with:
-          github-token: ${{ steps.app-token.outputs.token }}
-          version-script: pnpm bump:version
-          commit-message: 'chore(release): ♻️ version package'
-          pr-title: 'chore(release): ♻️ version package'
-          create-github-releases: false
-          push-git-tags: false
-        env:
-          # The changelog names the pull request and the author of each change.
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          title: 'chore(release): ♻️ version package'
 
   release:
     name: Tag and release
