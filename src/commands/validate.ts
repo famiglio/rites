@@ -4,7 +4,7 @@
  */
 
 import { print, printError } from '../output.js';
-import { runValidateConfig } from './validate-config.js';
+import { runValidateConfig, runValidateConfigs } from './validate-config.js';
 
 /**
  * The help text of the `validate` command.
@@ -16,6 +16,7 @@ export const VALIDATE_HELP: string = [
   '',
   'Commands:',
   '  config              Check the configuration files of a tool',
+  '  configs             Check every configuration file at once, in parallel',
   '',
   'Run "rites validate <command> --help" for the options of a command.',
 ].join('\n');
@@ -37,6 +38,10 @@ export async function runValidate(args: readonly string[]): Promise<number> {
 
   if (command === 'config') {
     return runValidateConfig(rest);
+  }
+
+  if (command === 'configs') {
+    return runValidateConfigs(rest);
   }
 
   printError(

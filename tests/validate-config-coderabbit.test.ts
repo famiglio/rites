@@ -1,6 +1,6 @@
 /**
- * @file Tests the validate-config-coderabbit script, with injected runners
- * and a fake coderabbit command in a temporary folder.
+ * @file Tests the `rites validate config coderabbit` command, with injected
+ * runners and a fake coderabbit command in a temporary folder.
  */
 
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
@@ -23,10 +23,11 @@ import {
   prepareCoderabbitCall,
   resolveConfigArgs,
   run,
-} from './validate-config-coderabbit.ts';
+} from '../src/commands/validate-config-coderabbit.js';
 
 const originalCwd = process.cwd();
-const script = path.join(import.meta.dirname, 'validate-config-coderabbit.ts');
+const cli = path.join(import.meta.dirname, '..', 'src', 'index.ts');
+const tsxLoader = import.meta.resolve('tsx');
 const configContent = 'version: 3\nlanguage: en-US\n';
 
 describe('validate-config-coderabbit', () => {
@@ -75,7 +76,7 @@ describe('validate-config-coderabbit', () => {
   };
 
   /**
-   * Runs the script from the command line in `root`.
+   * Runs the command from the command line in `root`.
    *
    * @param args - The command-line arguments.
    * @param envPath - The `PATH` environment variable.
@@ -85,11 +86,15 @@ describe('validate-config-coderabbit', () => {
     args: readonly string[],
     envPath: string,
   ): SpawnSyncReturns<string> =>
-    spawnSync(process.execPath, [script, ...args], {
-      cwd: root,
-      encoding: 'utf8',
-      env: { ...process.env, PATH: envPath },
-    });
+    spawnSync(
+      process.execPath,
+      ['--import', tsxLoader, cli, 'validate', 'config', 'coderabbit', ...args],
+      {
+        cwd: root,
+        encoding: 'utf8',
+        env: { ...process.env, PATH: envPath },
+      },
+    );
 
   describe('resolveConfigArgs', () => {
     it('passes the path of .coderabbit.yaml by default', () => {
@@ -300,12 +305,21 @@ describe('validate-config-coderabbit', () => {
   });
 
   describe('command line', () => {
+    it('prints the help without needing coderabbit', () => {
+      const { status, stdout } = runCli(['--help'], root);
+
+      expect(status).toBe(0);
+      expect(stdout).toContain('Usage: rites validate config coderabbit');
+    });
+
     it('asks to install coderabbit when it is missing from PATH', () => {
       writeFileSync(path.join(root, CODERABBIT_FILE), configContent);
       const { status, stderr } = runCli([], root);
 
       expect(status).toBe(1);
-      expect(stderr).toMatch(/^The command "coderabbit" is not installed/u);
+      expect(stderr).toMatch(
+        /^rites: The command "coderabbit" is not installed/u,
+      );
       expect(stderr).toContain('https://docs.coderabbit.ai/cli');
     });
 
@@ -377,7 +391,7 @@ describe('validate-config-coderabbit', () => {
 
       expect(status).toBe(1);
       expect(stderr).toContain(
-        'The CodeRabbit configuration is not valid. Fix the errors above, then run this script again.',
+        'The CodeRabbit configuration is not valid. Fix the errors above, then run this command again.',
       );
       expect(readFileSync(configPath, 'utf8')).toBe(configContent);
     });
@@ -391,7 +405,9 @@ describe('validate-config-coderabbit', () => {
       );
 
       expect(status).toBe(1);
-      expect(stderr).toBe('".coderabbit.yaml" is not a file that exists.\n');
+      expect(stderr).toBe(
+        'rites: ".coderabbit.yaml" is not a file that exists.\n',
+      );
     });
   });
 });

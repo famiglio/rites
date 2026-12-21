@@ -20,7 +20,7 @@ ignorePaths:
 # The script tests use one-off words; list them here instead of in comments.
 # cspell:ignore règles skils
 overrides:
-  - filename: 'scripts/validate-config-coderabbit.test.ts'
+  - filename: 'tests/validate-config-coderabbit.test.ts'
     ignoreWords: ['règles']
   - filename: 'scripts/validate-skills.test.ts'
     ignoreWords: ['skils']

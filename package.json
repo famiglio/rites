@@ -53,7 +53,6 @@
     ".cmd:vitest": "vitest",
     ".script:fcp": "node scripts/fcp.ts",
     ".script:start-release": "node scripts/start-release.ts",
-    ".script:validate-config-coderabbit": "node scripts/validate-config-coderabbit.ts",
     ".script:validate-skills": "node scripts/validate-skills.ts",
     "build": "pnpm run .cmd:tsc -p tsconfig.build.json",
     "bump:version": "pnpm run .cmd:changeset version && pnpm run fmt:fix",
@@ -90,10 +89,10 @@
     "sync:version:pnpm": "pnpm run .cmd:rites sync version pnpm",
     "test": "pnpm run .cmd:vitest run",
     "test:coverage": "pnpm run .cmd:vitest run --coverage",
-    "validate:config:coderabbit": "pnpm run .script:validate-config-coderabbit",
+    "validate:config:coderabbit": "pnpm run .cmd:rites validate config coderabbit",
     "validate:config:lefthook": "pnpm run .cmd:rites validate config lefthook",
     "validate:config:renovate": "pnpm run .cmd:renovate-config-validator --no-global .github/renovate.json5",
-    "validate:configs": "pnpm run \"/^validate:config:/\""
+    "validate:configs": "pnpm run --no-bail \"/^validate:config:/\""
   },
   "dependencies": {
     "figlet": "^1.13.0"
