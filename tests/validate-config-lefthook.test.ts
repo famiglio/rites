@@ -1,11 +1,19 @@
 /**
  * @file Tests of the `rites validate config lefthook` command: its output and
- * exit codes, with a fake validator.
+ * exit codes, with a fake validator, and its check of the Git repository.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 
-import { run } from '../src/commands/validate-config-lefthook.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import {
+  requireGitRepository,
+  run,
+} from '../src/commands/validate-config-lefthook.js';
 
 describe('run', () => {
   afterEach(() => {
@@ -84,5 +92,34 @@ describe('run', () => {
         validate: () => ({ status: 0, stderr: '', stdout: '' }),
       }),
     ).toThrow('--fix');
+  });
+});
+
+describe('requireGitRepository', () => {
+  const originalCwd = process.cwd();
+  let root: string;
+
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), 'validate-lefthook-'));
+    process.chdir(root);
+  });
+
+  afterEach(() => {
+    process.chdir(originalCwd);
+    rmSync(root, { recursive: true });
+  });
+
+  it('refuses a folder that is not in a Git repository', () => {
+    expect(() => {
+      requireGitRepository();
+    }).toThrow('only in a Git repository');
+  });
+
+  it('accepts a Git repository', () => {
+    execFileSync('git', ['init', '--quiet'], { cwd: root });
+
+    expect(() => {
+      requireGitRepository();
+    }).not.toThrow();
   });
 });
