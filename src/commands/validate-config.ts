@@ -8,6 +8,7 @@ import { parseArgs } from 'node:util';
 import { print, printError, printSuccess } from '../output.js';
 import { runValidateConfigCoderabbit } from './validate-config-coderabbit.js';
 import { runValidateConfigLefthook } from './validate-config-lefthook.js';
+import { runValidateConfigRenovate } from './validate-config-renovate.js';
 
 /**
  * Runs one configuration check with its arguments.
@@ -22,6 +23,7 @@ export type ConfigCommand = (
 export const CONFIG_COMMANDS: ReadonlyMap<string, ConfigCommand> = new Map([
   ['coderabbit', runValidateConfigCoderabbit],
   ['lefthook', runValidateConfigLefthook],
+  ['renovate', runValidateConfigRenovate],
 ]);
 
 /**
@@ -35,6 +37,7 @@ export const VALIDATE_CONFIG_HELP: string = [
   'Commands:',
   '  coderabbit          Check the CodeRabbit configuration',
   '  lefthook            Check the Lefthook configuration',
+  '  renovate            Check the Renovate configuration',
   '',
   'Run "rites validate config <command> --help" for the options of a command.',
 ].join('\n');

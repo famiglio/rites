@@ -26,6 +26,7 @@ pnpm exec rites --version # show the version
 | [`rites sync version pnpm`](./docs/rites/sync-version-pnpm.md)                   | Checks or updates the pnpm version           |
 | [`rites validate config coderabbit`](./docs/rites/validate-config-coderabbit.md) | Checks the CodeRabbit configuration          |
 | [`rites validate config lefthook`](./docs/rites/validate-config-lefthook.md)     | Checks the Lefthook configuration            |
+| [`rites validate config renovate`](./docs/rites/validate-config-renovate.md)     | Checks the Renovate configuration            |
 | [`rites validate configs`](./docs/rites/validate-configs.md)                     | Runs every configuration check               |
 | [`rites validate skills`](./docs/rites/validate-skills.md)                       | Checks the agent skills                      |
 

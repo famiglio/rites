@@ -44,7 +44,6 @@
     ".cmd:czg": "czg",
     ".cmd:eslint": "eslint --no-warn-ignored",
     ".cmd:prettier": "prettier --ignore-unknown",
-    ".cmd:renovate-config-validator": "pnpm --allow-build=core-js-pure,dtrace-provider,protobufjs,re2 dlx --package renovate renovate-config-validator --strict",
     ".cmd:rites": "tsx src/index.ts",
     ".cmd:tsc": "tsc",
     ".cmd:vitest": "vitest",
@@ -82,7 +81,7 @@
     "test:coverage": "pnpm run .cmd:vitest run --coverage",
     "validate:config:coderabbit": "pnpm run .cmd:rites validate config coderabbit",
     "validate:config:lefthook": "pnpm run .cmd:rites validate config lefthook",
-    "validate:config:renovate": "pnpm run .cmd:renovate-config-validator --no-global .github/renovate.json5",
+    "validate:config:renovate": "pnpm run .cmd:rites validate config renovate",
     "validate:configs": "pnpm run --no-bail \"/^validate:config:/\""
   },
   "dependencies": {
