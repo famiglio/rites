@@ -39,7 +39,6 @@
   ],
   "scripts": {
     ".cmd:changeset": "changeset",
-    ".cmd:coderabbit:review": "coderabbit review",
     ".cmd:commitlint": "commitlint --verbose",
     ".cmd:cspell": "cspell --no-progress --no-summary --validate-directives --show-suggestions",
     ".cmd:czg": "czg",
@@ -71,10 +70,6 @@
     "note:change": "pnpm run .cmd:changeset",
     "prepack": "pnpm run build",
     "preview:pack": "pnpm pack --dry-run",
-    "review": "pnpm run .cmd:coderabbit:review",
-    "review:committed": "pnpm run .cmd:coderabbit:review --committed",
-    "review:uncommitted": "pnpm run .cmd:coderabbit:review --uncommitted",
-    "review:untracked": "pnpm run .cmd:coderabbit:review --uncommitted --include-untracked",
     "rites": "pnpm run .cmd:rites",
     "start:release": "pnpm run .script:start-release --start",
     "sync:fix:version": "pnpm run --sequential \"/^sync:fix:version:/\"",
