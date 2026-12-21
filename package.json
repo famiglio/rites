@@ -81,6 +81,7 @@
     "review:uncommitted": "pnpm run .cmd:coderabbit:review --uncommitted",
     "review:untracked": "pnpm run .cmd:coderabbit:review --uncommitted --include-untracked",
     "rites": "pnpm run .cmd:rites",
+    "start:release": "pnpm run .script:start-release --start",
     "sync:fix:version": "pnpm run --sequential \"/^sync:fix:version:/\"",
     "sync:fix:version:node": "pnpm run .cmd:rites sync version node --lts --fix",
     "sync:fix:version:pnpm": "pnpm run .cmd:rites sync version pnpm --fix",
