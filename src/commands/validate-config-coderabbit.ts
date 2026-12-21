@@ -6,7 +6,7 @@
  * problems need a person, so there is no `--fix`.
  */
 
-import { spawnSync } from 'node:child_process';
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -142,15 +142,21 @@ export function prepareCoderabbitCall(
  * Runs `coderabbit` in the current folder, with its report shown in the
  * terminal.
  *
+ * The command is fixed: only the configuration path, checked inside the
+ * current folder, changes. A shell starts the command only on Windows, where
+ * npm installs it as a `.cmd` file, and `commandCall` refuses every argument
+ * that a shell would read as code.
+ *
  * @param args - The arguments for `coderabbit`.
  * @returns The exit code of `coderabbit`, or 1 when a signal stopped it.
  */
 export function runCoderabbit(args: readonly string[]): number {
-  const { args: callArgs, file, shell } = prepareCoderabbitCall(args);
-  const result = spawnSync(file, callArgs, {
-    shell,
-    stdio: ['ignore', 'inherit', 'inherit'],
-  });
+  const result =
+    process.platform === 'win32'
+      ? spawnCoderabbitOnWindows(args)
+      : spawnSync(CODERABBIT_COMMAND, [...args], {
+          stdio: ['ignore', 'inherit', 'inherit'],
+        });
   if (result.error) {
     throw new Error(
       `Could not run ${CODERABBIT_COMMAND}: ${result.error.message}`,
@@ -158,6 +164,24 @@ export function runCoderabbit(args: readonly string[]): number {
     );
   }
   return result.status ?? 1;
+}
+
+/**
+ * Starts `coderabbit` through the shell on Windows, where it is a `.cmd` file
+ * that only a shell can run.
+ *
+ * @param args - The arguments for `coderabbit`.
+ * @returns The spawn result.
+ */
+function spawnCoderabbitOnWindows(
+  args: readonly string[],
+): SpawnSyncReturns<Buffer> {
+  const { args: callArgs, file } = prepareCoderabbitCall(args, 'win32');
+  // commandCall refuses any argument with a character that a shell reads.
+  return spawnSync(file, callArgs, {
+    shell: true,
+    stdio: ['ignore', 'inherit', 'inherit'],
+  });
 }
 
 /**
