@@ -11,6 +11,7 @@
 | [`rites sync version pnpm`](sync-version-pnpm.md)                   | Checks the pnpm version of a project         | With `--fix`  |
 | [`rites validate config coderabbit`](validate-config-coderabbit.md) | Checks the CodeRabbit configuration          | No            |
 | [`rites validate config lefthook`](validate-config-lefthook.md)     | Checks the Lefthook configuration            | No            |
+| [`rites validate config renovate`](validate-config-renovate.md)     | Checks the Renovate configuration            | No            |
 | [`rites validate configs`](validate-configs.md)                     | Runs every configuration check               | No            |
 | [`rites validate skills`](validate-skills.md)                       | Checks the agent skills                      | No            |
 
