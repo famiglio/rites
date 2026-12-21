@@ -46,6 +46,11 @@ export const SYNC_HELP: string = [
   '  -o, --origin <source>  A source file, folder, glob pattern or npm: path (repeatable)',
   '  -d, --dest <folder>    A target folder or glob pattern (repeatable)',
   '  -h, --help             Show this help',
+  '',
+  'Examples:',
+  "  rites sync --origin LICENSE --dest 'packages/*'",
+  '  rites sync -o .gitattributes,.gitignore -d .,packages/**',
+  '  rites sync -o npm:@famiglio/eslint-plugin/package.json -d tmp/',
 ].join('\n');
 
 /**

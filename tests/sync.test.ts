@@ -379,6 +379,9 @@ describe('runSync', () => {
 
     expect(await runSync(['--help'])).toBe(0);
     expect(log.mock.calls[0]?.[0]).toContain('Usage: rites sync');
+    expect(log.mock.calls[0]?.[0]).toContain(
+      'rites sync -o .gitattributes,.gitignore -d .,packages/**',
+    );
   });
 
   it('rejects an unknown option', async () => {
