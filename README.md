@@ -67,6 +67,14 @@ pnpm exec rites sync version pnpm --fix
 pnpm exec rites sync version pnpm --fix --allow-major
 ```
 
+### `rites validate config lefthook`
+
+Checks the [Lefthook](https://lefthook.dev) configuration of the current folder with `lefthook validate`, and exits with 1 when it is not valid. It needs the `lefthook` command, which the project installs as a dependency.
+
+```sh
+pnpm exec rites validate config lefthook
+```
+
 ## Development
 
 You need Node.js (the version in [`.nvmrc`](./.nvmrc)), pnpm (the version in the `packageManager` field of [`package.json`](./package.json)) and Git. `pnpm validate:configs` also needs the [CodeRabbit CLI](https://docs.coderabbit.ai/cli).

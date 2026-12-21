@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
 import { runSync } from './commands/sync.js';
+import { runValidate } from './commands/validate.js';
 import { print, printError, printHeader } from './output.js';
 
 /**
@@ -15,7 +16,10 @@ import { print, printError, printHeader } from './output.js';
 const COMMANDS: ReadonlyMap<
   string,
   (args: readonly string[]) => Promise<number>
-> = new Map([['sync', runSync]]);
+> = new Map([
+  ['sync', runSync],
+  ['validate', runValidate],
+]);
 
 /**
  * The fields of `package.json` that the command prints.
@@ -54,6 +58,7 @@ function helpText(info: PackageInfo): string {
     '',
     'Commands:',
     '  sync                Sync files or folders into target folders, as a rite',
+    '  validate            Check the configuration files of the project',
     '',
     'Options:',
     '  -h, --help          Show this help',
