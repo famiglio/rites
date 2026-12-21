@@ -1,6 +1,6 @@
 /**
- * @file Tests the sync-pnpm-version script, with fixed tags, fake pnpm
- * commands, and a read-only check against the local pnpm binary in a
+ * @file Tests the `rites sync version pnpm` command, with fixed tags, fake
+ * pnpm commands, and a read-only check against the local pnpm binary in a
  * temporary folder.
  */
 
@@ -28,10 +28,18 @@ import {
   readPnpmVersion,
   readRunningVersion,
   run,
-} from './sync-pnpm-version.ts';
+} from '../src/commands/sync-version-pnpm.js';
 
-const script = path.join(import.meta.dirname, 'sync-pnpm-version.ts');
-const scriptUrl = pathToFileURL(script).href;
+const cli = path.join(import.meta.dirname, '..', 'src', 'index.ts');
+const command = path.join(
+  import.meta.dirname,
+  '..',
+  'src',
+  'commands',
+  'sync-version-pnpm.ts',
+);
+const commandUrl = pathToFileURL(command).href;
+const tsxLoader = import.meta.resolve('tsx');
 const LOCKFILE_WITHOUT_PM_DEPS =
   "lockfileVersion: '9.0'\n\nimporters:\n  .:\n    configDependencies: {}\n";
 
@@ -55,7 +63,7 @@ function writeManifest(packageManager?: string): void {
 }
 
 /**
- * Runs the script without pnpm.
+ * Runs the command without pnpm.
  *
  * @param args - The arguments of the command line.
  * @param update - What to do instead of `pnpm self-update`.
@@ -214,7 +222,7 @@ describe('the files of a project', () => {
       expect(readFileSync('package.json', 'utf8')).toBe(manifest);
       expect(error.mock.calls).toEqual([
         ['Outdated:\n  packageManager: pnpm@11.0.0 -> pnpm@11.29.1'],
-        ['Run this script again with --fix to update.'],
+        ['Run this command again with --fix to update.'],
       ]);
     });
 
@@ -236,7 +244,7 @@ describe('the files of a project', () => {
       expect(readPnpmVersion()).toBeUndefined();
       expect(error.mock.calls).toEqual([
         ['Outdated:\n  packageManager: missing -> pnpm@12.29.0'],
-        ['Run this script again with --fix to update.'],
+        ['Run this command again with --fix to update.'],
       ]);
 
       expect(runScript(['--fix'])).toBe(0);
@@ -277,6 +285,15 @@ describe('the files of a project', () => {
       expect(log).toHaveBeenCalledWith('pnpm 12.26.0 runs in this project.');
       expect(warn).toHaveBeenCalledWith(
         expect.stringContaining('packageManager has pnpm@12.29.0 instead.'),
+      );
+    });
+
+    it('prints the help without reading the project', () => {
+      rmSync('package.json');
+
+      expect(runScript(['--help'])).toBe(0);
+      expect(log).toHaveBeenCalledWith(
+        expect.stringContaining('Usage: rites sync version pnpm'),
       );
     });
 
@@ -328,9 +345,11 @@ describe('readRunningVersion', () => {
       const { status, stderr, stdout } = spawnSync(
         process.execPath,
         [
+          '--import',
+          tsxLoader,
           '--input-type=module',
           '-e',
-          `import { readRunningVersion } from ${JSON.stringify(scriptUrl)}; console.log(readRunningVersion());`,
+          `import { readRunningVersion } from ${JSON.stringify(commandUrl)}; console.log(readRunningVersion());`,
         ],
         { cwd: root, encoding: 'utf8', env },
       );
@@ -354,7 +373,7 @@ describe('readRunningVersion', () => {
 });
 
 // The fake command is a shell script, which Windows cannot run.
-describe.skipIf(process.platform === 'win32')('the script', () => {
+describe.skipIf(process.platform === 'win32')('the CLI command', () => {
   let root: string;
   let bin: string;
   let project: string;
@@ -420,7 +439,7 @@ describe.skipIf(process.platform === 'win32')('the script', () => {
   });
 
   /**
-   * Runs the script inside the temporary project with the fake `pnpm` on PATH.
+   * Runs the command inside the temporary project with the fake `pnpm` on PATH.
    *
    * @param extraEnv - Extra environment variables for the child process.
    * @returns The spawn result.
@@ -428,11 +447,15 @@ describe.skipIf(process.platform === 'win32')('the script', () => {
   const runCli = (
     extraEnv: Record<string, string> = {},
   ): SpawnSyncReturns<string> =>
-    spawnSync(process.execPath, [script], {
-      cwd: project,
-      encoding: 'utf8',
-      env: { PATH: bin, PROJECT_ROOT: project, ...extraEnv },
-    });
+    spawnSync(
+      process.execPath,
+      ['--import', tsxLoader, cli, 'sync', 'version', 'pnpm'],
+      {
+        cwd: project,
+        encoding: 'utf8',
+        env: { PATH: bin, PROJECT_ROOT: project, ...extraEnv },
+      },
+    );
 
   it('runs pnpm --version outside the project and leaves pnpm-lock.yaml unchanged', () => {
     const { status, stderr, stdout } = runCli();
