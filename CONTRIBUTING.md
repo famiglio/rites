@@ -17,10 +17,11 @@ You need Node.js (the version in `.nvmrc`), pnpm (the version in the `packageMan
 git clone https://github.com/YOUR-USERNAME/rites.git
 cd rites
 pnpm install
+pnpm exec lefthook install
 pnpm build
 ```
 
-Replace `YOUR-USERNAME` with your GitHub username if you work on a fork. `pnpm install` also installs the Git hooks with Lefthook. `pnpm build` compiles `src/` to `dist/`, where the `rites` binary runs from.
+Replace `YOUR-USERNAME` with your GitHub username if you work on a fork. `pnpm exec lefthook install` installs the Git hooks: you need it only once. `pnpm build` compiles `src/` to `dist/`, where the `rites` binary runs from.
 
 ## Work in Issues
 

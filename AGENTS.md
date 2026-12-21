@@ -13,7 +13,7 @@ Instructions for AI agents that work on this repository. People start from the [
 
 ## Commands
 
-Use pnpm 12.29.0 and Node.js 26 (`.nvmrc`). `pnpm install` also installs the Git hooks of `.config/lefthook.yml`.
+Use pnpm 12.29.0 and Node.js 26 (`.nvmrc`). `pnpm exec lefthook install` installs the Git hooks of `.config/lefthook.yml`: `pnpm install` does not. Do not run it when another tool sets `core.hooksPath`, because it replaces the hooks of that tool.
 
 | Task                                                   | Command                   | Changes files |
 | ------------------------------------------------------ | ------------------------- | ------------- |

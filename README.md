@@ -99,12 +99,13 @@ You need Node.js (the version in [`.nvmrc`](./.nvmrc)), pnpm (the version in the
 ```sh
 git clone https://github.com/famiglio/rites.git
 cd rites
-pnpm install        # install dependencies and the Git hooks
-pnpm build          # compile src/ to dist/
-pnpm lint+fmt:check # check the lint and the formatting
-pnpm lint+fmt:fix   # fix the lint problems and format every file
-pnpm test           # run the tests
-pnpm commit         # write a commit with the interactive prompt
+pnpm install               # install the dependencies
+pnpm exec lefthook install # install the Git hooks
+pnpm build                 # compile src/ to dist/
+pnpm lint+fmt:check        # check the lint and the formatting
+pnpm lint+fmt:fix          # fix the lint problems and format every file
+pnpm test                  # run the tests
+pnpm commit                # write a commit with the interactive prompt
 ```
 
 Git hooks run ESLint, Prettier and CSpell on staged files and Commitlint on commit messages. CI runs the full lint and the tests on every pull request.
