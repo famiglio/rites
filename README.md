@@ -67,12 +67,29 @@ pnpm exec rites sync version pnpm --fix
 pnpm exec rites sync version pnpm --fix --allow-major
 ```
 
+### `rites validate config coderabbit`
+
+Validates `.coderabbit.yaml` in the current folder, or a configuration file given as an argument, with the CodeRabbit CLI. It needs the `coderabbit` command ([install it](https://docs.coderabbit.ai/cli)).
+
+```sh
+pnpm exec rites validate config coderabbit
+pnpm exec rites validate config coderabbit config/coderabbit.yml
+```
+
 ### `rites validate config lefthook`
 
 Checks the [Lefthook](https://lefthook.dev) configuration of the current folder with `lefthook validate`, and exits with 1 when it is not valid. It needs the `lefthook` command, which the project installs as a dependency.
 
 ```sh
 pnpm exec rites validate config lefthook
+```
+
+### `rites validate configs`
+
+Runs every `rites validate config <command>` in parallel, and exits with 1 when any of them fails.
+
+```sh
+pnpm exec rites validate configs
 ```
 
 ## Development

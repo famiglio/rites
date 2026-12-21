@@ -1,8 +1,9 @@
 /**
- * @file Validates `.coderabbit.yaml` in the current folder (or a given
- * configuration file inside it) with the CodeRabbit CLI (`coderabbit config
- * validate`), and shows its report. Checks first that `coderabbit` is
- * installed. Only checks: the problems need a person, so there is no `--fix`.
+ * @file The `rites validate config coderabbit` command: validates
+ * `.coderabbit.yaml` in the current folder (or a given configuration file
+ * inside it) with the CodeRabbit CLI (`coderabbit config validate`), and shows
+ * its report. Checks first that `coderabbit` is installed. Only checks: the
+ * problems need a person, so there is no `--fix`.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -10,9 +11,10 @@ import { realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { type CommandCall, commandCall } from './lib/command-call.ts';
-import { requireCommand } from './lib/require-command.ts';
-import { resolveInsideCwd } from './lib/safe-path.ts';
+import { type CommandCall, commandCall } from '../lib/command-call.js';
+import { requireCommand } from '../lib/require-command.js';
+import { resolveInsideCwd } from '../lib/safe-path.js';
+import { print, printError } from '../output.js';
 
 /**
  * The default CodeRabbit configuration file expected in the current folder.
@@ -21,6 +23,24 @@ export const CODERABBIT_FILE = '.coderabbit.yaml';
 
 const CODERABBIT_COMMAND = 'coderabbit';
 const CODERABBIT_URL = 'https://docs.coderabbit.ai/cli';
+
+/**
+ * The help text of the `validate config coderabbit` command.
+ */
+export const VALIDATE_CONFIG_CODERABBIT_HELP: string = [
+  'Usage: rites validate config coderabbit [config file] [options]',
+  '',
+  `Validates ${CODERABBIT_FILE} in the current folder, or a given configuration file inside it, with the CodeRabbit CLI.`,
+  `It needs the "${CODERABBIT_COMMAND}" command: ${CODERABBIT_URL}`,
+  '',
+  'Options:',
+  '  -h, --help            Show this help',
+  '',
+  'Examples:',
+  '  rites validate config coderabbit',
+  '  rites validate config coderabbit .coderabbit.yaml',
+  '  rites validate config coderabbit config/coderabbit.yml',
+].join('\n');
 
 /**
  * Runs the CodeRabbit validator with arguments in the current folder and
@@ -62,7 +82,7 @@ function isNotFound(error: unknown): boolean {
  * and builds the arguments for `coderabbit`.
  *
  * @param positionals - The positional arguments from the command line.
- * @param platform - The system that runs the script.
+ * @param platform - The system that runs the command.
  * @returns The arguments to pass to `coderabbit`.
  */
 export function resolveConfigArgs(
@@ -106,7 +126,7 @@ export function resolveConfigArgs(
  * on Windows.
  *
  * @param args - The arguments for `coderabbit`.
- * @param platform - The system that runs the script.
+ * @param platform - The system that runs the command.
  * @returns The command invocation for `spawnSync`.
  */
 export function prepareCoderabbitCall(
@@ -147,42 +167,44 @@ export function runCoderabbit(args: readonly string[]): number {
  * @returns The exit code of the validator.
  */
 export function run(options: RunOptions): number {
-  const { positionals } = parseArgs({
+  const { positionals, values } = parseArgs({
     allowPositionals: true,
     args: [...options.args],
-    options: {},
+    options: {
+      help: { default: false, short: 'h', type: 'boolean' },
+    },
   });
+  if (values.help) {
+    print(VALIDATE_CONFIG_CODERABBIT_HELP);
+
+    return 0;
+  }
+
   const validatorArgs = resolveConfigArgs(positionals);
+
   return options.runValidator(validatorArgs);
 }
 
 /**
- * Runs the script from the command line.
+ * Runs the `validate config coderabbit` command with its arguments.
+ *
+ * @param args - The arguments after `rites validate config coderabbit`.
+ * @returns The exit code.
  */
-function main(): void {
-  requireCommand(CODERABBIT_COMMAND, {
-    reason: `The script needs it to validate ${CODERABBIT_FILE}.`,
-    url: CODERABBIT_URL,
-  });
-  const exitCode = run({
-    args: process.argv.slice(2),
-    runValidator: runCoderabbit,
-  });
-  if (exitCode === 0) {
-    return;
+export function runValidateConfigCoderabbit(args: readonly string[]): number {
+  if (!args.includes('--help') && !args.includes('-h')) {
+    requireCommand(CODERABBIT_COMMAND, {
+      reason: `The rite needs it to validate ${CODERABBIT_FILE}.`,
+      url: CODERABBIT_URL,
+    });
   }
 
-  console.error(
-    '\nThe CodeRabbit configuration is not valid. Fix the errors above, then run this script again.',
-  );
-  process.exitCode = exitCode;
-}
-
-if (import.meta.main) {
-  try {
-    main();
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-    process.exitCode = 1;
+  const exitCode = run({ args, runValidator: runCoderabbit });
+  if (exitCode !== 0) {
+    printError(
+      'The CodeRabbit configuration is not valid. Fix the errors above, then run this command again.',
+    );
   }
+
+  return exitCode;
 }

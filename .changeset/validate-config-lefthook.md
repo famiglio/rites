@@ -2,4 +2,4 @@
 '@famiglio/rites': minor
 ---
 
-Add `rites validate config lefthook` to check the Lefthook configuration with `lefthook validate`.
+Add `rites validate config coderabbit`, `rites validate config lefthook` and `rites validate configs`, which runs every configuration check in parallel.

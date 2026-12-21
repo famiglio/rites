@@ -98,6 +98,11 @@ describe('main', () => {
     expect(log).toHaveBeenLastCalledWith(
       expect.stringContaining('Usage: rites validate config lefthook'),
     );
+
+    expect(await main(['validate', 'configs', '--help'])).toBe(0);
+    expect(log).toHaveBeenLastCalledWith(
+      expect.stringContaining('Usage: rites validate configs'),
+    );
   });
 
   it('reports an unknown validate subcommand', async () => {
