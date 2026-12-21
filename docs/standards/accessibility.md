@@ -1,103 +1,249 @@
 ---
-id: accessibility
-title: Accessibility
-summary: Interfaces meet WCAG 2.2 AA, so they work with a keyboard, a screen reader and high zoom.
-prefix: AX
-labels: [frontend, code]
-skills: [build-accessible-interface]
-status: draft
+summary: Everyone can use our interfaces, with a keyboard, a screen reader or low vision, because they follow WCAG 2.2 at level AA.
 ---
 
 # Accessibility
 
-## Decision
+Many people use the web without a mouse, without seeing the screen, or with difficulty reading small or pale text. Our interfaces work for them too, and follow [WCAG 2.2](https://www.w3.org/TR/WCAG22/) at level AA.
 
-Every Famiglio interface aims for [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
-level AA. It is built from native HTML elements, with ARIA only where HTML
-cannot express a role or a name. It works with the keyboard alone, names
-every control and image, meets the contrast ratios, and respects reduced
-motion. Accessibility is checked in every change, automatically and by hand,
-not in an audit at the end.
+Automatic tools find only a part of the problems. Try each page with the keyboard and with a screen reader too.
 
-## Why
+## Rules
 
-About one person in six lives with a disability, and everyone is sometimes
-limited: a broken trackpad, bright sunlight, a slow connection. Native
-elements give keyboard access, focus and the right role for free; a
-clickable `<div>` gets none of them and must rebuild all three. Fixing
-accessibility in a finished interface means redesigning it, while building it
-in costs almost nothing. In many places it is also the law.
+### `native-elements`
 
-## Requirements
+A control **must** be the HTML element made for it, such as `<button>`, `<a href>` or `<input>`. Add ARIA only for what HTML cannot say.
 
-### Structure
+**Why:** the browser already gives it the keyboard, the focus and the name of its role.
 
-- **AX-1** (must) Use native elements, such as `<button>`, `<a href>`,
-  `<input>`, `<select>`, `<main>` and `<nav>`. Never make a `<div>` or
-  `<span>` clickable.
-- **AX-2** (must) Add ARIA only when HTML cannot express the role, name, state,
-  or relationship, such as `aria-describedby`.
-- **AX-3** (must) Use one `<h1>` for each page, keep the heading levels in
-  order, put the main content in `<main>`, and add a link that skips to it.
+Good:
 
-### Keyboard
+```html
+<button type="button">Save</button>
+```
 
-- **AX-4** (must) Make every control work with the keyboard, with a visible
-  focus of at least 3:1 contrast.
-- **AX-5** (must) In a dialog, keep the focus inside, close on `Escape`, and
-  return the focus to the control that opened it.
+Bad:
 
-### Names and visuals
+```html
+<div class="button" onclick="save()">Save</div>
+```
 
-- **AX-6** (must) Give each input a `<label>`, each icon-only button a name,
-  and each meaningful image an `alt` text. Use `alt=""` for decorative
-  images. A placeholder is not a label.
-- **AX-7** (must) Keep text contrast at 4.5:1, and 3:1 for large text and
-  controls.
-- **AX-8** (must not) Show an error or a status with color alone. Link each
-  error to its control.
-- **AX-9** (must) Reduce non-essential animation under
-  `@media (prefers-reduced-motion: reduce)`.
-- **AX-10** (must) Make targets at least 24 by 24 CSS pixels, and 44 by 44
-  for interfaces made for touch.
+### `single-main-heading`
 
-## Adopt it
+A page **must** have one `<h1>`, which names the page.
 
-- Run automated checks, such as axe with Playwright, in the end-to-end
-  tests, as the [testing](./testing.md) standard says. They find about a
-  third of the problems: test with the keyboard and a screen reader too.
-- Agents follow the same steps as people, with the
-  `build-accessible-interface` skill.
+**Why:** people who use a screen reader jump to `<h1>` to know where they are.
 
-## Examples
+Good:
+
+```html
+<h1>Settings</h1>
+```
+
+Bad: two `<h1>` elements on the same page, or none.
+
+### `ordered-headings`
+
+Headings **must not** skip a level.
+
+**Why:** people who use a screen reader move from heading to heading, as others scan the page.
+
+Good:
+
+```html
+<h1>Settings</h1>
+<h2>Theme</h2>
+```
+
+Bad:
+
+```html
+<h1>Settings</h1>
+<h3>Theme</h3>
+```
+
+### `main-landmark`
+
+A page **must** put its main content inside `<main>`.
+
+**Why:** people who use a screen reader can jump straight past the navigation to the content.
+
+Good:
+
+```html
+<main>
+  <h1>Settings</h1>
+</main>
+```
+
+Bad:
+
+```html
+<div class="content">
+  <h1>Settings</h1>
+</div>
+```
+
+### `keyboard-access`
+
+Everything **must** work with the keyboard alone, and the focus must always be easy to see.
+
+**Why:** some people cannot use a mouse, and without a visible focus they do not know where they are.
+
+Good:
+
+```css
+:focus-visible {
+  outline: 3px solid #1a56db;
+}
+```
+
+Bad:
+
+```css
+:focus {
+  outline: none;
+}
+```
+
+### `dialog-focus`
+
+An open dialog **must** keep the focus inside, close with `Escape`, and then give the focus back to the control that opened it.
+
+**Why:** otherwise the focus goes to the page behind, which the person cannot see.
+
+Good:
+
+```js
+dialog.showModal(); // a native <dialog> does all of this
+```
+
+Bad: a `<div>` on top of the page, and `Tab` moves through the links behind it.
+
+### `named-controls`
+
+Each input **must** have a `<label>`, and each button with only an icon must have a name.
+
+**Why:** a screen reader reads the name. A placeholder disappears when people start to write.
+
+Good:
 
 ```html
 <label for="email">Email</label>
-<input id="email" type="email" aria-describedby="email-error" />
-<p id="email-error">Enter an address such as ada@example.com.</p>
+<input id="email" type="email" />
 
 <button type="button" aria-label="Close">×</button>
 ```
 
+Bad:
+
+```html
+<input type="email" placeholder="Email" />
+```
+
+### `described-images`
+
+An image that says something **must** have an `alt` text that says the same. An image that only decorates must have `alt=""`.
+
+**Why:** people who do not see the image get the same information, and no noise.
+
+Good:
+
+```html
+<img src="sales.png" alt="Sales doubled from January to June" />
+<img src="wave.svg" alt="" />
+```
+
+Bad:
+
+```html
+<img src="sales.png" alt="image" />
+```
+
+### `enough-contrast`
+
+Text **must** have a contrast of at least 4.5:1 with its background. Large text, icons and the borders of controls need 3:1.
+
+**Why:** pale text is hard to read for many people, and for everyone in the sun.
+
+Good:
+
+```css
+color: #595959; /* 7:1 on white */
+```
+
+Bad:
+
+```css
+color: #aaaaaa; /* 2.3:1 on white */
+```
+
+### `not-only-color`
+
+Color **must not** be the only sign of an error or a status. Add a text, and link it to its control.
+
+**Why:** many people do not see the difference between red and green.
+
+Good:
+
+```html
+<input
+  id="email"
+  type="email"
+  aria-describedby="email-error"
+  aria-invalid="true"
+/>
+<p id="email-error">Write an address such as ada@example.com.</p>
+```
+
+Bad:
+
+```html
+<input class="red-border" type="email" />
+```
+
+### `less-motion`
+
+Animations that are not necessary **must** stop when the person asks the system for less motion.
+
+**Why:** movement on the screen makes some people sick.
+
+Good:
+
 ```css
 @media (prefers-reduced-motion: reduce) {
-  * {
+  .banner {
     animation: none;
-    transition: none;
   }
 }
 ```
 
-Breaks the standard: `<div onclick="save()">Save</div>` (AX-1),
-`outline: none` with no replacement (AX-4), and a red border as the only sign
-of an error (AX-8).
+Bad: the banner always moves, whatever the settings of the system say.
+
+### `large-targets`
+
+A control **must** be at least 24 by 24 pixels, and 44 by 44 in an interface made for touch.
+
+**Why:** small controls are hard to press for people whose hands shake, and on every phone.
+
+Good:
+
+```css
+.icon-button {
+  min-height: 44px;
+  min-width: 44px;
+}
+```
+
+Bad:
+
+```css
+.icon-button {
+  height: 16px;
+  width: 16px;
+}
+```
 
 ## Exceptions
 
-Content that cannot be made accessible, such as a map from another company,
-offers the same information in another accessible form.
-
-## Related
-
-- [Testing](./testing.md): the end-to-end tests that run the checks, and
-  locators by role (TT-10).
+Content of another company that we cannot change, such as a map, needs the same information in another form next to it.

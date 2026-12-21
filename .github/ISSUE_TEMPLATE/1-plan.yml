@@ -5,12 +5,12 @@ body:
   - type: markdown
     attributes:
       value: |
-        A plan lists the steps of one request, one issue per step or topic (IW-3). Open the step issues first, or add them as you go, and tick each one when its change is pushed (IW-7). A single-step request needs no plan: open a task instead.
+        A plan lists the steps of one request, one issue per step or topic. Open the step issues first, or add them as you go, and tick each one when its change is pushed. A single-step request needs no plan: open a task instead.
   - type: dropdown
     id: packages
     attributes:
-      label: Packages or areas
-      description: Which workspace packages or areas does this plan touch?
+      label: Areas
+      description: Which areas of the repository does this plan touch?
       multiple: true
       options:
         - Command (src/)

@@ -1,134 +1,179 @@
 ---
-id: dependencies
-title: Dependencies
-summary: Projects add few dependencies, install them from a lock file, and update them in small, reviewed, delayed steps.
-prefix: DP
-labels: [dependencies, security]
-skills: [configure-renovate, update-dependencies]
-status: draft
+summary: A project has few dependencies, installs exact versions, and reads each update, so that code from strangers does not surprise it.
 ---
 
 # Dependencies
 
-## Decision
+A dependency is code that someone else writes, and that runs with all our permissions. Each one is work to update, and a risk. These rules are for Node.js projects that use pnpm.
 
-Node.js projects manage dependencies with pnpm, and Python projects with uv.
-Every install in CI uses the frozen lock file, install scripts run only for
-packages someone reviewed, and new releases wait a few days before anyone
-installs them. Renovate opens update pull requests once a week, and a person
-reviews and merges them.
+## Rules
 
-## Why
+### `needed-dependencies`
 
-Every dependency runs with the project's permissions, and a compromised
-release is usually found and yanked within days. A lock file makes every
-install the same, a release delay leaves time for the yank, and reviewed
-install scripts stop the most common attack. Small, regular updates are easy
-to check and to revert; a year of updates at once is neither. Fewer
-dependencies mean fewer of all these problems.
+Before you add a dependency, you **must** check that Node.js, the browser or a package that you already have cannot do the job. Check also who publishes it, and what it brings with it.
 
-## Requirements
+**Why:** the safest dependency is the one that you do not have.
 
-### Adding
+Good:
 
-- **DP-1** (must) Add a dependency only when the platform or an existing
-  dependency cannot do the job, after checking who publishes it and what it
-  brings. Remove the unused ones.
-- **DP-2** (must) Commit the lock file with every change to a manifest, and
-  install in CI with `pnpm install --frozen-lockfile` or `uv sync --locked`.
-- **DP-3** (must) Allow install scripts only for reviewed packages, in
-  `allowBuilds` of `pnpm-workspace.yaml`.
-- **DP-4** (must) In a workspace, add a dependency to the package that uses
-  it, keep shared versions in the catalog with `catalog:`, and reference
-  workspace packages with `workspace:*`.
-- **DP-5** (should) Use `peerDependencies` for packages that the host
-  provides, such as `eslint` for an ESLint plugin.
-- **DP-6** (must not) Commit binaries or build output, except intended
-  assets.
+```js
+import { parseArgs } from 'node:util';
+```
 
-### Updating
+Bad: a new package that reads the arguments of the command line, for one script.
 
-- **DP-7** (must) Wait before installing new versions: keep pnpm's
-  `minimumReleaseAge` or uv's `exclude-newer`, and set Renovate's
-  `minimumReleaseAge` longer.
-- **DP-8** (must) Audit in CI with `pnpm audit --audit-level=high` or
-  `uv audit --locked`, and fix high and critical advisories, or write down
-  why they do not apply.
-- **DP-9** (must) Configure Renovate in one file, `.github/renovate.json5`,
-  with a weekly schedule, pinned action digests, and commit messages that
-  pass Commitlint.
-- **DP-10** (must) Merge a verified high or critical security fix at once,
-  review minor and patch updates grouped, and each major update on its own,
-  after reading its migration guide.
-- **DP-11** (must) Read the lock file diff of an update, not only the CI
-  result, and look for unexpected packages and install scripts.
-- **DP-12** (must not) Merge major updates automatically.
-- **DP-13** (must) Write down every version held back, or let in before the
-  release delay, with the reason and when to remove it.
-- **DP-14** (should) Turn on Dependabot alerts, and keep Renovate the only
-  tool that opens updates: no Dependabot version or security updates.
-- **DP-15** (should) Review each dependency change with the Socket Security
-  app, which flags malware, new install scripts, typosquats and new
-  maintainers in pull requests (DP-1, DP-11). A malware alert blocks the
-  merge.
+### `no-unused-dependencies`
 
-## Adopt it
+A project **must not** keep a dependency that nothing uses.
 
-- Pin pnpm in `packageManager`, and keep its settings, and the catalog of a
-  workspace, in `pnpm-workspace.yaml`.
-- Install the Renovate app on the repository, and add
-  `.github/renovate.json5`.
-- Install the [Socket Security](https://github.com/apps/socket-security)
-  app on the repository or the organization.
-- Add `pnpm audit` or `uv audit` to CI, as the
-  [continuous integration](./continuous-integration.md) standard says.
-- pnpm 12 can also install Python packages, but the feature is experimental
-  and applies no release delay to them. Prefer uv for Python.
-- Agents follow the same steps as people, with the `update-dependencies` and
-  `configure-renovate` skills.
+**Why:** it still has to be installed, updated and checked.
 
-## Examples
+Good:
 
-`pnpm-workspace.yaml`:
+```sh
+pnpm remove left-pad
+```
+
+Bad: a package stays in `package.json` a year after its last import.
+
+### `committed-lock-file`
+
+The lock file **must** be in Git, and change in the same commit as `package.json`.
+
+**Why:** everyone gets exactly the same versions.
+
+Good:
+
+```sh
+git add package.json pnpm-lock.yaml
+```
+
+Bad:
+
+```gitignore
+pnpm-lock.yaml
+```
+
+### `frozen-ci-install`
+
+CI **must** install with the lock file as it is.
+
+**Why:** CI tests the versions that people use, and fails if the lock file is old.
+
+Good:
+
+```yaml
+- run: pnpm install --frozen-lockfile
+```
+
+Bad:
+
+```yaml
+- run: pnpm install --no-frozen-lockfile
+```
+
+### `approved-install-scripts`
+
+A package **must not** run install scripts until a person has approved it in `allowBuilds`, with the reason.
+
+**Why:** these scripts run on every computer and in CI, and attackers use them.
+
+Good:
 
 ```yaml
 allowBuilds:
-  lefthook: true
+  lefthook: true # It installs the Git hooks.
+```
+
+Bad: a package is approved only because the installation printed a warning.
+
+### `release-delay`
+
+A project **must** wait at least one day before it installs a new version. The tool that proposes updates must wait longer than pnpm.
+
+**Why:** most harmful versions are found and removed within a few hours.
+
+Good:
+
+```yaml
+# pnpm-workspace.yaml, in minutes
 minimumReleaseAge: 1440
 ```
 
-`.github/renovate.json5`:
+Bad:
 
-```json5
-{
-  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
-  extends: ['config:recommended', 'helpers:pinGitHubActionDigests'],
-  schedule: ['before 6am on monday'],
-  minimumReleaseAge: '3 days',
-  prCreation: 'not-pending',
-  rangeStrategy: 'bump',
-  semanticCommitType: 'build',
-  semanticCommitScope: null,
-}
+```yaml
+minimumReleaseAge: 0
 ```
 
-Breaks the standard: `pnpm install` without `--frozen-lockfile` in CI (DP-2),
-a package added to `allowBuilds` only because the install failed (DP-3), and
-a Renovate rule that merges majors automatically (DP-12).
+### `read-update-diff`
+
+Before you merge an update, you **must** read the release notes and the diff of the lock file, and look for packages that you do not expect.
+
+**Why:** passed tests do not show a new package that steals tokens.
+
+Good: an update of a date library adds a package that opens network connections, so you stop and ask.
+
+Bad: the checks are green, so you merge.
+
+### `separate-major-updates`
+
+A major update **must** have its own pull request, and a person must merge it after reading how to migrate.
+
+**Why:** a major version breaks something by definition, and alone it is easy to undo.
+
+Good:
+
+```text
+build: update eslint to v11
+```
+
+Bad: Renovate merges a major update by itself, together with ten others.
+
+### `fast-security-fixes`
+
+A fix for a high or critical vulnerability that affects the project **must** be merged as soon as it is checked, without waiting for the other updates.
+
+**Why:** attackers read the same announcement.
+
+Good: the fix gets its own pull request on the same day.
+
+Bad: the fix waits for the group of updates of next Monday.
+
+### `known-vulnerabilities`
+
+A tool **must** look for known vulnerabilities in the dependencies, such as `pnpm audit` in CI, or the Dependabot alerts of GitHub.
+
+**Why:** a version that was safe yesterday can have a known problem today.
+
+Good:
+
+```sh
+pnpm audit --audit-level=high
+```
+
+Bad: someone runs an audit by hand, once a year.
+
+### `explained-exceptions`
+
+When you hold back a version, or let one in before the delay, you **must** write why, and when the exception can go.
+
+**Why:** without a reason, nobody dares to remove it.
+
+Good:
+
+```yaml
+minimumReleaseAgeExclude:
+  - 'some-package@2.1.4' # Security fix. Remove after 2026-02-01.
+```
+
+Bad:
+
+```yaml
+minimumReleaseAgeExclude:
+  - 'some-package@2.1.4'
+```
 
 ## Exceptions
 
-A security fix, or a release of a package that the same team publishes, may
-skip the delay of DP-7 after a person checks it, with an entry in
-`minimumReleaseAgeExclude` (DP-13).
-
-## Related
-
-- [Continuous integration](./continuous-integration.md): the frozen install
-  and the audit in CI.
-- [Commit messages](./commit-messages.md): the format of the Renovate
-  commits.
-- [Repository baseline](./repository-baseline.md): the tracked lock file
-  (RB-6).
-- [Python projects](./python-projects.md): uv, its lock file and its
-  release delay.
+The packages that the same team publishes can skip `release-delay`, with a reason as `explained-exceptions` asks.

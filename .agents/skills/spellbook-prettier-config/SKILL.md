@@ -1,49 +1,77 @@
 ---
 name: spellbook-prettier-config
-description: Set up, extend and troubleshoot Prettier with @famiglio/prettier-config - the formatting rules, the plugins for package.json, shell, TOML, XML, .properties and .editorconfig files, the astro, svelte, tailwind, sql, nginx and multiline-arrays configurations, mergeConfigs, the pnpm publicHoistPattern, and .prettierignore. Use when the user creates or changes prettier.config.*, adds a Prettier plugin, or asks why a file is not formatted in a project that uses the spellbook configs.
+description: Sets up, extends, and troubleshoots Prettier with @famiglio/prettier-config, including plugin resolution, framework configs, and .prettierignore generation. Use when the user creates or changes prettier.config.*, adds a Prettier plugin, updates .prettierignore, or fixes formatting mismatches in a project using spellbook configs.
 license: MIT
+compatibility: Needs Node.js and pnpm.
 metadata:
   author: famiglio
   package: '@famiglio/prettier-config'
 ---
 
-# spellbook Prettier
+# Configure Prettier
 
-`@famiglio/prettier-config` sets the Prettier formatting rules and installs plugins for `package.json`, shell scripts, TOML, XML, `.properties` and `.editorconfig` files. It also has configurations for Astro, Svelte, Tailwind CSS, SQL and nginx.
+1. See what the project already has:
 
-## Steps
+   ```sh
+   git ls-files | grep -iE 'prettier|pnpm-workspace'
+   cat package.json
+   ```
 
-1. **Install** the package and Prettier as dev dependencies:
+   If an old `.prettierrc*` exists, ask before replacing it with `prettier.config.mjs`.
+
+2. Install `@famiglio/prettier-config` and Prettier (plus any framework plugins the project uses, such as `prettier-plugin-tailwindcss`, `prettier-plugin-astro`, `prettier-plugin-svelte`, `prettier-plugin-sql`, or `prettier-plugin-nginx`):
 
    ```sh
    pnpm add -D @famiglio/prettier-config prettier
    ```
 
-2. **With pnpm, hoist the plugins.** pnpm does not hoist the dependencies of a package, so Prettier cannot find the plugins that this package installs. Add the `publicHoistPattern` of [assets/pnpm-workspace.yaml](assets/pnpm-workspace.yaml) to the `pnpm-workspace.yaml` of the project root, then run `pnpm install`. npm, Yarn and Bun need no change.
-3. **Write the configuration.** Copy [assets/prettier.config.mjs](assets/prettier.config.mjs) to the project root. For the other ways to write it, such as TypeScript, the `prettier` field of `package.json`, or changed options, read [references/config-files.md](references/config-files.md).
-4. **Add a framework or tool**, if the project uses Astro, Svelte, Tailwind CSS, SQL or nginx: read [references/configurations.md](references/configurations.md). Combine several with `mergeConfigs`, never by spreading `plugins` arrays.
-5. **Write `.prettierignore`** with the shared ignore patterns: run [scripts/write-prettierignore.mjs](scripts/write-prettierignore.mjs) from the project root, then add the project paths before the lines that start with `!`. See [references/prettierignore.md](references/prettierignore.md).
-6. **Check** that Prettier loads the configuration and formats the project:
+3. Do not add `publicHoistPattern` for the plugins: the configurations list them by absolute path, so Prettier finds them with every package manager. If an old setup added it only for these plugins, it can go.
 
-   ```sh
-   pnpm exec prettier --ignore-unknown --check .
+4. Write `prettier.config.mjs` in the project root. When combining framework configs (`astro`, `svelte`, `tailwind`, `sql`, `nginx`, `multiline-arrays`), use `mergeConfigs` rather than spreading `plugins` arrays, and keep `prettier-plugin-tailwindcss` last:
+
+   ```js
+   /**
+    * @file Prettier configuration for this project.
+    * @see {@link https://prettier.io/docs/configuration | Prettier config documentation}
+    */
+
+   import spellbook, {
+     mergeConfigs,
+     // overrides,
+     // plugins,
+   } from '@famiglio/prettier-config';
+
+   /**
+    * @type {import('prettier').Config}
+    */
+   export default mergeConfigs(spellbook, {
+     // plugins: [plugins.astro],
+     // overrides: [overrides.astro],
+   });
    ```
 
-   `--ignore-unknown` skips the files that no parser or plugin supports. If the command fails to load a plugin, or a file is not formatted as expected, read [references/troubleshooting.md](references/troubleshooting.md).
+   Keep `printWidth`, `tabWidth`, and `endOfLine` unless the user asks to change them, because `@famiglio/ide-config` uses the same values. Format Prisma schemas with `prisma format` rather than a Prettier plugin.
 
-## Rules
+5. Create `.prettierignore` from `@famiglio/prettier-config` if it does not exist, or ask before replacing an existing file (or compare and merge missing patterns by hand), then add project-specific ignore patterns at the end:
 
-- Keep `printWidth`, `tabWidth` and `endOfLine` unless the user asks: the `.editorconfig` and the VS Code settings of `@famiglio/ide-config` use the same values. The values are listed in [references/rules-and-plugins.md](references/rules-and-plugins.md).
-- Never add a plugin after `prettier-plugin-tailwindcss`: it must be the last one, and `mergeConfigs` puts it there.
-- Format Prisma schemas with `prisma format`, not with a Prettier plugin.
-- In a project that also uses `@famiglio/eslint-plugin`, ESLint runs Prettier as a rule, so `eslint --fix` formats the files that ESLint lints.
+   ```sh
+   cp node_modules/@famiglio/prettier-config/assets/.prettierignore .prettierignore
+   ```
 
-## References
+6. Add scripts to `package.json` and check formatting across the repository (`--ignore-unknown` skips unsupported file types):
 
-| File                                                    | Read it to                                                                  |
-| ------------------------------------------------------- | --------------------------------------------------------------------------- |
-| [config-files.md](references/config-files.md)           | Write the configuration as `.mjs`, `.ts`, `package.json` or `.prettierrc`.  |
-| [configurations.md](references/configurations.md)       | Use and combine the astro, svelte, tailwind, sql, nginx and arrays configs. |
-| [rules-and-plugins.md](references/rules-and-plugins.md) | Look up the formatting options, the plugins and the file overrides.         |
-| [prettierignore.md](references/prettierignore.md)       | Write and update `.prettierignore` with the shared patterns.                |
-| [troubleshooting.md](references/troubleshooting.md)     | Fix plugins that do not load, unsorted classes, and editor differences.     |
+   ```json
+   {
+     "scripts": {
+       ".cmd:prettier": "pnpm exec prettier --ignore-unknown",
+       "fmt": "pnpm run .cmd:prettier . --check",
+       "fmt:fix": "pnpm run .cmd:prettier . --write"
+     }
+   }
+   ```
+
+   ```sh
+   pnpm run fmt
+   ```
+
+   In projects that also use `@famiglio/eslint-plugin`, ESLint runs Prettier as a rule, so `pnpm lint:fix` also formats linted files.

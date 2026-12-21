@@ -1,119 +1,213 @@
 ---
-id: commit-messages
-title: Commit messages
-summary: Commit messages follow Conventional Commits, checked by Commitlint and written with czg, so the history is easy to scan and changelogs can be built from it.
-prefix: CM
-labels: [workflow, git]
-skills: []
-status: draft
+summary: Every commit message follows Conventional Commits, so that people and tools can read the history.
 ---
 
 # Commit messages
 
-## Decision
+Every commit message follows [Conventional Commits](https://www.conventionalcommits.org/). When all the messages have the same shape, people find a change quickly, and tools can choose the next version and write the changelog.
 
-Every commit message follows
-[Conventional Commits](https://www.conventionalcommits.org/):
-`<type>(<scope>): <summary>`. Commitlint checks each message in a `commit-msg`
-hook and in CI, and czg writes it for people who do not want to remember the
-types. Famiglio projects use `@famiglio/commitlint-config` and
-`@famiglio/cz-config`, so the answers to czg always make a message that
-Commitlint accepts.
+The same rules apply to the title of a pull request, because a squash merge turns it into the commit on `main`.
 
-## Why
+## Rules
 
-When every message has the same shape, people scan the history quickly, and
-tools such as Changesets and commitizen choose the next version and write the
-changelog from it. A check in a hook catches a bad message before it enters
-the history, where fixing it means rewriting it. One shared configuration
-keeps every Famiglio project the same, so nobody learns a new format for each
-repository.
+### `conventional-format`
 
-## Requirements
+A message **must** start with a type, an optional scope, an optional `!` for a breaking change, a colon and a summary: `<type>(<scope>)!: <summary>` (leaving out `(<scope>)` and `!` when they do not apply).
 
-- **CM-1** (must) Read the project's Commitlint and czg configurations, and
-  the presets they extend, before writing a message. Their rules win over the
-  defaults of this standard.
-- **CM-2** (must) Use the format `<type>(<scope>): <summary>`, with a type
-  that `type-enum` allows and that matches the change.
-- **CM-3** (must) Use a scope only when `scope-enum` allows it. With
-  `@famiglio/commitlint-config`, the scopes are `release` and the names of the
-  workspace packages, so a project with one package leaves the scope out.
-- **CM-4** (must) Write the summary in the imperative, starting with a
-  lowercase letter, with no final period.
-- **CM-5** (must) Keep the header within 72 characters, and each line of the
-  body and footer within 100.
-- **CM-6** (must) Add the emoji of the type after the colon only when the czg
-  configuration sets `useEmoji: true`.
-- **CM-7** (must) Mark a breaking change with `!` before the colon and a
-  `BREAKING CHANGE:` footer that says what users must do.
-- **CM-8** (should) Add a body, after a blank line, when the reason for the
-  change is not obvious.
-- **CM-9** (must) Check every message with Commitlint, in a `commit-msg` hook
-  and in CI, and check the title of each pull request, which becomes the
-  commit on `main`.
-- **CM-10** (must) Keep one Commitlint configuration, in
-  `commitlint.config.mjs`, and one czg configuration, in `cz.config.mjs`.
+**Why:** tools read the type and the scope from this exact shape.
 
-## Adopt it
-
-- Set up Commitlint and czg with the `spellbook-commitlint-config` and
-  `spellbook-cz-config` skills.
-- Run Commitlint in the `commit-msg` hook, and on the pull request title in
-  CI.
-- Check the commit messages of pull requests in CI too. A valid pull request
-  title does not prove that every contributor commit is valid. Define
-  `"lint:commits": "commitlint --verbose"` in `package.json` and check the range
-  in CI, for example:
-  `pnpm lint:commits --from origin/main --to HEAD`.
-
-The types and their emoji:
-
-| Type       | Emoji | Use it for                                      |
-| ---------- | ----- | ----------------------------------------------- |
-| `feat`     | ✨    | A new feature                                   |
-| `fix`      | 🐛    | A bug fix                                       |
-| `docs`     | 📖    | Documentation only                              |
-| `style`    | 🎨    | Formatting, with no change in meaning           |
-| `refactor` | 🧹    | A code change that is not a feature or a fix    |
-| `perf`     | 🚀    | A performance improvement                       |
-| `test`     | 🧪    | Tests                                           |
-| `build`    | 📦    | The build system or dependencies                |
-| `ci`       | 🤖    | CI configuration and scripts                    |
-| `chore`    | ♻️    | Other changes that do not touch source or tests |
-| `revert`   | 🔙    | Undoing an earlier commit                       |
-
-## Examples
+Good:
 
 ```text
-feat!: ✨ remove the v1 manifest
-
-Clients must read the v2 manifest, which holds the same fields.
-
-BREAKING CHANGE: the v1 manifest is no longer generated.
-Closes #42
+feat: add a dark theme
 ```
 
-Breaks the standard:
+Bad:
 
 ```text
-Added some stuff.
+Added a dark theme
 ```
 
-It has no type (CM-2), is not in the imperative, and ends with a period
-(CM-4). `feat(skills): add a skill` breaks CM-3 when `skills` is not an
-allowed scope, and a new feature typed `chore` hides it from the changelog
-(CM-2).
+### `matching-type`
+
+The type **must** be one of these, and it must match the change.
+
+| Type       | Use it for                                           |
+| ---------- | ---------------------------------------------------- |
+| `feat`     | A new feature                                        |
+| `fix`      | A bug fix                                            |
+| `docs`     | Documentation only                                   |
+| `style`    | Formatting that does not change what the code does   |
+| `refactor` | A code change that is not a feature or a fix         |
+| `perf`     | A change that makes the code faster                  |
+| `test`     | Tests only                                           |
+| `build`    | The build, or the dependencies                       |
+| `ci`       | The CI workflows                                     |
+| `chore`    | Anything else that does not change the code or tests |
+| `revert`   | Undoing an earlier commit                            |
+
+**Why:** a wrong type hides the change. Users never see a feature marked as `chore` in the changelog.
+
+Good:
+
+```text
+fix: keep the theme after a reload
+```
+
+Bad:
+
+```text
+chore: keep the theme after a reload
+```
+
+### `listed-scope`
+
+A project **must** define its scopes in both `commitlint.config.mjs` and `cz.config.mjs`, and a message **must not** use any other scope. The scope is optional.
+
+**Why:** when everyone invents scopes, the same part of the project gets three names. With one list, Commitlint refuses a wrong scope, and czg offers the right ones.
+
+Write the list once, in `commitlint.config.mjs`:
+
+```js
+export const scopes = ['button', 'menu'];
+
+export default {
+  extends: ['@commitlint/config-conventional'],
+  rules: { 'scope-enum': [2, 'always', scopes] },
+};
+```
+
+Then use it in `cz.config.mjs`:
+
+```js
+import { scopes } from './commitlint.config.mjs';
+
+export default { scopes, allowCustomScopes: false };
+```
+
+In a monorepo, you can use [`@famiglio/commitlint-config`](https://www.npmjs.com/package/@famiglio/commitlint-config) and [`@famiglio/cz-config`](https://www.npmjs.com/package/@famiglio/cz-config) instead. They use the names of the workspace packages as scopes, and add `release`.
+
+Good, with the list above:
+
+```text
+fix(button): show the focus ring
+```
+
+Bad, with the same list:
+
+```text
+fix(buttons-and-stuff): show the focus ring
+```
+
+### `imperative-summary`
+
+The summary **must** be an order, start with a lowercase letter, and have no final period.
+
+**Why:** it then completes the sentence "If applied, this commit will…".
+
+Good:
+
+```text
+docs: explain how to report a bug
+```
+
+Bad:
+
+```text
+docs: Explained how to report a bug.
+```
+
+### `short-lines`
+
+Every line **must** have at most 100 characters.
+
+**Why:** long lines are cut, or hard to read, on GitHub and in a terminal.
+
+Good:
+
+```text
+fix: stop the menu from closing on scroll
+```
+
+Bad:
+
+```text
+fix: stop the menu from closing when someone scrolls the page on a phone with a small screen and a slow connection
+```
+
+### `marked-breaking-change`
+
+A change that breaks something for its users **must** have `!` before the colon, and a `BREAKING CHANGE:` footer that says what they have to do.
+
+**Why:** it becomes a new major version, and the footer is what people read before they upgrade.
+
+Good:
+
+```text
+feat!: remove the v1 manifest
+
+BREAKING CHANGE: read the v2 manifest instead. It has the same fields.
+```
+
+Bad:
+
+```text
+feat: remove the v1 manifest
+```
+
+### `no-mixed-emoji`
+
+A message **must not** have an emoji, unless the project's commit tool adds one to every message.
+
+**Why:** a history where only some messages have an emoji is harder to scan.
+
+Good, in a project without emoji:
+
+```text
+feat: add a dark theme
+```
+
+Bad, in the same project:
+
+```text
+feat: ✨ add a dark theme
+```
+
+### `checked-messages`
+
+Commitlint **must** check every message in a `commit-msg` hook, and both the commits and the title of each pull request in CI.
+
+**Why:** the hook catches a mistake while it is easy to fix. CI catches it when someone has no hooks.
+
+Good, in `lefthook.yml`:
+
+```yaml
+commit-msg:
+  jobs:
+    - run: pnpm exec commitlint --edit {1}
+```
+
+Bad: a rule that is only written in the documentation, and that no tool checks.
+
+### `single-config`
+
+A project **must** have only one Commitlint configuration, `commitlint.config.mjs`. Where it is stricter than this standard, follow the configuration.
+
+**Why:** with two configurations, the hook and CI can disagree about the same message.
+
+Good:
+
+```text
+commitlint.config.mjs
+```
+
+Bad:
+
+```text
+.commitlintrc.json
+commitlint.config.mjs
+```
 
 ## Exceptions
 
-Commits that a tool writes, such as Renovate or a release bot, follow the
-tool's own format when Commitlint accepts it.
-
-## Related
-
-- [Git commits](./git-commits.md): what goes in a commit.
-- [Issue workflow](./issue-workflow.md): the title of the pull request, which
-  becomes the commit on `main`.
-- [Releases](./releases.md): the versions and changelogs that tools build
-  from the messages.
+Commits that a tool writes, such as Renovate, can use the tool's own wording if Commitlint accepts them.

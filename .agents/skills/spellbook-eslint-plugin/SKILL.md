@@ -1,54 +1,79 @@
 ---
 name: spellbook-eslint-plugin
-description: Set up, extend and troubleshoot ESLint flat configs with @famiglio/eslint-plugin - the recommended and nextjs configurations, the json, markdown, css and shell-bash configurations, rule overrides, ignores, monorepos, and the rules that code must follow (kebab-case file names, an @file header in every module, JSDoc, sorted imports). Use when the user creates or changes eslint.config.*, adds a rule override, or fixes ESLint errors in a project that uses the spellbook configs.
+description: Sets up, extends, and troubleshoots ESLint flat configs with @famiglio/eslint-plugin across JavaScript, TypeScript, JSON, Markdown, CSS, shell scripts, and Next.js. Use when the user creates or changes eslint.config.*, adds rule overrides or ignores, or fixes ESLint errors in a project using spellbook configs.
 license: MIT
+compatibility: Needs Node.js and pnpm.
 metadata:
   author: famiglio
   package: '@famiglio/eslint-plugin'
 ---
 
-# spellbook ESLint
+# Configure ESLint
 
-`@famiglio/eslint-plugin` ships ESLint flat configurations for JavaScript, TypeScript, JSON, Markdown, CSS, shell scripts and Next.js. They also run Prettier as a rule.
-
-## Steps
-
-1. **Install** the plugin and its peer dependencies as dev dependencies:
+1. See what the project already has:
 
    ```sh
-   pnpm add -D @famiglio/eslint-plugin eslint typescript
+   git ls-files | grep -iE 'eslint'
+   cat package.json
    ```
 
-   The peer dependencies are `eslint` 10 and `typescript` `>=4.8.4 <6.1.0`.
+   If the project has legacy `.eslintrc*` files, ask before replacing them with flat `eslint.config.mjs`.
 
-2. **Choose one configuration:** `recommended` for any project, or `nextjs` for a Next.js application. `nextjs` already holds everything in `recommended`, so never use both. See [references/configurations.md](references/configurations.md).
-3. **Write the configuration.** Copy [assets/eslint.config.mjs](assets/eslint.config.mjs) to the project root. For TypeScript, subpath imports or several configurations, read [references/config-files.md](references/config-files.md).
-4. **Customize it**, if the project needs it: ignores, rule overrides for some files, or a second configuration in a monorepo package. See [references/customize.md](references/customize.md).
-5. **Check** the project, then fix what can be fixed:
+2. Install the plugin and its peer dependencies (`eslint` 10.4 or later, `prettier` 3.7 or later, and `typescript` `>=4.8.4 <6.1.0`; do not replace TypeScript 6 with TypeScript 7 until `typescript-eslint` supports it, and keep the `@6`, because `typescript` alone installs 7):
 
    ```sh
-   pnpm exec eslint --no-warn-ignored .
-   pnpm exec eslint --no-warn-ignored --fix .
+   pnpm add -D @famiglio/eslint-plugin eslint prettier typescript@6
    ```
 
-   `--no-warn-ignored` keeps ESLint quiet about ignored files passed on the command line, for example by a Git hook. If ESLint fails to load or reports problems you do not expect, read [references/troubleshooting.md](references/troubleshooting.md).
+3. Choose one base configuration and write `eslint.config.mjs` in the project root:
+   - `famiglio.configs.recommended` for any JavaScript, TypeScript, JSON, `package.json`, Markdown, CSS, or shell project.
+   - `famiglio.configs.nextjs` for a Next.js app (`nextjs` already includes `recommended`; never include both).
+   - Standalone configs (`javascript`, `json`, `package-json`, `markdown`, `css`, `shell-bash`, `ignores`, `prettier`) are also exposed on `famiglio.configs` and via `@famiglio/eslint-plugin/configs/<name>`.
+   - `ignores` automatically loads `.gitignore` from `process.cwd()` when present alongside the shared ignore list, which has only generated and downloaded files: `AGENTS.md`, changesets and `.vscode/settings.json` are linted. If ESLint can start from another folder (a monorepo package or an editor), also add `includeIgnoreFile(path.join(import.meta.dirname, '.gitignore'), { gitignoreResolution: true })` from `eslint/config` to the root `eslint.config.mjs`.
 
-## Rules for the Code You Write
+   ```js
+   /**
+    * @file ESLint flat configuration for this project.
+    * @see {@link https://eslint.org/docs/latest/use/configure/ | ESLint documentation}
+    */
 
-The configurations report code that does not follow these rules. Follow them when you write or change code; the full list is in [references/rules.md](references/rules.md).
+   import { defineConfig, globalIgnores } from 'eslint/config';
+   import famiglio from '@famiglio/eslint-plugin';
 
-- Start every JavaScript and TypeScript module with a JSDoc block that has one `@file` tag.
-- Name files and folders in kebab-case.
-- Write a JSDoc comment with a description on each function, method and class.
-- Start unused variables and arguments with `_`.
-- Let `eslint --fix` sort the imports: do not sort them by hand.
+   /**
+    * @type {import('eslint').Linter.Config[]}
+    */
+   export default defineConfig([
+     globalIgnores(['docs/standards/**/!(*.local).md']),
+     famiglio.configs.recommended,
+   ]);
+   ```
 
-## References
+   Put any project-specific ignores or overrides after `famiglio.configs.recommended`.
 
-| File                                                | Read it to                                                                |
-| --------------------------------------------------- | ------------------------------------------------------------------------- |
-| [config-files.md](references/config-files.md)       | Write the configuration as `.mjs` or `.ts`, with the plugin or a subpath. |
-| [configurations.md](references/configurations.md)   | Choose between the six configurations and see the files each one lints.   |
-| [customize.md](references/customize.md)             | Add ignores, override rules for some files, and set up a monorepo.        |
-| [rules.md](references/rules.md)                     | Look up what the configurations enforce, and why.                         |
-| [troubleshooting.md](references/troubleshooting.md) | Fix a configuration that does not load, peer warnings and editor issues.  |
+4. Add the scripts to `package.json`:
+
+   ```json
+   {
+     "scripts": {
+       ".cmd:eslint": "pnpm exec eslint --no-warn-ignored",
+       "lint": "pnpm run .cmd:eslint .",
+       "lint:fix": "pnpm run .cmd:eslint --fix ."
+     }
+   }
+   ```
+
+   `--no-warn-ignored` keeps ESLint quiet when Git hooks pass ignored files by name.
+
+5. Check the project and fix issues at their cause:
+
+   ```sh
+   pnpm run lint
+   pnpm run lint:fix
+   ```
+
+   Follow the rules enforced by `@famiglio/eslint-plugin`:
+   - Start every `.js`, `.mjs`, `.cjs`, `.ts`, `.mts` and `.cts` file with a `/** @file ... */` JSDoc block: a missing one is an error.
+   - Name files and folders in lowercase kebab-case.
+   - Document exported functions, methods, interfaces, and classes with JSDoc, prefix unused variables with `_`, and let `eslint --fix` sort imports.
+   - `@famiglio/eslint-plugin` runs Prettier as a rule, except on shell scripts, whose format `prettier --check` checks; read `git diff` after running `lint:fix`.

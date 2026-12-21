@@ -4,9 +4,9 @@
 #    A GitHub App opens it, so the required checks run on it.
 # 2. When no changeset is pending and the version in package.json has no
 #    v<version> tag yet, that is, after the version pull request is merged,
-#    waits for a person's approval in the `npm` environment (RL-15). It then
-#    publishes with trusted publishing and provenance (RL-11), and tags the
-#    release (RL-9).
+#    waits for a person's approval in the `npm` environment. It then
+#    publishes with trusted publishing and provenance, and tags the
+#    release.
 name: Release Package
 
 on:
@@ -70,7 +70,7 @@ jobs:
         uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           github-token: ${{ steps.app-token.outputs.token }}
-          version-script: pnpm release:version
+          version-script: pnpm bump:version
           commit-message: 'chore(release): ♻️ version package'
           pr-title: 'chore(release): ♻️ version package'
           create-github-releases: false
@@ -124,7 +124,7 @@ jobs:
             should_publish=true
             echo "v${version} has no tag: publish it."
           fi
-          # A prerelease, such as 1.0.0-alpha.1, never goes to `latest` (RL-12).
+          # A prerelease, such as 1.0.0-alpha.1, never goes to `latest`.
           case "$version" in
             *-*) dist_tag=next ;;
             *) dist_tag=latest ;;
@@ -141,13 +141,13 @@ jobs:
     if: needs.check.outputs.should-publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Required reviewers approve each publish (CI-14, RL-15).
+    # Required reviewers approve each publish.
     environment:
       name: npm
       url: https://www.npmjs.com/package/@famiglio/rites
     permissions:
       contents: read
-      # Trusted publishing and provenance (RL-11, CI-13).
+      # Trusted publishing and provenance.
       id-token: write
 
     steps:
@@ -168,7 +168,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The log shows the contents of the tarball (RL-10). prepack builds it.
+      # The log shows the contents of the tarball. prepack builds it.
       - name: Preview the package contents
         run: pnpm preview:pack
 

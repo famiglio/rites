@@ -3,9 +3,6 @@
 # Docs: https://docs.coderabbit.ai/reference/configuration-v3
 # The organization defaults apply first. This file adds the settings of the
 # repository, which are merged with the organization ones.
-#
-# V3 has no path_instructions: the review instructions for each part of the
-# repository are Markdown documents in .coderabbit/instructions/.
 version: 3
 language: en-US
 inheritance: true
@@ -30,70 +27,55 @@ reviews:
       - '!**/*.log'
       - '!.DS_Store'
 
-    # The adopted standards and the ADRs are the source of truth for the
-    # conventions, so every review checks the changes against them.
+    # Check each change against the documents that set its rules. Files such as
+    # AGENTS.md and CLAUDE.md are read by default, so they are not listed.
     code_guidelines:
       enabled: true
       filePatterns:
-        - '**/AGENTS.md'
-        - '**/CLAUDE.md'
-        - '**/GEMINI.md'
-        - files: 'docs/standards/*.md'
-          applyTo: '**'
-        - files: 'docs/adr/*.md'
-          applyTo: '**'
-        - files: '.coderabbit/instructions/source-code.md'
-          applyTo: 'src/**'
-        - files: '.coderabbit/instructions/tests.md'
-          applyTo: 'tests/**'
-        - files: '.coderabbit/instructions/github-workflows.md'
-          applyTo: '.github/workflows/**'
-        - files: '.coderabbit/instructions/github-workflows.md'
-          applyTo: '.github/rulesets/**'
-        - files: '.coderabbit/instructions/tooling.md'
-          applyTo: 'eslint.config.mjs'
-        - files: '.coderabbit/instructions/tooling.md'
-          applyTo: 'prettier.config.mjs'
-        - files: '.coderabbit/instructions/tooling.md'
-          applyTo: '.config/cspell.yaml'
-        - files: '.coderabbit/instructions/tooling.md'
-          applyTo: 'commitlint.config.mjs'
-        - files: '.coderabbit/instructions/tooling.md'
-          applyTo: 'cz.config.mjs'
-        - files: '.coderabbit/instructions/tooling.md'
-          applyTo: '.config/lefthook.yml'
-        - files: '.coderabbit/instructions/tooling.md'
-          applyTo: '.github/renovate.json5'
-        - files: '.coderabbit/instructions/tooling.md'
-          applyTo: 'tsconfig*.json'
-        - files: '.coderabbit/instructions/tooling.md'
-          applyTo: 'pnpm-workspace.yaml'
-        - files: '.coderabbit/instructions/root-config.md'
+        - files: 'docs/standards/javascript.md'
+          applyTo: '**/*.js,**/*.mjs,**/*.cjs,**/*.ts,**/*.mts,**/*.cts'
+        - files: 'docs/standards/typescript.md'
+          applyTo: '**/*.ts,**/*.mts,**/*.cts,**/tsconfig*.json'
+        - files: 'docs/standards/testing.md'
+          applyTo: 'src/**,tests/**,vitest.config.ts'
+        - files: 'docs/standards/error-handling.md'
+          applyTo: '**/*.js,**/*.mjs,**/*.cjs,**/*.ts,**/*.mts,**/*.cts'
+        - files: 'docs/standards/input-validation.md'
+          applyTo: '**/*.js,**/*.mjs,**/*.cjs,**/*.ts,**/*.mts,**/*.cts'
+        - files: 'docs/standards/runtime-configuration.md'
+          applyTo: 'src/**,.env.example'
+        - files: 'docs/standards/dependencies.md'
+          applyTo: 'package.json,pnpm-workspace.yaml,.github/renovate.json5'
+        - files: 'docs/standards/packagejson.md'
           applyTo: 'package.json'
-        - files: '.coderabbit/instructions/root-config.md'
-          applyTo: '.nvmrc'
-        - files: '.coderabbit/instructions/root-config.md'
-          applyTo: '.gitignore'
-        - files: '.coderabbit/instructions/root-config.md'
-          applyTo: '.gitattributes'
-        - files: '.coderabbit/instructions/root-config.md'
-          applyTo: '.editorconfig'
-        - files: '.coderabbit/instructions/root-config.md'
-          applyTo: 'README.md'
-        - files: '.coderabbit/instructions/root-config.md'
-          applyTo: 'LICENSE'
-        - files: '.coderabbit/instructions/root-config.md'
-          applyTo: 'AGENTS.md'
-        - files: '.coderabbit/instructions/root-config.md'
-          applyTo: 'CLAUDE.md'
-        - files: '.coderabbit/instructions/root-config.md'
-          applyTo: 'GEMINI.md'
-        - files: '.coderabbit/instructions/root-config.md'
+        - files: 'docs/standards/nodejs.md'
+          applyTo: 'package.json,.nvmrc'
+        - files: 'docs/standards/workflows.md'
+          applyTo: '.github/workflows/**'
+        - files: 'docs/standards/branch-protection.md'
+          applyTo: '.github/rulesets/**'
+        - files: 'docs/standards/documentation.md'
+          applyTo: '**/*.md'
+        - files: 'docs/standards/releases.md'
+          applyTo: 'package.json,CHANGELOG.md,.changeset/**'
+        - files: 'docs/standards/ai-agents.md'
+          applyTo: 'AGENTS.md,CLAUDE.md,GEMINI.md'
+        - files: 'docs/standards/quality-checks.md'
+          applyTo: '.config/lefthook.yml,eslint.config.mjs,prettier.config.mjs,.config/cspell.yaml,commitlint.config.mjs,cz.config.mjs,package.json'
+        - files: 'docs/standards/repository.md'
+          applyTo: 'README.md,LICENSE,.gitignore,.gitattributes,.editorconfig'
+        - files: 'docs/standards/filenames.md'
+          applyTo: '**'
+        - files: 'docs/standards/secrets.md'
+          applyTo: '**'
+        - files: 'docs/standards/development-environment.md'
           applyTo: 'CONTRIBUTING.md'
-        - files: '.coderabbit/instructions/root-config.md'
-          applyTo: 'CODE_OF_CONDUCT.md'
-        - files: '.coderabbit/instructions/root-config.md'
+        - files: 'docs/standards/vulnerabilities.md'
           applyTo: 'SECURITY.md'
+        - files: 'docs/standards/commit-messages.md'
+          applyTo: 'commitlint.config.mjs,cz.config.mjs'
+        - files: 'docs/standards/packagejson.local.md'
+          applyTo: 'package.json'
 
     merge_risk_instructions: |
       This repository is rites, the `@famiglio/rites` command-line tool,
@@ -105,10 +87,10 @@ reviews:
       Higher risk:
       - .github/rulesets/**: it changes branch protection.
       - .github/workflows/**: they run in CI with repository permissions.
-      - An adopted standard copy in docs/standards/<id>.md is edited directly
-        instead of recording a departure in docs/standards/<id>.local.md or an
-        ADR (AG-8).
-      - The decision of an accepted ADR is rewritten instead of superseded.
+      - An adopted standard copy in docs/standards/<standard>.md is edited directly
+        instead of recording a change in docs/standards/<standard>.local.md.
+      - package.json gets a devEngines field: packageManager alone pins pnpm,
+        so that npx keeps working (famiglio/rede#234).
       - package.json, pnpm-workspace.yaml, .config/lefthook.yml or the
         ESLint, Prettier, CSpell and Commitlint configs change: they affect
         every commit.
@@ -129,7 +111,7 @@ reviews:
     summary:
       placement: description
       instructions: |
-        Name the ADRs (by number), local standard departures, workflows,
+        Name the local changes to the standards, workflows,
         scripts and commands that the pull request adds or changes, and summarize any
         changes to baseline templates or tooling configuration.
     metadata:
@@ -165,4 +147,4 @@ reviews:
       enabled: false
 
 fun:
-  tone_instructions: Write review comments in plain English, with short sentences and the active voice, as docs/standards/documentation.md asks (DOC-9).
+  tone_instructions: Write review comments in plain English, with short sentences and the active voice, as docs/standards/documentation.md asks.

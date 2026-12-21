@@ -24,7 +24,7 @@ Replace `YOUR-USERNAME` with your GitHub username if you work on a fork. `pnpm i
 
 ## Work in Issues
 
-Every change is planned as GitHub issues before any file is edited, and delivered issue by issue on one branch and one pull request, as the [issue workflow standard](./docs/standards/issue-workflow.md) says. The issues hold the plan and the progress, so anyone can resume the work if it stops halfway.
+Every change is planned as GitHub issues before any file is edited, and delivered issue by issue on one branch and one pull request, as the [work on an issue standard](./docs/standards/work-on-issue.md) says. The issues hold the plan and the progress, so anyone can resume the work if it stops halfway.
 
 | Where        | What it holds                                                                    |
 | ------------ | -------------------------------------------------------------------------------- |
@@ -73,7 +73,7 @@ If your work depends on a pull request that is not merged yet, ask before you st
 
 Take the steps in the order of the plan, one at a time:
 
-1. Make only the change of that issue. Add or update the tests, and update the README when the behavior or the options of the command change. When users of `rites` should know about the change, such as a new command or option, or a fixed bug, add a changeset with `pnpm changeset` (see [`.changeset/README.md`](./.changeset/README.md)). Tests, CI and internal documentation need none.
+1. Make only the change of that issue. Add or update the tests, and update the README when the behavior or the options of the command change. When users of `rites` should know about the change, such as a new command or option, or a fixed bug, add a changeset with `pnpm note:change` (see [`.changeset/README.md`](./.changeset/README.md)). Tests, CI and internal documentation need none.
 2. Run the checks:
 
    ```bash
@@ -138,14 +138,14 @@ The Git hooks check your work at each step: the staged files are linted, formatt
 
 The [Release Package](./.github/workflows/release-package.yml) workflow runs after each push to `main`:
 
-1. With changesets in `.changeset/`, it opens or updates the version pull request, `chore(release): ♻️ version package`, which runs `pnpm release:version`: it bumps the version in `package.json` and writes `CHANGELOG.md` (RL-5).
+1. With changesets in `.changeset/`, it opens or updates the version pull request, `chore(release): ♻️ version package`, which runs `pnpm bump:version`: it bumps the version in `package.json` and writes `CHANGELOG.md`.
 2. A maintainer reviews and squash-merges that pull request.
-3. No changeset is pending any more, and the version has no `v<version>` tag, so the workflow waits for a maintainer to approve the `npm` environment (RL-15). It then publishes `@famiglio/rites` with trusted publishing and provenance (RL-11), and creates the tag and the GitHub release (RL-9).
+3. No changeset is pending any more, and the version has no `v<version>` tag, so the workflow waits for a maintainer to approve the `npm` environment. It then publishes `@famiglio/rites` with trusted publishing and provenance, and creates the tag and the GitHub release.
 
 The workflow needs, in the repository settings:
 
 - A `release` environment with the `RELEASE_APP_CLIENT_ID` variable and the `RELEASE_APP_PRIVATE_KEY` secret of a GitHub App that can write contents and pull requests. A pull request opened with the default token would not start the required checks.
-- An `npm` environment with required reviewers (CI-14).
+- An `npm` environment with required reviewers.
 - On npm, this repository, the `release-package.yml` workflow and the `npm` environment as the trusted publisher of `@famiglio/rites`. No npm token is stored anywhere.
 
 ## Pull Request Checklist
@@ -156,8 +156,8 @@ The workflow needs, in the repository settings:
 - [ ] Each commit message and the pull request title follow the Conventional Commits format.
 - [ ] New and changed exports have JSDoc comments.
 - [ ] The README describes any change to the commands or their options.
-- [ ] A change that users should know about has a changeset (RL-8).
-- [ ] New dependencies are needed, reviewed and locked (DP-1, DP-2).
+- [ ] A change that users should know about has a changeset.
+- [ ] New dependencies are needed, reviewed and locked.
 
 ## License
 

@@ -1,106 +1,165 @@
 ---
-id: error-handling
-title: Error handling
-summary: Errors keep their cause, code handles only the errors it expects, and HTTP APIs return errors in one safe format.
-prefix: EH
-labels: [errors, code]
-skills: [harden-error-handling]
-status: draft
+summary: Errors keep their cause, are handled or passed on, and tell people what to do, so that problems are found quickly.
 ---
 
 # Error handling
 
-## Decision
+Every program fails at some point. What matters is that the failure is visible, that its cause is not lost, and that the message helps the person who reads it.
 
-Code throws `Error` objects, treats every caught value as `unknown`, and
-wraps an error only with its original as `cause`. A `catch` block handles
-the errors it expects and rethrows the rest. Outcomes that a caller must
-handle, such as "not found", are return values, not exceptions. HTTP APIs
-return every error as
-[RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457), with an
-accurate status code and a trace ID, and never with internal details.
+The rules about responses are for every HTTP API.
 
-## Why
+## Rules
 
-The message of an error says what failed; its cause says why. An error
-rethrown without its cause, or swallowed in an empty `catch`, turns a
-five-minute fix into a day of guessing. Return values make the expected
-cases visible in the types, so callers cannot forget them. One error format
-lets every client handle every error with the same code, and accurate status
-codes let caches, retries and monitoring do the right thing. Stack traces
-and SQL in a response help attackers, not users; a trace ID links the user's
-report to the full details in the logs.
+### `error-objects`
 
-## Requirements
+JavaScript and TypeScript code **must** throw an `Error`, or a class that extends it.
 
-### In code
+**Why:** only these have a stack, which says where the problem started.
 
-- **EH-1** (must) Throw `Error` objects or subclasses, never strings, numbers
-  or plain objects.
-- **EH-2** (must) Treat a caught value as `unknown`, and narrow it before
-  use.
-- **EH-3** (must) Keep the original when wrapping an error:
-  `new Error('Could not read the file', { cause: error })`.
-- **EH-4** (must not) Leave a `catch` block empty. To ignore an expected
-  error, check its code, rethrow every other error, and write why in a
-  comment.
-- **EH-5** (should) Return a discriminated union for outcomes that the caller
-  must handle, and throw for bugs and failures of the infrastructure.
-- **EH-6** (must) In a command-line tool, catch the top-level error, write a
-  clear message to `stderr`, and set `process.exitCode = 1` instead of
-  calling `process.exit(1)`.
-- **EH-7** (must) Log an error once, where it is handled, with its cause
-  (LG-8).
+Good:
 
-### In HTTP APIs
+```js
+throw new Error('The port must be a number.');
+```
 
-- **EH-8** (must) Return every `4xx` and `5xx` JSON error with
-  `Content-Type: application/problem+json` and the fields `type`, `title` and
-  `status`, from one error handler, with one more for unknown routes.
-- **EH-9** (must) Use the accurate status code, such as `400` for a
-  malformed request, `404` for not found or hidden, `409` for a conflict,
-  `422` for invalid data, and `429` with `Retry-After` for too many requests.
-- **EH-10** (must not) Return `200 OK` for an error, such as
-  `{ "success": false }`.
-- **EH-11** (must not) Put stack traces, SQL, file paths, constraint names or
-  credentials in a response. Return a trace ID, and keep the details in the
-  logs under that ID.
-- **EH-12** (must) Keep each published `type` URI stable: changing one is a
-  breaking change (RL-3).
+Bad:
 
-## Adopt it
+```js
+throw 'bad port';
+```
 
-- Test the error responses of an API: the status, the content type, and that
-  a `500` holds no internal details.
-- Agents follow the same steps as people, with the `harden-error-handling`
-  skill.
+### `helpful-messages`
 
-| Code         | Meaning                                                    |
-| ------------ | ---------------------------------------------------------- |
-| `400`        | The request is malformed                                   |
-| `401`        | The user is not signed in                                  |
-| `403`        | The user is not allowed to do this                         |
-| `404`        | It does not exist, or the API does not reveal that it does |
-| `409`        | It conflicts with the current state                        |
-| `422`        | The data is well formed but not valid                      |
-| `429`        | Too many requests; add a `Retry-After` header              |
-| `500`, `503` | Something failed on the server                             |
+The message of an error **must** say what went wrong, with the value or the file, and what to do when we know it, without printing a secret value: see [Secrets](secrets.md#no-printed-secrets).
 
-## Examples
+**Why:** the person who reads it can fix the problem without reading the code.
 
-```ts
-export async function readOptional(path: string): Promise<string | undefined> {
-  try {
-    return await readFile(path, 'utf8');
-  } catch (error) {
-    // A missing file is fine: the caller uses the defaults.
-    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
-      return undefined;
-    }
-    throw new Error(`Could not read ${path}`, { cause: error });
-  }
+Good:
+
+```text
+theme.json: "color" must be a text, such as "#ff0000". Found 12.
+```
+
+Bad:
+
+```text
+Invalid configuration
+```
+
+### `no-hidden-errors`
+
+A `catch` **must not** hide an error. If you expect one and can ignore it, check that it is that one, and say why in a comment. Throw all the others again.
+
+**Why:** a hidden error comes back later, in another place, where nobody understands it.
+
+Good:
+
+```js
+try {
+  return readFileSync(file, 'utf8');
+} catch (error) {
+  // Without a settings file, we use the default values.
+  if (error.code === 'ENOENT') return '{}';
+  throw error;
 }
 ```
+
+Bad:
+
+```js
+try {
+  return readFileSync(file, 'utf8');
+} catch {
+  return '{}';
+}
+```
+
+### `kept-cause`
+
+An error that replaces another one **must** keep the original error as its cause: `cause` in JavaScript and TypeScript, `%w` in [Go](go.md#wrapped-errors), or a source in [Rust](rust.md#kept-error-sources).
+
+**Why:** the new message helps people, and the old one helps to find the bug.
+
+Good:
+
+```js
+throw new Error(`Could not read ${file}.`, { cause: error });
+```
+
+Bad:
+
+```js
+throw new Error(`Could not read ${file}.`);
+```
+
+### `single-report`
+
+An error **must** be logged only once, where it is handled.
+
+**Why:** five copies of one error look like five problems.
+
+Good: the function throws, and only the handler of the request logs it.
+
+Bad: every function logs the error, and throws it again.
+
+### `failed-exit-code`
+
+A command that fails **must** write the message to `stderr`, and end with an exit code that is not 0.
+
+**Why:** other programs, and CI, see only the exit code.
+
+Good:
+
+```js
+console.error(error.message);
+process.exitCode = 1;
+```
+
+Bad:
+
+```js
+console.log('Something went wrong');
+```
+
+### `matching-status`
+
+An API **must** answer an error with the HTTP status that fits it, and never with `200`.
+
+| Status | Use it when                                              |
+| ------ | -------------------------------------------------------- |
+| `400`  | The request cannot be read                               |
+| `401`  | The user is not signed in                                |
+| `403`  | The user is not allowed to do this                       |
+| `404`  | It does not exist, or we do not want to say that it does |
+| `409`  | It conflicts with what is there now                      |
+| `422`  | The data can be read, but is not valid                   |
+| `429`  | There are too many requests. Add `Retry-After`           |
+| `500`  | Something failed in the server                           |
+
+**Why:** browsers, caches and other programs decide from the status.
+
+Good:
+
+```http
+HTTP/1.1 409 Conflict
+```
+
+Bad:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{ "success": false }
+```
+
+### `problem-details`
+
+The errors of a JSON API **must** use Problem Details, from [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), with `type`, `title` and `status`.
+
+**Why:** a client can read every error in the same way.
+
+Good:
 
 ```http
 HTTP/1.1 409 Conflict
@@ -108,24 +167,35 @@ Content-Type: application/problem+json
 
 {
   "type": "https://example.com/problems/email-taken",
-  "title": "Email already in use",
-  "status": 409,
-  "detail": "Another account uses this email address.",
-  "traceId": "4bf92f3577b34da6"
+  "title": "This email address is already in use",
+  "status": 409
 }
 ```
 
-Breaks the standard: `catch {}` (EH-4), `throw 'not found'` (EH-1), and a
-`500` response with the SQL that failed (EH-11).
+Bad:
+
+```json
+{ "err": "email!!" }
+```
+
+### `no-internal-details`
+
+A response **must not** show the inside of the server: stacks, SQL, or the paths of files. Log them, and answer with an ID that leads to the log.
+
+**Why:** they help an attacker, and not the user.
+
+Good:
+
+```json
+{ "title": "Something went wrong", "status": 500, "traceId": "4bf92f35" }
+```
+
+Bad:
+
+```json
+{ "error": "duplicate key in table users_private, /srv/app/db.js:42" }
+```
 
 ## Exceptions
 
-An API that must follow another published error format, such as GraphQL
-errors, follows that format, and still keeps internal details out (EH-11).
-
-## Related
-
-- [Logging](./logging.md): where an error is logged, and how.
-- [Input validation](./input-validation.md): the `422` errors of invalid
-  data.
-- [Testing](./testing.md): testing the errors through the public API (TT-1).
+An API that follows another published format, such as GraphQL, uses the errors of that format instead of `matching-status` and `problem-details`.
