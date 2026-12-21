@@ -81,7 +81,8 @@
     "validate:config:coderabbit": "pnpm run .cmd:rites validate config coderabbit",
     "validate:config:lefthook": "pnpm run .cmd:rites validate config lefthook",
     "validate:config:renovate": "pnpm run .cmd:rites validate config renovate",
-    "validate:configs": "pnpm run --no-bail \"/^validate:config:/\""
+    "validate:configs": "pnpm run --no-bail \"/^validate:config:/\"",
+    "validate:skills": "pnpm run .cmd:rites validate skills"
   },
   "dependencies": {
     "figlet": "^1.13.0",
