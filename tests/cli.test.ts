@@ -76,6 +76,42 @@ describe('main', () => {
     expect(log.mock.calls.at(-1)?.[0]).toContain(
       'sync                Sync files or folders into target folders, as a rite',
     );
+    expect(log.mock.calls.at(-1)?.[0]).toContain(
+      'validate            Check the configuration files of the project',
+    );
+  });
+
+  it('runs the validate command and its subcommands', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    expect(await main(['validate', '--help'])).toBe(0);
+    expect(log).toHaveBeenLastCalledWith(
+      expect.stringContaining('Usage: rites validate <command>'),
+    );
+
+    expect(await main(['validate', 'config', '--help'])).toBe(0);
+    expect(log).toHaveBeenLastCalledWith(
+      expect.stringContaining('Usage: rites validate config <command>'),
+    );
+
+    expect(await main(['validate', 'config', 'lefthook', '--help'])).toBe(0);
+    expect(log).toHaveBeenLastCalledWith(
+      expect.stringContaining('Usage: rites validate config lefthook'),
+    );
+  });
+
+  it('reports an unknown validate subcommand', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    expect(await main(['validate', 'nope'])).toBe(1);
+    expect(error).toHaveBeenCalledWith(
+      'rites validate: unknown command "nope". Run "rites validate --help".',
+    );
+
+    expect(await main(['validate', 'config', 'nope'])).toBe(1);
+    expect(error).toHaveBeenCalledWith(
+      'rites validate config: unknown command "nope". Run "rites validate config --help".',
+    );
   });
 
   it('runs the sync version command and its subcommands', async () => {

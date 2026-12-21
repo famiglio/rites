@@ -91,7 +91,7 @@
     "test": "pnpm run .cmd:vitest run",
     "test:coverage": "pnpm run .cmd:vitest run --coverage",
     "validate:config:coderabbit": "pnpm run .script:validate-config-coderabbit",
-    "validate:config:lefthook": "pnpm run .cmd:lefthook validate",
+    "validate:config:lefthook": "pnpm run .cmd:rites validate config lefthook",
     "validate:config:renovate": "pnpm run .cmd:renovate-config-validator --no-global .github/renovate.json5",
     "validate:configs": "pnpm run \"/^validate:config:/\""
   },
