@@ -1,5 +1,7 @@
 # rites
 
+![The word rites after a command prompt. Its last letter becomes a row of lit candles, each taller than the one before.](./assets/banner.svg)
+
 Shared CLI scripts and automation utilities for Famiglio repositories. Reusable rituals to standardize builds, maintenance, and common workflows across projects.
 
 > **Status:** early development. More commands come next.
