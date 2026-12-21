@@ -1,5 +1,27 @@
 # @famiglio/rites
 
+## 0.8.0
+
+### Minor Changes
+
+- [#90](https://github.com/famiglio/rites/pull/90) [`202cf3e`](https://github.com/famiglio/rites/commit/202cf3e5112f864d3e6aa48f6ccf764dd55f0786) Thanks [@dcdavidev](https://github.com/dcdavidev)! - Add `rites release`, which checks that `main` has changesets on GitHub and a release workflow that you can start. `--start` starts it, waits for it, and shows the version pull request. `--workflow` names another workflow than `release-packages.yml`.
+
+- [#87](https://github.com/famiglio/rites/pull/87) [`6fb107d`](https://github.com/famiglio/rites/commit/6fb107d8c00f322bfb5d9a502a1b7a73510caaae) Thanks [@dcdavidev](https://github.com/dcdavidev)! - Add `rites validate skills [path ...]`, which checks each `SKILL.md` against the Agent Skills specification and the skills standard of Famiglio. It looks in `skills/` by default. `--ignore` skips a path or a regular expression, and `--include-gitignore` skips what Git ignores.
+
+- [#74](https://github.com/famiglio/rites/pull/74) [`cd22874`](https://github.com/famiglio/rites/commit/cd22874fd81f224afc8419064bf3e8db052d3dbd) Thanks [@dcdavidev](https://github.com/dcdavidev)! - **Breaking:** remove the `rites configs` command. Check the CodeRabbit configuration with `rites validate config coderabbit`, and the Renovate configuration with `rites validate config renovate`.
+
+- [#74](https://github.com/famiglio/rites/pull/74) [`cd22874`](https://github.com/famiglio/rites/commit/cd22874fd81f224afc8419064bf3e8db052d3dbd) Thanks [@dcdavidev](https://github.com/dcdavidev)! - **Breaking:** remove the `rites review` command. Run `coderabbit review` directly instead.
+
+- [#74](https://github.com/famiglio/rites/pull/74) [`cd22874`](https://github.com/famiglio/rites/commit/cd22874fd81f224afc8419064bf3e8db052d3dbd) Thanks [@dcdavidev](https://github.com/dcdavidev)! - **Breaking:** remove the `rites settings ruleset` command. It has no replacement: write the ruleset file by hand, and apply it in the settings of the repository on GitHub.
+
+- [#74](https://github.com/famiglio/rites/pull/74) [`cd22874`](https://github.com/famiglio/rites/commit/cd22874fd81f224afc8419064bf3e8db052d3dbd) Thanks [@dcdavidev](https://github.com/dcdavidev)! - **Breaking:** remove the `rites skills` command. Check the skills with `rites validate skills` instead. Its `--sync`, `--standards`, `--license` and `--author` options have no replacement.
+
+- [#74](https://github.com/famiglio/rites/pull/74) [`cd22874`](https://github.com/famiglio/rites/commit/cd22874fd81f224afc8419064bf3e8db052d3dbd) Thanks [@dcdavidev](https://github.com/dcdavidev)! - **Breaking:** rename `rites fcp` to `rites sync`, and replace `--from`/`-f` with `--origin`/`-o` and `--to`/`-t` with `--dest`/`-d`. The old `fcp` and `copyf` command names no longer work. Each option accepts several patterns separated by commas, such as `rites sync -o .gitattributes,.gitignore -d .,packages/**`; commas inside braces (`{a,b}`) or brackets (`[a,b]`) stay part of the pattern.
+
+- [#77](https://github.com/famiglio/rites/pull/77) [`70c45fb`](https://github.com/famiglio/rites/commit/70c45fb0442ffbd693f24e3d9e597215d3670024) Thanks [@dcdavidev](https://github.com/dcdavidev)! - Add `rites sync version node` and `rites sync version pnpm` to check or update the Node.js and pnpm versions of the current project.
+
+- [#78](https://github.com/famiglio/rites/pull/78) [`9c4001c`](https://github.com/famiglio/rites/commit/9c4001c384d20c73927abfb94ef3dd40f1a59cdf) Thanks [@dcdavidev](https://github.com/dcdavidev)! - Add `rites validate config coderabbit`, `rites validate config lefthook`, `rites validate config renovate` and `rites validate configs`, which runs every configuration check in parallel.
+
 ## 0.7.0
 
 ### Minor Changes
