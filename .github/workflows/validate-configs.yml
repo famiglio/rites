@@ -17,9 +17,6 @@ concurrency:
 env:
   # The Git hooks are not needed in CI.
   LEFTHOOK: 0
-  # Renovate reads the next comment, and updates the version below it.
-  # renovate: datasource=custom.coderabbit-cli depName=coderabbit-cli
-  CODERABBIT_VERSION: 1.0.0
 
 jobs:
   check:
@@ -39,32 +36,7 @@ jobs:
 
       # Required by validate:config:coderabbit.
       - name: Install CodeRabbit CLI
-        run: |
-          set -euo pipefail
-          tmp_dir="$(mktemp -d)"
-          trap 'rm -rf "${tmp_dir}"' EXIT
-          base_url="https://cli.coderabbit.ai/releases/${CODERABBIT_VERSION}"
-          cat > "${tmp_dir}/release-key.pem" <<'EOF'
-          -----BEGIN PUBLIC KEY-----
-          MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDj0sJZozvgeVR3GWLNg2gjqZAHCA
-          EDoNitQJQkf1EZeM/52fQexwqMl+kUNI7CKlW6Onn6zk87eOUfq5F4lxmg==
-          -----END PUBLIC KEY-----
-          EOF
-          curl -fsSL "${base_url}/SHA256SUMS" -o "${tmp_dir}/SHA256SUMS"
-          curl -fsSL "${base_url}/SHA256SUMS.sig" -o "${tmp_dir}/SHA256SUMS.sig"
-          curl -fsSL "${base_url}/VERSION" -o "${tmp_dir}/VERSION"
-          curl -fsSL "${base_url}/coderabbit-linux-x64.zip" -o "${tmp_dir}/coderabbit-linux-x64.zip"
-          openssl dgst -sha256 -verify "${tmp_dir}/release-key.pem" -signature "${tmp_dir}/SHA256SUMS.sig" "${tmp_dir}/SHA256SUMS"
-          test "$(cat "${tmp_dir}/VERSION")" = "${CODERABBIT_VERSION}"
-          (
-            cd "${tmp_dir}"
-            grep '  \./VERSION$' SHA256SUMS | sha256sum -c -
-            grep '  \./coderabbit-linux-x64\.zip$' SHA256SUMS | sha256sum -c -
-          )
-          mkdir -p "${HOME}/.local/bin"
-          unzip -q -o "${tmp_dir}/coderabbit-linux-x64.zip" coderabbit -d "${HOME}/.local/bin"
-          chmod +x "${HOME}/.local/bin/coderabbit"
-          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
+        uses: famiglio/cantrips/actions/install-coderabbit-cli@b62794c29e841756f2d588026f3ef9a6460e5e99 # v0.1.0
 
       - name: Validate coderabbit config file
         run: pnpm validate:config:coderabbit
