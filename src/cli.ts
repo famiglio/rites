@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
+import { runRelease } from './commands/release.js';
 import { runSync } from './commands/sync.js';
 import { runValidate } from './commands/validate.js';
 import { print, printError, printHeader } from './output.js';
@@ -15,8 +16,9 @@ import { print, printError, printHeader } from './output.js';
  */
 const COMMANDS: ReadonlyMap<
   string,
-  (args: readonly string[]) => Promise<number>
-> = new Map([
+  (args: readonly string[]) => number | Promise<number>
+> = new Map<string, (args: readonly string[]) => number | Promise<number>>([
+  ['release', runRelease],
   ['sync', runSync],
   ['validate', runValidate],
 ]);
@@ -57,6 +59,7 @@ function helpText(info: PackageInfo): string {
     'Usage: rites [options] <command>',
     '',
     'Commands:',
+    '  release             Check that a release can start on GitHub, or start it',
     '  sync                Sync files or folders into target folders, as a rite',
     '  validate            Check the configuration files and the skills of the project',
     '',

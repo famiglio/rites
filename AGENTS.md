@@ -42,7 +42,7 @@ Use the pnpm version of `packageManager` in `package.json`, and the Node.js vers
 
 `lint`, `lint:fix` and `validate:config` also have scripts for one target, such as `lint:md` and `validate:config:lefthook`.
 
-The tests are in `tests/`, and the tests of `scripts/` are next to each script. `lint:types` also checks their types.
+The tests are in `tests/`. `lint:types` also checks their types.
 
 ## TypeScript versions
 
