@@ -33,6 +33,14 @@ pnpm exec rites --version # show the version
 
 Each command has its own guide. [The rites command](./docs/rites/README.md) explains the exit codes, the colors and the environment variables.
 
+## Agent skills
+
+Coding agents can learn to use these commands with the [rites agent skills](./skills/README.md):
+
+```sh
+npx skills add famiglio/rites
+```
+
 ## Development
 
 You need Node.js (the version in [`.nvmrc`](./.nvmrc)), pnpm (the version in the `packageManager` field of [`package.json`](./package.json)) and Git. `pnpm validate:configs` also needs the [CodeRabbit CLI](https://docs.coderabbit.ai/cli).

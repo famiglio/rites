@@ -2,7 +2,7 @@
 
 Instructions for AI agents that work on this repository. People start from the [README](README.md).
 
-`@famiglio/rites` is a Node.js command-line tool, `rites`, with shared scripts and automation for Famiglio repositories. It is written in TypeScript in `src/`, built to `dist/`, and tested with Vitest in `tests/`. Each command has a guide in [`docs/rites/`](docs/rites/README.md).
+`@famiglio/rites` is a Node.js command-line tool, `rites`, with shared scripts and automation for Famiglio repositories. It is written in TypeScript in `src/`, built to `dist/`, and tested with Vitest in `tests/`. Each command has a guide in [`docs/rites/`](docs/rites/README.md), and a skill for agents in [`skills/`](skills/README.md).
 
 ## Start of every session
 
@@ -31,6 +31,7 @@ Use the pnpm version of `packageManager` in `package.json`, and the Node.js vers
 | Run the tests                                          | `pnpm test`             | No                     |
 | Run the tests with coverage                            | `pnpm test:coverage`    | No                     |
 | Validate the CodeRabbit, Lefthook and Renovate configs | `pnpm validate:configs` | No                     |
+| Validate the skills of `skills/`                       | `pnpm validate:skills`  | No                     |
 | List the files of the npm package                      | `pnpm preview:pack`     | No                     |
 | Write a commit message                                 | `pnpm commit`           | No                     |
 | Add a changeset                                        | `pnpm note:change`      | Yes                    |
@@ -66,6 +67,7 @@ Read the standard that covers your work. If `docs/standards/` also has a `<stand
 - [Dependencies](docs/standards/dependencies.md), from rede 0.33.1
 - [package.json](docs/standards/packagejson.md), from rede 0.33.1
 - [Scripts](docs/standards/scripts.md), from rede 0.33.1
+- [Skills](docs/standards/skills.md), from rede 0.33.1
 - [Releases](docs/standards/releases.md), from rede 0.33.1
 - [File names](docs/standards/filenames.md), from rede 0.33.1
 - [JavaScript](docs/standards/javascript.md), from rede 0.33.1
@@ -101,6 +103,7 @@ Read the standard that covers your work. If `docs/standards/` also has a `<stand
 | `commitlint.config.mjs`, `cz.config.mjs`              | [Commit messages](docs/standards/commit-messages.md)                 |
 | `.github/rulesets/`                                   | [Branch protection](docs/standards/branch-protection.md)             |
 | Documentation, `docs/rites/`                          | [Documentation](docs/standards/documentation.md)                     |
+| `skills/`                                             | [Skills](docs/standards/skills.md)                                   |
 | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`                 | [AI agents](docs/standards/ai-agents.md)                             |
 | `README.md`, `LICENSE`, `.gitignore`, `.editorconfig` | [Repository](docs/standards/repository.md)                           |
 | `CONTRIBUTING.md`                                     | [Development environment](docs/standards/development-environment.md) |
@@ -111,9 +114,9 @@ Names of files follow the [file names standard](docs/standards/filenames.md).
 
 ## Before you finish
 
-1. Run `pnpm build` if you changed anything that the command runs. Update the guide in `docs/rites/` if you changed what a command does or its options.
+1. Run `pnpm build` if you changed anything that the command runs. Update the guide in `docs/rites/`, and the skill in `skills/` with its `references/`, if you changed what a command does or its options.
 2. Run `pnpm lint+fmt:fix`, and read the diff: it can change files that you did not edit.
-3. Run `pnpm lint+fmt:check`, `pnpm lint:types`, `pnpm lint:spelling`, and `pnpm test`. Run `pnpm validate:configs` too if you changed `.coderabbit.yaml`, `.config/lefthook.yml`, or `.github/renovate.json5`.
+3. Run `pnpm lint+fmt:check`, `pnpm lint:types`, `pnpm lint:spelling`, and `pnpm test`. Run `pnpm validate:configs` too if you changed `.coderabbit.yaml`, `.config/lefthook.yml`, or `.github/renovate.json5`, and `pnpm validate:skills` if you changed `skills/`.
 4. Fix each failure at its cause. Do not turn off a rule, or change a test, only to make a check pass.
 5. Report what you ran and what failed. Never say that a check passed if you did not run it.
 
