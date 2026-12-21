@@ -7,7 +7,6 @@ import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
 import { runFcp } from './commands/fcp.js';
-import { runSettings } from './commands/settings.js';
 import { runSkills } from './commands/skills.js';
 import { print, printError, printHeader } from './output.js';
 
@@ -21,7 +20,6 @@ const COMMANDS: ReadonlyMap<
   // The old name of fcp, kept so that existing scripts still work.
   ['copyf', runFcp],
   ['fcp', runFcp],
-  ['settings', runSettings],
   ['skills', runSkills],
 ]);
 
@@ -62,7 +60,6 @@ function helpText(info: PackageInfo): string {
     '',
     'Commands:',
     '  fcp                 Copy files or folders into folders (alias: copyf)',
-    '  settings ruleset    Show, write or apply the ruleset and GitHub settings',
     '  skills              Validate Agent Skills against the specification',
     '',
     'Options:',
