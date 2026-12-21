@@ -1,0 +1,24 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 512 512"
+  role="img"
+  aria-labelledby="title"
+><title id="title">rites</title><rect
+    width="512"
+    height="512"
+    rx="112"
+    fill="#3b1220"
+  /><g
+    fill="none"
+    stroke="#f7ebdd"
+    stroke-width="44"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  ><path d="M96 194L186 284L96 374" /><path d="M262 374H416" /></g><path
+    d="M339 374V250"
+    fill="none"
+    stroke="#f7ebdd"
+    stroke-width="64"
+  /><g fill="#ffb52e"><path
+      d="M339 98C353 138 379 158 379 186A40 40 0 0 1 299 186C299 158 325 138 339 98Z"
+    /></g></svg>
