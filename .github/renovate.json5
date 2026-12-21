@@ -39,21 +39,7 @@
   // as they are written and only bump them.
   rangeStrategy: 'bump',
 
-  // Track CodeRabbit CLI releases from its official release metadata endpoint.
-  customDatasources: {
-    'coderabbit-cli': {
-      defaultRegistryUrlTemplate: 'https://cli.coderabbit.ai/releases/latest/bundle.json',
-      format: 'json',
-      transformTemplates: ['{"releases": [{"version": version}]}'],
-    },
-  },
-
   packageRules: [
-    {
-      description: 'The CodeRabbit CLI feed has no release timestamps, so minimumReleaseAge cannot check it.',
-      matchDatasources: ['custom.coderabbit-cli'],
-      minimumReleaseAge: null,
-    },
     {
       description: 'Override the "chore" and "fix(deps)" types that config:recommended sets.',
       matchPackageNames: ['*'],
