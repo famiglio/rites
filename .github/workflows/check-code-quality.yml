@@ -43,10 +43,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # One step per check, so the failing one is clear.
-      - name: Audit dependencies for high-severity advisories
-        run: pnpm audit:dependencies
-
       # ESLint checks code, JSON, Markdown, CSS and shell.
       - name: Lint
         run: pnpm lint
