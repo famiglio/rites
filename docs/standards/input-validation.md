@@ -1,101 +1,153 @@
 ---
-id: input-validation
-title: Input validation
-summary: Untrusted data is checked once, where it enters the system, with strict schemas and limits, so the rest of the code can trust it.
-prefix: IV
-labels: [security, code]
-skills: [validate-input]
-status: draft
+summary: Data from outside is checked once, where it enters, so that the rest of the code can trust it.
 ---
 
 # Input validation
 
-## Decision
+Data from outside can be wrong, or sent by an attacker. That is everything that the program did not create: requests, forms, webhooks, answers of other services, environment variables, and the files of users.
 
-Every input from outside the process is parsed at the boundary with a strict
-runtime schema, such as Zod, that rejects unknown fields, before any other
-code uses it. Sizes are limited before data is processed. Paths stay inside
-their folder, commands and queries take values as parameters, and webhooks
-are verified before they are parsed.
+We check it once, where it enters. After that, the code can trust it.
 
-## Why
+## Rules
 
-TypeScript types disappear at runtime: `JSON.parse(body) as User` checks
-nothing, and the code behind it trusts data that nobody checked. One check at
-the boundary is easier to review than checks scattered through the code, and
-it gives one place to return a clear error. Unknown fields such as
-`admin: true` are how mass-assignment bugs start. Oversized input is the
-cheapest denial of service. Joined strings in a shell command, an SQL query
-or a file path are how injection and path traversal happen.
+### `checked-input`
 
-## Requirements
+Data from outside **must** be checked while the program runs, before the code uses it. A TypeScript type is not a check.
 
-### Parsing
+**Why:** types disappear before the program runs, so they stop nothing.
 
-- **IV-1** (must) Parse external data with a strict runtime schema. Never
-  cast it.
-- **IV-2** (must) Reject unknown fields at APIs and in configuration files,
-  with strict objects or `additionalProperties: false`.
-- **IV-3** (must) Validate every input: request bodies, query and path
-  parameters, headers, cookies, webhooks, environment variables,
-  command-line flags, configuration files, files from users and queue
-  messages.
-- **IV-4** (must) Limit the size of bodies, strings, arrays, uploads and
-  pages before processing them.
-- **IV-5** (should) Return validation errors as `422` Problem Details
-  (EH-8, EH-9).
-
-### Using the data
-
-- **IV-6** (must) Resolve external paths against a trusted folder, and reject
-  any result outside it.
-- **IV-7** (must) Use parameterized queries, and run programs with
-  `execFile` or `spawn` and an array of arguments.
-- **IV-8** (must not) Run untrusted values through `exec` or `shell: true`.
-- **IV-9** (must) Check webhook signatures on the raw request bytes, with a
-  constant-time comparison, before parsing the payload.
-
-## Adopt it
-
-- Pick one schema library for the project, such as Zod, and use it at every
-  boundary.
-- Set the size limits in the framework too: body size, upload size, and the
-  largest page a client can ask for.
-- Test each boundary with wrong types, unknown fields, oversized values and
-  paths with `../`.
-- Agents follow the same steps as people, with the `validate-input` skill.
-
-## Examples
+Good:
 
 ```ts
-import { execFile } from 'node:child_process';
-
 import { z } from 'zod';
 
-const uploadSchema = z.strictObject({
-  fileName: z
-    .string()
-    .max(100)
-    .regex(/^[a-z0-9][a-z0-9-]*\.png$/),
-});
+const User = z.strictObject({ name: z.string().max(100) });
 
-const { fileName } = uploadSchema.parse(input);
-execFile('convert', [fileName, 'out.png']);
+const user = User.parse(await request.json());
 ```
 
-Breaks the standard: `JSON.parse(body) as User` (IV-1),
-``exec(`convert ${name} out.png`)`` (IV-8), and parsing a webhook before
-checking its signature (IV-9).
+Bad:
+
+```ts
+const user = (await request.json()) as User;
+```
+
+### `no-unknown-fields`
+
+Requests and configuration files **must not** have fields that we do not know. Refuse them, with the name of the field.
+
+**Why:** a typing mistake is found at once, and nobody can set a field that is not for them, such as `isAdmin`.
+
+Good:
+
+```ts
+const User = z.strictObject({ name: z.string() });
+```
+
+Bad:
+
+```ts
+await database.users.update(id, request.body);
+```
+
+### `limited-size`
+
+Every input **must** have a limit: the length of texts and lists, the size of files, and the number of results in a page.
+
+**Why:** one huge request can stop the server for everyone.
+
+Good:
+
+```ts
+const Search = z.strictObject({
+  limit: z.number().int().min(1).max(100),
+  query: z.string().max(200),
+});
+```
+
+Bad:
+
+```ts
+const limit = Number(url.searchParams.get('limit'));
+```
+
+### `safe-paths`
+
+A path from outside **must** stay inside the folder that it is for. Check the complete path, after solving `..` and links.
+
+**Why:** `../../etc/passwd` is a path too.
+
+Good:
+
+```ts
+const root = realpathSync('uploads');
+const file = realpathSync(path.join(root, name));
+if (!file.startsWith(root + path.sep)) throw new Error('Wrong path.');
+```
+
+Bad:
+
+```ts
+readFileSync(path.join('uploads', name));
+```
+
+### `separate-query-values`
+
+A database query **must** receive the values apart from its text.
+
+**Why:** the database can then never run a value as a command.
+
+Good:
+
+```ts
+await database.query('SELECT * FROM users WHERE email = $1', [email]);
+```
+
+Bad:
+
+```ts
+await database.query(`SELECT * FROM users WHERE email = '${email}'`);
+```
+
+### `no-shell-commands`
+
+A value from outside **must not** go into the text of a shell command. Run the program directly, with a list of arguments.
+
+**Why:** a name such as `a.txt; rm -rf ~` would run the second command.
+
+Good:
+
+```ts
+execFile('gzip', ['--', name]);
+```
+
+Bad:
+
+```ts
+exec(`gzip ${name}`);
+```
+
+### `signed-webhooks`
+
+The signature of a webhook **must** be checked on the original bytes, before reading the content, with a comparison that always takes the same time.
+
+**Why:** anyone can send a request to a public address.
+
+Good:
+
+```ts
+const expected = createHmac('sha256', secret).update(rawBody).digest();
+const isValid =
+  signature.length === expected.length && timingSafeEqual(signature, expected);
+```
+
+Bad:
+
+```ts
+const event = JSON.parse(rawBody);
+if (event.signature !== secret) return;
+```
 
 ## Exceptions
 
-Data that the process itself wrote and signed, such as its own session
-cookie, may skip IV-2 when the signature is checked.
-
-## Related
-
-- [Error handling](./error-handling.md): the format of validation errors.
-- [TypeScript](./typescript.md): why a cast is not a check (TS-8).
-- [Testing](./testing.md): testing each boundary.
-- [Runtime configuration](./runtime-configuration.md): environment variables,
-  checked at startup.
+Files of the project itself, such as `package.json`, are written by us. A script can read them without a schema.

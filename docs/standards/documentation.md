@@ -1,132 +1,157 @@
 ---
-id: documentation
-title: Documentation
-summary: Conventions live once, in standards with citable requirements, and hard-to-reverse decisions are recorded in ADRs.
-prefix: DOC
-labels: [documentation, workflow]
-skills:
-  [
-    audit-documentation,
-    write-standards,
-    write-skills,
-    check-standards,
-    check-skills,
-    write-adr,
-  ]
-status: draft
+summary: Documentation is written in plain English, says only what is true, and changes together with the code, so that people can trust it.
 ---
 
 # Documentation
 
-## Decision
+People read documentation when they are stuck or new. They need to find the right page, understand it at once, and trust what it says.
 
-Famiglio writes each convention once, in a standard for people, with
-numbered requirements that skills, reviews and other documents cite instead
-of copying. Skills hold only the steps that apply a standard, in the Agent
-Skills format. Decisions that are hard to reverse are recorded in
-architecture decision records (ADRs).
+These rules are for every text about a project: the README, the guides, the standards and the comments in pull requests.
 
-## Why
+## Rules
 
-A rule written in several places drifts: one copy is updated, the others are
-not, and people and agents follow different versions. A requirement with a
-stable ID can be cited in a skill step, a review comment or a commit without
-restating it. An ADR keeps the reasons for a decision after the people who
-made it have moved on, so nobody undoes it by accident.
+### `plain-english`
 
-## Requirements
+Documentation **must** use plain English: common words, short sentences, and the active voice.
 
-### Standards
+**Why:** many readers are not native speakers, and everyone is in a hurry.
 
-- **DOC-1** (must) A convention for people lives in one standard in
-  `standards/`, named after its topic with nouns. Other documents and skills
-  link to it instead of copying it.
-- **DOC-2** (must) A standard follows the template: frontmatter, then
-  Decision, Why, Requirements and Adopt it, and Examples, Exceptions and
-  Related when they are needed.
-- **DOC-3** (must) Each requirement has an ID made of the standard's prefix
-  and a number, and one level: `must`, `must not`, `should`, `should not` or
-  `may`.
-- **DOC-4** (must not) Renumber or reuse a requirement ID. A removed
-  requirement leaves a gap.
-- **DOC-5** (must) A skill names its source standard in `metadata.standard`
-  and cites requirement IDs instead of restating the rules.
+Good:
 
-### Decision records
+```text
+Run the tests before you push.
+```
 
-- **DOC-6** (must) A decision that is hard to reverse is recorded in an ADR in
-  `docs/adr/`, named `NNNN-short-title.md` and numbered in order.
-- **DOC-7** (must) An ADR has a status, a date, a link to its issue, and the
-  sections Context, Decision, Consequences and Alternatives considered.
-- **DOC-8** (must not) Rewrite the decision of an accepted ADR. A new ADR
-  supersedes it, and both link to each other.
+Bad:
 
-### Writing
+```text
+It is recommended that the execution of the test suite be performed prior to pushing.
+```
 
-- **DOC-9** (should) Write for people, in plain English: short sentences, the
-  active voice, and one idea per paragraph.
-- **DOC-10** (must) Relative links between documents resolve.
-- **DOC-17** (must) Keep project documentation — root and workspace `README.md`
-  files, community files (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
-  `SECURITY.md`), `LICENSE` copyright metadata, and `docs/` outside
-  `docs/standards/` and `docs/adr/` — accurate and in sync with the manifests,
-  workflows and code.
-- **DOC-18** (must not) Edit copied standards in `docs/standards/` (AG-8),
-  accepted ADRs in `docs/adr/` (DOC-8), or generated changelogs in
-  `CHANGELOG.md` (RL-5) during a documentation audit.
+### `one-topic-per-page`
 
-### Skills
+A page **must** cover one topic, and its title must say which one.
 
-- **DOC-11** (must) A skill holds the steps of one task. A convention with no
-  steps to run lives only in its standard, and has no skill.
-- **DOC-12** (must) A skill is named with an imperative verb and its object,
-  in kebab-case, in at most 64 characters, and its folder has the same name.
-- **DOC-13** (must) A skill's `description` says what the skill does, then
-  "Use when" and the requests, files, commands or errors that should load it,
-  in at most 1024 characters.
-- **DOC-14** (must) `SKILL.md` has a `#` title, one short paragraph on what
-  the skill is for, and a `## Steps` numbered list. Each step starts with a
-  bold action and gives the exact commands.
-- **DOC-15** (should) `SKILL.md` stays under 500 lines. Details go in
-  `references/`, one topic per file, each linked from the `## References`
-  table of `SKILL.md`.
-- **DOC-16** (must) Files to copy go in `assets/` and scripts to run go in
-  `scripts/`. No file in a skill other than its own `SKILL.md` is named
-  `SKILL.md`.
+**Why:** people find it from the title, and do not read what they do not need.
 
-## Adopt it
+Good:
 
-- Audit project documentation with the `audit-documentation` skill, which
-  checks `README.md`, `LICENSE`, community files and `docs/` outside
-  `docs/standards/` and `docs/adr/` against the repository.
-- Write and change standards with the `write-standards` skill, and skills
-  with the `write-skills` skill. Each one holds its template.
-- Check them with the `check-standards` and `check-skills` skills, which ship
-  the `lint-standards.ts` and `lint-skills.ts` scripts.
-- Skills follow the [Agent Skills specification](https://agentskills.io/specification).
-- `pnpm lint:standards` checks DOC-2 to DOC-4 and DOC-10 for standards.
-  `pnpm lint:skills` checks DOC-5, DOC-10, DOC-12, DOC-13, and part of DOC-14
-  and DOC-15, for skills. `pnpm lint:check` runs both, with ESLint for
-  Markdown and CSpell.
-- Write ADRs with the `write-adr` skill, which holds the ADR template.
+```text
+docs/development-environment.md
+```
 
-## Examples
+Bad:
 
-Good, a skill step that cites a requirement:
+```text
+docs/notes.md
+```
 
-    2. Run the fixers, then read `git diff` before you commit (QC-5).
+### `single-source`
 
-Bad, a skill step that restates it:
+A fact or a rule **must** be written in only one place. Other pages link to it.
 
-    2. Run the fixers. Fixers can change files you did not edit, so always
-       read the whole diff before committing anything.
+**Why:** with two copies, one of them is soon wrong, and nobody knows which.
+
+Good:
+
+```md
+Name the branch as [Pull requests](pull-requests.md#branch-name) says.
+```
+
+Bad: the README, the guide and `AGENTS.md` each explain how to name a branch.
+
+### `checked-claims`
+
+Documentation **must** say only what someone has checked. Say clearly what is only planned.
+
+**Why:** one wrong sentence makes people doubt all the others.
+
+Good:
+
+```text
+The skills are planned. None exists yet.
+```
+
+Bad:
+
+```text
+The skills work in every agent.
+```
+
+### `updated-with-code`
+
+A change **must** update the documentation that describes it, in the same pull request.
+
+**Why:** "later" never comes, and people follow the old steps until then.
+
+Good: a pull request renames a script, and changes the page that names it.
+
+Bad: a pull request renames a script, and the guide still has the old name.
+
+### `working-examples`
+
+A command or an example **must** work when people copy it. Run it before you publish the page.
+
+**Why:** people copy first, and read only when it fails.
+
+Good:
+
+```sh
+pnpm test scripts/sync-node-version.test.ts
+```
+
+Bad:
+
+```sh
+$ pnpm test <your file here...>
+```
+
+### `working-links`
+
+A link to another file **must** open a page that exists, and its text must say what the page is about.
+
+**Why:** a broken link stops the reader, and "here" says nothing in a list of links.
+
+Good:
+
+```md
+Read [Set up a development environment](docs/development-environment.md).
+```
+
+Bad:
+
+```md
+For the setup, click [here](docs/setup-old.md).
+```
+
+### `recorded-decisions`
+
+A decision that is hard to undo **must** have a record in `docs/adr/`, named `NNNN-short-title.md`. It says why we had to decide, what we chose, what follows from it, and what else we considered.
+
+**Why:** people who arrive later know why, and do not have the same discussion again.
+
+Good:
+
+```text
+docs/adr/0003-use-postgresql.md
+```
+
+Bad: the reason for the database is in a chat from two years ago.
+
+### `no-rewritten-decisions`
+
+You **must not** change the decision in an accepted record. Write a new record, and link the two.
+
+**Why:** the old record still explains the code that was written at that time.
+
+Good:
+
+```md
+Replaced by [0007: Use SQLite](0007-use-sqlite.md).
+```
+
+Bad: the record about PostgreSQL now says SQLite, as if it had always been so.
 
 ## Exceptions
 
-A README, a changelog or a guide for one project can explain a convention in
-its own words, as long as it links to the standard.
-
-## Related
-
-- [ADR 0006](https://github.com/famiglio/rede/blob/v0.10.0/docs/adr/0006-standards-first-model.md): why standards are
-  the source and skills are derived from them.
+Text that a tool writes, such as a changelog or the reference of an API, can repeat what is in the code.

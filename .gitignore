@@ -4,7 +4,6 @@
 .DS_Store
 .AppleDouble
 .LSOverride
-Icon
 ._*
 .Spotlight-V100
 .Trashes
@@ -43,12 +42,15 @@ $RECYCLE.BIN/
 *.iml
 *.iws
 *.ipr
-out/
 
 # Vim / Neovim
 *.swp
 *.swo
 .netrwhist
+
+# Claude Code: personal files
+.claude/settings.local.json
+CLAUDE.local.md
 
 # Dependencies & Package Managers
 node_modules/
@@ -80,10 +82,14 @@ jspm_packages/
 *.cert
 *.crt
 *.p12
+id_rsa
+id_ed25519
+credentials.json
 
 # Build Outputs & Caches
 dist/
 build/
+out/
 .output/
 .next/
 .nuxt/
@@ -125,3 +131,10 @@ tmp/
 temp/
 *.tmp
 *.temp
+
+# CodeRabbit: ignore its folders, such as the backups of the CLI, except .coderabbit/
+.coderabbit*/
+!.coderabbit/
+
+# AI Agents plugin installed locally that should not be committed
+.agents/plugins/**

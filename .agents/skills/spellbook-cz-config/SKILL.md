@@ -1,48 +1,61 @@
 ---
 name: spellbook-cz-config
-description: Set up and customize the czg interactive commit prompt with @famiglio/cz-config - the config file, the commit types and workspace scopes, emoji, aliases, AI subjects and the commit script. Use when the user creates or changes cz.config.*, adds a commit alias or turns on emoji in commit messages in a project that uses the spellbook configs. Pair it with spellbook-commitlint-config, which checks the messages.
+description: Sets up and customizes the czg interactive commit prompt with @famiglio/cz-config so generated commit messages match @famiglio/commitlint-config types, scopes, and header limits. Use when the user creates or changes cz.config.*, adds a commit script, turns emoji on or off, or customizes prompt options in a project using spellbook configs.
 license: MIT
+compatibility: Needs Node.js and pnpm.
 metadata:
   author: famiglio
   package: '@famiglio/cz-config'
 ---
 
-# spellbook cz
+# Configure czg
 
-`@famiglio/cz-config` configures [czg](https://cz-git.qbb.sh/cli/), an interactive prompt that writes Conventional Commits messages. It uses the same types and scopes as `@famiglio/commitlint-config`, so every message it writes passes Commitlint.
+1. See what the project already has:
 
-## Steps
+   ```sh
+   git ls-files | grep -iE 'cz\.config|commitizen|commitlint'
+   cat package.json
+   ```
 
-1. **Install** the package and czg as dev dependencies:
+   If `commitlint.config.mjs` is missing, set up `@famiglio/commitlint-config` too so Commitlint validates the messages that `czg` builds.
+
+2. Install the package and `czg` as dev dependencies (no Commitizen package is needed):
 
    ```sh
    pnpm add -D @famiglio/cz-config czg
    ```
 
-   The peer dependency is `czg` 1. czg needs no other prompt package, such as Commitizen.
+3. Write `cz.config.mjs` in the project root (`czg` discovers it automatically):
 
-2. **Write the configuration.** Copy [assets/cz.config.mjs](assets/cz.config.mjs) to the project root: czg finds it without flags. To change options, read [references/config-files.md](references/config-files.md) and [references/customize.md](references/customize.md).
-3. **Add the script** to `package.json`:
+   ```js
+   /**
+    * @file czg commit prompt configuration for this project.
+    * @see {@link https://cz-git.qbb.sh/config/ | czg cli config documentation}
+    */
+
+   import { definePrompt } from 'czg';
+   import { config } from '@famiglio/cz-config';
+
+   /**
+    * @type {import('czg').CommitizenGitOptions}
+    */
+   export default definePrompt({
+     ...config,
+     // useEmoji: true,
+   });
+   ```
+
+   Uncomment `useEmoji: true` only when the project wants emoji in commit messages. Keep `types`, `scopes`, and `maxHeaderLength` from `config` so messages continue to pass `@famiglio/commitlint-config`. If `commitlint.config.*` uses `createConfig({ scopes })`, spread `createConfig({ scopes })` from `@famiglio/cz-config` with the same scopes instead of `config`.
+
+4. Add the hidden and public commit scripts to `package.json`:
 
    ```json
    {
      "scripts": {
-       "commit": "czg"
+       ".cmd:czg": "pnpm exec czg",
+       "commit": "pnpm run .cmd:czg"
      }
    }
    ```
 
-4. **Try it:** the user runs `pnpm commit` and answers the questions.
-
-## Rules
-
-- **Never run the prompt from an agent:** it waits for answers. To commit from an agent, write the message yourself, following the `spellbook-commitlint-config` skill, and run `git commit -m`.
-- **Keep `types`, `scopes` and `maxHeaderLength` of the package:** Commitlint rejects the types, scopes and headers that do not match them.
-
-## References
-
-| File                                          | Read it to                                                            |
-| --------------------------------------------- | --------------------------------------------------------------------- |
-| [config-files.md](references/config-files.md) | Write the configuration, change options, or import the prompt alone.  |
-| [prompt.md](references/prompt.md)             | See the types, scopes, questions, alias and theme of the prompt.      |
-| [customize.md](references/customize.md)       | Turn on emoji or AI, restrict scopes, skip questions and add aliases. |
+5. Let the user verify interactively by running `pnpm commit`. Never run `pnpm commit` or `czg` from an AI agent because it waits for interactive input; instead, write Conventional Commits messages directly with `git commit -m`.

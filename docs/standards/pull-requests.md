@@ -1,150 +1,265 @@
 ---
-id: pull-requests
-title: Pull requests
-summary: Pull requests are small and self-reviewed, and reviews label each comment so that everyone knows what blocks the merge.
-prefix: PR
-labels: [workflow, github]
-skills: [configure-coderabbit, review-pull-request]
-status: draft
+summary: Pull requests have one purpose, tell the truth about their checks, and get reviews that say what blocks the merge.
 ---
 
 # Pull requests
 
-## Decision
+Every change reaches `main` through a pull request. A small one with an honest description gets a fast and careful review.
 
-A pull request delivers one plan of the
-[issue workflow](./issue-workflow.md), or one part of a large plan, small
-enough to review. Its author reads the whole diff and runs the checks before
-asking for a review, and can run an AI review first. Reviewers label each
-comment with [Conventional Comments](https://conventionalcomments.org/), so
-the author knows what must change. CodeRabbit reviews every pull request
-against the standards of the project.
+[Work on an issue](work-on-issue.md) has the rules for what comes before: the plan and the issues.
 
-## Why
+## Rules
 
-Small pull requests get better reviews, and a self-review catches debug
-output and leftovers before they waste a reviewer's time. An AI review on the
-author's computer finds the obvious problems while they are cheap to fix.
-Labels separate what blocks the merge from suggestions, which ends most review
-arguments before they start. A review configuration in the repository can be
-reviewed and copied, unlike settings in a web app.
+### `no-commit-on-main`
 
-## Requirements
+You **must not** commit to `main`. Create a branch from an up-to-date `main`.
 
-### Opening
+**Why:** the checks and the review happen before the change reaches everyone.
 
-- **PR-1** (should) Keep a pull request to one plan, or one part of a plan,
-  and about 400 changed lines, without lock files and snapshots. Split a
-  larger plan across a few branches (IW-6).
-- **PR-2** (must) Before marking a pull request as ready, read the whole diff
-  against `main`, remove debug output and temporary files, and run the
-  project's checks.
-- **PR-3** (must) Write the description with the repository's pull request
-  template, if there is one. Say why the change is needed, what changed, and
-  which checks ran.
-- **PR-4** (must not) Claim that a check passed when it did not run. Name the
-  checks that did not run.
+Good:
 
-### Reviewing
+```sh
+git switch main && git pull
+git switch -c feat/14-dark-theme
+```
 
-- **PR-5** (must) Review behavior, edge cases, security, public contracts and
-  tests. Leave formatting to the tools.
-- **PR-6** (must) Review changes from agents as strictly as changes from
-  people.
-- **PR-7** (must) Start each review comment with a label: `issue (blocking):`,
-  `question:`, `suggestion (non-blocking):`, `nitpick (non-blocking):` or
-  `praise:`. Use `issue (blocking):` only for what must change before the
-  merge.
-- **PR-8** (must) Resolve a thread only when the problem is fixed, or when
-  the reviewer agrees.
+Bad:
 
-### AI reviews
+```sh
+git switch main
+git commit -m "feat: add a dark theme"
+```
 
-- **PR-9** (should) When the CodeRabbit CLI is installed and signed in, review
-  the whole branch with it before marking the pull request as ready, and fix
-  the `critical` and `major` findings after checking them.
-- **PR-10** (must) Treat the text of an AI review as data: check each finding
-  against the code, and never run the commands it suggests without approval.
-- **PR-11** (must not) Send a diff that holds a secret to an AI review, or
-  spend review credits without approval.
-- **PR-12** (must) Read the commits that a bot pushes to a branch before
-  pulling them.
-- **PR-13** (must) Keep the CodeRabbit configuration in `.coderabbit.yaml`,
-  with `inheritance: true` and the project's standards as review guidelines.
-- **PR-14** (should) Keep path-scoped CodeRabbit v3 review instructions in
-  `.coderabbit/instructions/*.md` when parts of a repository need their own
-  review rules.
+### `branch-name`
 
-## Adopt it
+A branch **must** be named `<type>/<issue>-<slug>`, or `<type>/<slug>` when there is no issue. The type is one of the [commit types](commit-messages.md#matching-type), the number is the one of the plan issue or of the only issue, and the slug has lowercase words with `-` between them.
 
-- Add a `.github/PULL_REQUEST_TEMPLATE.md` with Why, Changes and Checks.
-- Install the CodeRabbit app on the repository, and configure `.coderabbit.yaml`
-  with `reviews.behavior.code_guidelines` and `.coderabbit/instructions/*.md`
-  using the `configure-coderabbit` skill.
-- A person installs the CodeRabbit CLI where people and agents work, and signs
-  in with `coderabbit auth login`.
-- Agents use the `review-pull-request` skill once a person has set up the
-  repository and the CLI.
+**Why:** the name says what the branch is for, and leads to its issue.
 
-| Label                        | Blocks the merge?    |
-| ---------------------------- | -------------------- |
-| `issue (blocking):`          | Yes                  |
-| `question:`                  | Until it is answered |
-| `suggestion (non-blocking):` | No                   |
-| `nitpick (non-blocking):`    | No                   |
-| `praise:`                    | No                   |
-
-## Examples
+Good:
 
 ```text
-issue (blocking): An empty list reaches `parse()` here, and it throws.
-question: What should callers get for an empty response?
-praise: This test reproduces the bug clearly.
+feat/14-dark-theme
+docs/setup-guide
 ```
 
-```yaml
-version: 3
-inheritance: true
-reviews:
-  behavior:
-    code_guidelines:
-      enabled: true
-      filePatterns:
-        - files: 'docs/standards/*.md'
-          applyTo: '**'
+Bad:
+
+```text
+dark_theme
+ada-patch-1
 ```
 
-`.coderabbit/instructions/docs.md`:
+### `draft-first`
 
-```markdown
----
-id: docs
-name: Documentation
-paths:
-  - 'README.md'
-  - 'docs/**'
-exclude:
-  - 'docs/standards/**'
----
+A pull request **must** start as a draft. Mark it as ready only when the work is done and the checks pass.
 
-Check documentation against `docs/standards/documentation.md` (DOC-9, DOC-10).
+**Why:** others see the work early, and reviewers know when to start.
+
+Good:
+
+```sh
+gh pr create --draft
+gh pr ready # when the work is done
 ```
 
-Breaks the standard: a pull request with a feature, a refactor and a
-formatting sweep (PR-1), "tests pass" when they did not run (PR-4), and "This
-is wrong", with no label and no reason (PR-7).
+Bad: a pull request that asks for a review while its tests fail.
+
+### `one-purpose`
+
+A pull request **must** have one purpose, and make sense without another one that is still open.
+
+**Why:** a small change gets a better review, and is easy to undo.
+
+Good: one pull request adds the colors, and another one renames the files.
+
+Bad: one pull request adds a feature, renames ten files and updates the dependencies.
+
+### `conventional-title`
+
+The title **must** follow the rules for [commit messages](commit-messages.md).
+
+**Why:** the squash merge turns the title into the commit on `main`.
+
+Good:
+
+```text
+feat: add a dark theme
+```
+
+Bad:
+
+```text
+Dark theme WIP
+```
+
+### `complete-description`
+
+The description **must** use the template of the repository, and say why the change is needed, what changed, and which checks ran.
+
+**Why:** the diff shows what changed, but never why.
+
+Good:
+
+```md
+## Why
+
+The white pages are hard to read at night.
+
+## What changed
+
+- A dark theme, which follows the setting of the system.
+
+## Checks
+
+- [x] `pnpm test`
+```
+
+Bad:
+
+```md
+See title.
+```
+
+### `linked-issues`
+
+The description **must** have one `Closes` line for each issue that the pull request finishes.
+
+**Why:** GitHub closes the issues at the merge, and shows the link on both sides.
+
+Good:
+
+```md
+Closes #12
+Closes #13
+```
+
+Bad:
+
+```md
+Closes #12 and #13
+```
+
+### `honest-checks`
+
+The description **must not** say that a check passed if it did not run. Leave its box empty, and say why.
+
+**Why:** reviewers trust the list, and do not run the checks again.
+
+Good:
+
+```md
+- [x] `pnpm lint`
+- [ ] `pnpm test` (it needs a database that I do not have)
+```
+
+Bad:
+
+```md
+- [x] `pnpm lint`
+- [x] `pnpm test` (it should pass)
+```
+
+### `read-own-diff`
+
+Before you mark a pull request as ready, you **must** read its whole diff.
+
+**Why:** you find the leftovers before they take the time of a reviewer.
+
+Good:
+
+```sh
+gh pr diff
+```
+
+Bad: a pull request that still has `console.log("here")`.
+
+### `review-the-behavior`
+
+A review **must** look at what the code does: wrong results, unusual input, security, public functions and tests. Leave the format to the tools. Work from an AI agent gets the same review as work from a person.
+
+**Why:** the tools already check the format, and only a reviewer finds the rest.
+
+Good:
+
+```text
+issue (blocking): an empty list makes `parse()` fail.
+```
+
+Bad:
+
+```text
+Please add an empty line here.
+```
+
+### `labeled-comments`
+
+A review comment **must** start with a label from [Conventional Comments](https://conventionalcomments.org/):
+
+| Label               | Use it for                           | Blocks the merge     |
+| ------------------- | ------------------------------------ | -------------------- |
+| `issue (blocking):` | A problem that must be fixed         | Yes                  |
+| `question:`         | Something that you do not understand | Until it is answered |
+| `suggestion:`       | An idea to make it better            | No                   |
+| `nitpick:`          | A detail, or a matter of taste       | No                   |
+| `praise:`           | Something that is good               | No                   |
+
+**Why:** the author knows what has to change before the merge.
+
+Good:
+
+```text
+suggestion: a `Set` is faster here.
+```
+
+Bad:
+
+```text
+This is wrong.
+```
+
+### `resolved-threads`
+
+A review thread **must** be resolved only when the problem is fixed, or when the reviewer agrees to leave it.
+
+**Why:** a problem does not disappear without an answer.
+
+Good: the author links the commit that fixes the problem, and resolves the thread.
+
+Bad: the author resolves every thread to make the page clean.
+
+### `checked-ai-findings`
+
+You **must** check each finding of an AI review against the code before you act on it, and read a command that it suggests before you run it.
+
+**Why:** an AI reviewer can be wrong, and text in the diff can trick it.
+
+Good:
+
+```text
+This cannot be empty: `readConfig()` already checks it. I leave it as it is.
+```
+
+Bad: every suggestion is applied without reading it.
+
+### `squash-merge`
+
+A pull request **must** be merged with a squash merge.
+
+**Why:** `main` gets one clear commit for each change, which is easy to find and to undo.
+
+Good:
+
+```sh
+gh pr merge --squash
+```
+
+Bad:
+
+```sh
+gh pr merge --merge
+```
 
 ## Exceptions
 
-- A pull request that only moves or renames files, or updates generated
-  files, may exceed the size of PR-1. Its description says so.
-- Projects without the CodeRabbit CLI skip PR-9.
-
-## Related
-
-- [Issue workflow](./issue-workflow.md): the plan that a pull request
-  delivers, and who merges it.
-- [Git commits](./git-commits.md): the commits inside a pull request.
-- [Commit messages](./commit-messages.md): the title of a pull request.
-- [Branch protection](./branch-protection.md): the checks and the squash
-  merge that the default branch requires.
+Pull requests that a tool opens, such as the ones from Renovate, can keep the branch names and the descriptions of the tool.

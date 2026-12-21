@@ -43,21 +43,19 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # One step per check, so the failing one is clear (CI-4).
+      # One step per check, so the failing one is clear.
       - name: Audit dependencies for high-severity advisories
         run: pnpm audit:dependencies
 
-      # ESLint checks code, JSON, Markdown, CSS and shell. "lint:code" runs it
-      # for all of them, a departure from NM-20 recorded in
-      # docs/standards/naming.local.md.
-      - name: Lint check
-        run: pnpm lint:code
+      # ESLint checks code, JSON, Markdown, CSS and shell.
+      - name: Lint
+        run: pnpm lint
 
-      - name: Format check
-        run: pnpm fmt:check
+      - name: Format
+        run: pnpm fmt
 
-      - name: Lint TypeScript types (no emit)
+      - name: Types
         run: pnpm lint:types
 
-      - name: Check spelling
+      - name: Spelling
         run: pnpm lint:spelling

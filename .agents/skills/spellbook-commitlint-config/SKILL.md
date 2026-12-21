@@ -1,52 +1,77 @@
 ---
 name: spellbook-commitlint-config
-description: Set up Commitlint with @famiglio/commitlint-config to enforce Conventional Commits with the workspace packages as scopes, run it from a commit-msg hook or CI, and write commit messages that pass. Use when the user creates or changes commitlint.config.*, sets up a commit-msg hook, asks which type or scope to use, or a commit is rejected in a project that uses the spellbook configs.
+description: Sets up Commitlint with @famiglio/commitlint-config to enforce Conventional Commits with workspace packages as scopes, wires it into Lefthook and CI, and guides writing passing commit messages. Use when the user creates or changes commitlint.config.*, sets up a commit-msg hook, asks which type or scope to use, or a commit is rejected in a project using spellbook configs.
 license: MIT
+compatibility: Needs Node.js and pnpm. Checking commits in a hook needs Git and Lefthook.
 metadata:
   author: famiglio
   package: '@famiglio/commitlint-config'
 ---
 
-# spellbook Commitlint
+# Configure Commitlint
 
-`@famiglio/commitlint-config` checks that commit messages follow [Conventional Commits](https://www.conventionalcommits.org/). In a monorepo, it accepts the names of the workspace packages as scopes.
-
-## Steps
-
-1. **Install** the package and Commitlint as dev dependencies:
+1. See what the project already has:
 
    ```sh
-   pnpm add -D @famiglio/commitlint-config @commitlint/cli @commitlint/config-conventional
+   git ls-files | grep -iE 'commitlint|lefthook|husky'
+   cat package.json
    ```
 
-   The peer dependency is `@commitlint/cli` 21.
+   If another Commitlint config (such as `.commitlintrc*`) exists, ask before replacing it: keep one `commitlint.config.mjs`.
 
-2. **Write the configuration.** Copy [assets/commitlint.config.mjs](assets/commitlint.config.mjs) to the project root. To change a rule or use another file format, read [references/config-files.md](references/config-files.md).
-3. **Run it on each commit.** Add the `commit-msg` hook of [assets/lefthook.yml](assets/lefthook.yml) to the Lefthook configuration. For other hooks and for CI, read [references/hooks-and-ci.md](references/hooks-and-ci.md).
-4. **Check** a message:
+2. Install the package, Commitlint, and its types as dev dependencies:
 
    ```sh
-   echo 'feat: add a dark theme' | pnpm exec commitlint --verbose
+   pnpm add -D @famiglio/commitlint-config @commitlint/cli @commitlint/types
    ```
 
-## Write a Commit Message
+3. Write `commitlint.config.mjs` in the project root:
 
-1. Choose the type of the change: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `chore`, `ci`, `build` or `revert`.
-2. In a monorepo, use the name of the changed package as the scope, exactly as in its `package.json`: `fix(@acme/ui): ...`. Use `release` for version bumps, and no scope for the workspace root.
-3. Write the subject in the imperative and in lowercase, with no full stop. Keep the header at 72 characters or less.
-4. Wrap the body and the footer at 100 characters.
+   ```js
+   /**
+    * @file Commitlint configuration for this project.
+    * @see {@link https://commitlint.js.org/reference/configuration.html | Commitlint configuration documentation}
+    */
 
-```text
-feat(@acme/ui): add a dark theme to the button
-```
+   import { config } from '@famiglio/commitlint-config';
 
-The rules and the examples are in [references/rules.md](references/rules.md). When a commit is rejected, read [references/troubleshooting.md](references/troubleshooting.md).
+   /**
+    * @type {import('@commitlint/types').UserConfig}
+    */
+   export default {
+     ...config,
+   };
+   ```
 
-## References
+   If the project needs scopes that are not package names, such as `docs` or `deps`, use `export default createConfig({ scopes: ['docs', 'deps'] });` with `import { createConfig } from '@famiglio/commitlint-config';` instead, and pass the same scopes to `createConfig` of `@famiglio/cz-config`.
 
-| File                                                | Read it to                                                               |
-| --------------------------------------------------- | ------------------------------------------------------------------------ |
-| [config-files.md](references/config-files.md)       | Write the configuration as `.mjs`, with `extends`, or in `package.json`. |
-| [rules.md](references/rules.md)                     | Look up the rules, the types and how the scopes are found.               |
-| [hooks-and-ci.md](references/hooks-and-ci.md)       | Check messages in a Git hook, in CI, and in VS Code.                     |
-| [troubleshooting.md](references/troubleshooting.md) | Fix a rejected commit message.                                           |
+4. Check every commit message in Lefthook (under `commit-msg` in `.config/lefthook.yml` or `lefthook.yml`) and add scripts to `package.json`:
+
+   ```yaml
+   commit-msg:
+     piped: true
+     jobs:
+       - name: 'lint:commit'
+         run: 'pnpm exec commitlint --edit {1} --verbose'
+   ```
+
+   ```json
+   {
+     "scripts": {
+       ".cmd:commitlint": "pnpm exec commitlint --verbose",
+       "lint:commit": "pnpm run .cmd:commitlint --from origin/main --to HEAD"
+     }
+   }
+   ```
+
+5. Check that Commitlint loads the configuration and accepts a valid message:
+
+   ```sh
+   printf '%s\n' 'feat: add dark theme' | pnpm exec commitlint --verbose
+   ```
+
+6. When writing or fixing commit messages, follow the rules enforced by `@famiglio/commitlint-config`:
+   - Use `<type>(<scope>): <summary>` with an allowed type (`feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`).
+   - Use a scope only when allowed: in a monorepo, use the changed package's `name`, `release` for version bumps, or an extra scope that `createConfig({ scopes })` adds; in a single-package repo, where any scope passes, use one only if the project already does.
+   - Start the summary with a lowercase imperative verb with no trailing period, keep the header at most 100 characters, and wrap body and footer lines at 100 characters.
+   - Include an emoji after `<type>:` only if `cz.config.mjs` enables `useEmoji: true`.

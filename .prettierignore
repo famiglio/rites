@@ -1,46 +1,43 @@
-# Legal, Documentation & Changelogs
+# Legal files, changelogs, and generated files
 **/*LICENSE*
 **/CHANGELOG.md
-
-# Build Outputs, Bundles & Generated Artifacts
-**/dist/**
-**/build/**
-**/out/**
-**/out-tsc/**
+**/*.log
 **/*.min.*
 **/*.map
 **/*.tsbuildinfo
-**/*.d.ts
-**/coverage/**
-**/storybook-static/**
-**/.storybook-out/**
+**/.cache/**
+**/.temp/**
+**/.tmp/**
+**/.DS_Store
 
-# Framework & Bundler Outputs / Caches
+# Node.js dependencies, build outputs, and caches
+**/node_modules/**
+**/dist/**
+**/out-tsc/**
+**/coverage/**
 **/.next/**
 **/.nuxt/**
 **/.svelte-kit/**
-**/.astro/**
-**/.docusaurus/**
-**/.output/**
-**/.vercel/**
-**/.netlify/**
-**/.wrangler/**
 **/.turbo/**
-**/.nx/**
-**/.vite/**
-**/.parcel-cache/**
-**/.rollup.cache/**
-**/.sass-cache/**
-**/.cache/**
-**/.eslintcache
-
-# Node.js Dependencies & Lockfiles
-**/node_modules/**
 **/.pnpm/**
 **/.pnpm-store/**
 **/.npm/**
 **/.yarn/**
 **/.pnp/**
+**/.parcel-cache/**
+**/.vite/**
+**/.rollup.cache/**
+**/.vercel/**
+**/.netlify/**
+**/.wrangler/**
+**/.output/**
+**/.docusaurus/**
+**/.storybook-out/**
+**/storybook-static/**
+**/next-env.d.ts
+**/worker-configuration.d.ts
+
+# Lock files
 **/package-lock.json
 **/pnpm-lock.yaml
 **/yarn.lock
@@ -49,16 +46,16 @@
 
 # Rust
 **/target/**
-**/.cargo/**
+**/.cargo/git/**
+**/.cargo/registry/**
 **/Cargo.lock
 
 # Go
+**/go.sum
+**/go.work.sum
 **/vendor/**
 **/.gopath/**
 **/.cache/go-build/**
-**/go.sum
-**/go.work
-**/go.work.sum
 
 # Python
 **/__pycache__/**
@@ -70,59 +67,42 @@
 **/.ruff_cache/**
 **/.venv/**
 **/venv/**
-**/env/**
 **/.ipynb_checkpoints/**
 
-# AI Coding Agents & Tooling
-**/.agents/**
-**/.claude/**
-**/.cursor/**
-**/.gemini/**
-**/.windsurf/**
-**/.roo/**
-**/.aider*
-**/.cursorrules
-**/.cursorignore
-**/.clinerules
-**/.roorules
-**/.github/copilot-instructions.md
-**/.github/instructions/**
+# Files that AI agents download or generate
+**/.agents/plugins/**
+**/.agents/skills/**
+**/.aider.chat.history.md
+**/.aider.input.history
+**/.aider.llm.history
+**/.aider.tags.cache.*/**
+**/.claude/settings.local.json
+**/.claude/worktrees/**
 **/skills-lock.json
 
-# Version Control & DevOps / Containers
+# Version control, editors, and tools
 **/.git/**
 **/.svn/**
 **/.hg/**
-**/.gradle/**
-**/.terraform/**
-**/.docker/**
-**/.kube/**
-**/.devcontainer/**
-**/.direnv/**
-**/.codacy/**
-**/.changeset/**
-
-# IDEs, Editors & Tool Configs
 **/.idea/**
-**/.vscode/**
-**/.editorconfig
-**/.babelrc
-**/.prettier*
+**/.eslintcache
+**/.prettiercache
+**/.nx/**
 **/.cspell/**
 **/.history/**
+**/.sass-cache/**
+**/.gradle/**
+**/.terraform/**
+**/.kube/**
+**/devcontainer-lock.json
+**/.direnv/**
+**/.astro/**
+**/.codacy/**
+**/.changeset/README.md
+**/.changeset/config.json
+**/.changeset/pre.json
 
-# Templates
-**/*.hbs
-**/*.mustache
-
-# Logs & Temporary Files
-**/*.log
-**/.temp/**
-**/.tmp/**
-**/connect.lock
-
-# OS Metadata & System Files (macOS & Windows / WSL)
-**/.DS_Store
+# Windows and WSL
 **/*:Zone.Identifier
 **/*:Zone.Identifier*
 **/Thumbs.db
@@ -133,8 +113,5 @@
 **/swapfile.sys
 **/hiberfil.sys
 
-# Exceptions (Keep last so negations override earlier rules)
-!**/.vscode/**
-!**/.prettier*
-!**/.editorconfig
-!**/*.hbs
+# Other files
+**/connect.lock
