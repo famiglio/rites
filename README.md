@@ -21,17 +21,19 @@ pnpm exec rites --help    # show the help
 pnpm exec rites --version # show the version
 ```
 
-| Command                                                                          | What it does                                  |
-| -------------------------------------------------------------------------------- | --------------------------------------------- |
-| [`rites release`](./docs/rites/release.md)                                       | Checks that a release can start, or starts it |
-| [`rites sync`](./docs/rites/sync.md)                                             | Copies files and folders into target folders  |
-| [`rites sync version node`](./docs/rites/sync-version-node.md)                   | Checks or updates the Node.js version         |
-| [`rites sync version pnpm`](./docs/rites/sync-version-pnpm.md)                   | Checks or updates the pnpm version            |
-| [`rites validate config coderabbit`](./docs/rites/validate-config-coderabbit.md) | Checks the CodeRabbit configuration           |
-| [`rites validate config lefthook`](./docs/rites/validate-config-lefthook.md)     | Checks the Lefthook configuration             |
-| [`rites validate config renovate`](./docs/rites/validate-config-renovate.md)     | Checks the Renovate configuration             |
-| [`rites validate configs`](./docs/rites/validate-configs.md)                     | Runs every configuration check                |
-| [`rites validate skills`](./docs/rites/validate-skills.md)                       | Checks the agent skills                       |
+| Command                                                                          | What it does                                               |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [`rites release`](./docs/rites/release.md)                                       | Checks that a release can start, or starts it              |
+| [`rites sync`](./docs/rites/sync.md)                                             | Copies files and folders into target folders               |
+| [`rites sync version node`](./docs/rites/sync-version-node.md)                   | Checks or updates the Node.js version                      |
+| [`rites sync version plugin`](./docs/rites/sync-version-plugin.md)               | Checks or updates the version of the agent plugin          |
+| [`rites sync version pnpm`](./docs/rites/sync-version-pnpm.md)                   | Checks or updates the pnpm version                         |
+| [`rites validate config coderabbit`](./docs/rites/validate-config-coderabbit.md) | Checks the CodeRabbit configuration                        |
+| [`rites validate config lefthook`](./docs/rites/validate-config-lefthook.md)     | Checks the Lefthook configuration                          |
+| [`rites validate config renovate`](./docs/rites/validate-config-renovate.md)     | Checks the Renovate configuration                          |
+| [`rites validate configs`](./docs/rites/validate-configs.md)                     | Runs every configuration check                             |
+| [`rites validate skills`](./docs/rites/validate-skills.md)                       | Checks the agent skills                                    |
+| [`rites validate standards`](./docs/rites/validate-standards.md)                 | Checks the standards and the rules that the documents name |
 
 Each command has its own guide. [The rites command](./docs/rites/README.md) explains the exit codes, the colors and the environment variables.
 
