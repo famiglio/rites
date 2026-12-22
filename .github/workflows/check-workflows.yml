@@ -28,4 +28,4 @@ jobs:
 
       # actionlint finds mistakes, and zizmor finds security problems.
       - name: Check the workflows
-        uses: famiglio/cantrips/actions/check-workflows@3d2141b8a98cac87f5a4d48913f36febea67d1c3 # v0.5.0
+        uses: famiglio/cantrips/actions/check-workflows@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
