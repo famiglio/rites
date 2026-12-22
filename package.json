@@ -1,6 +1,6 @@
 {
   "name": "@famiglio/rites",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Shared CLI scripts and automation utilities for Famiglio repositories. Reusable rituals to standardize builds, maintenance, and common workflows across projects",
   "keywords": [
     "automation",

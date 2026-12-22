@@ -1,5 +1,11 @@
 # @famiglio/rites
 
+## 0.9.0
+
+### Minor Changes
+
+- [#99](https://github.com/famiglio/rites/pull/99) [`1777dc8`](https://github.com/famiglio/rites/commit/1777dc8dc213ce534322e59e0e31721845bc047b) Thanks [@dcdavidev](https://github.com/dcdavidev)! - Add `rites sync version plugin`, which checks or updates the version of the agent plugin manifests, and `rites validate standards`, which checks the standards in `standards/` and the rules that the documents name. Each has a guide and an agent skill.
+
 ## 0.8.0
 
 ### Minor Changes
