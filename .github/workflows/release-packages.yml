@@ -7,6 +7,10 @@ name: Release Packages
 # 3. After a push to main without changesets, that is, after a person merges
 #    that pull request, it tags the version and creates the GitHub release.
 #
+# The jobs that write get a token of famiglio-herald from Herald, with the OIDC
+# token of the job, so this repository has no private key. Herald gives it
+# only to a run on main, in the release environment.
+#
 # It publishes nothing: the tag starts publish-npm.yml, where a person approves
 # the publish to npm. CONTRIBUTING.md#release has the whole flow.
 
@@ -31,6 +35,8 @@ concurrency:
 env:
   # The Git hooks are not needed in CI.
   LEFTHOOK: 0
+  # The address of Herald, and the audience of the OIDC token.
+  HERALD_URL: https://herald-virid.vercel.app
 
 jobs:
   find:
@@ -60,8 +66,10 @@ jobs:
     if: github.event_name != 'push' || needs.find.outputs.open == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Has the client ID and the private key of famiglio-herald.
     environment: release
+    permissions:
+      contents: read
+      id-token: write # To prove the identity of the run to Herald.
     # Two runs must not write the same branch. The newest one has every
     # changeset, so it can take the place of one that waits.
     concurrency:
@@ -75,26 +83,40 @@ jobs:
           persist-credentials: false
 
       - name: Setup pnpm
-        uses: famiglio/cantrips/actions/setup-pnpm@3d2141b8a98cac87f5a4d48913f36febea67d1c3 # v0.5.0
+        uses: famiglio/cantrips/actions/setup-pnpm@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
         with:
           # No cache: this job uses no file that another workflow has saved.
           cache: false
 
+      - name: Get a token from Herald
+        id: herald
+        uses: famiglio/cantrips/actions/create-herald-token@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
+        with:
+          url: ${{ env.HERALD_URL }}
+
       # Does nothing without changesets.
       - name: Open or update the version pull request
-        uses: famiglio/cantrips/actions/open-version-pr@3d2141b8a98cac87f5a4d48913f36febea67d1c3 # v0.5.0
+        uses: famiglio/cantrips/actions/open-version-pr@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
         with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          token: ${{ steps.herald.outputs.token }}
           title: 'chore(release): ♻️ version package'
+
+      # A composite action has no cleanup of its own. Keep this step last.
+      - name: Revoke the token
+        if: always() && steps.herald.outputs.token != ''
+        env:
+          GH_TOKEN: ${{ steps.herald.outputs.token }}
+        run: gh api --method DELETE /installation/token
 
   release:
     name: Tag and release
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    # Has the client ID and the private key of famiglio-herald.
     environment: release
+    permissions:
+      contents: read
+      id-token: write # To prove the identity of the run to Herald.
     # One release at a time, so two pushes cannot race to tag the same version.
     concurrency:
       group: ${{ github.workflow }}-release
@@ -119,16 +141,21 @@ jobs:
 
       # A tag created with GITHUB_TOKEN starts no workflow, so publish-npm.yml
       # would never run.
-      - name: Create the token of famiglio-herald
-        id: app-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      - name: Get a token from Herald
+        id: herald
+        uses: famiglio/cantrips/actions/create-herald-token@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
         with:
-          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          permission-contents: write
+          url: ${{ env.HERALD_URL }}
 
       # Does nothing while changesets wait, or when the version has a release.
       - name: Tag the version and create the release
-        uses: famiglio/cantrips/actions/create-release@3d2141b8a98cac87f5a4d48913f36febea67d1c3 # v0.5.0
+        uses: famiglio/cantrips/actions/create-release@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
         with:
-          token: ${{ steps.app-token.outputs.token }}
+          token: ${{ steps.herald.outputs.token }}
+
+      # A composite action has no cleanup of its own. Keep this step last.
+      - name: Revoke the token
+        if: always() && steps.herald.outputs.token != ''
+        env:
+          GH_TOKEN: ${{ steps.herald.outputs.token }}
+        run: gh api --method DELETE /installation/token
