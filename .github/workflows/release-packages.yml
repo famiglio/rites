@@ -75,7 +75,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup pnpm
-        uses: famiglio/cantrips/actions/setup-pnpm@f96a17a2ac17f3c8b2b9b64d6b4224548dc031e3 # v0.2.0
+        uses: famiglio/cantrips/actions/setup-pnpm@3d2141b8a98cac87f5a4d48913f36febea67d1c3 # v0.5.0
         with:
           # No cache: this job uses no file that another workflow has saved.
           cache: false
@@ -129,6 +129,6 @@ jobs:
 
       # Does nothing while changesets wait, or when the version has a release.
       - name: Tag the version and create the release
-        uses: famiglio/cantrips/actions/create-release@4f4f63ba469680f60b2dd7d9972d053503371607 # v0.3.0
+        uses: famiglio/cantrips/actions/create-release@3d2141b8a98cac87f5a4d48913f36febea67d1c3 # v0.5.0
         with:
           token: ${{ steps.app-token.outputs.token }}
