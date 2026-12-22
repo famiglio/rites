@@ -49,7 +49,7 @@ export const SYNC_HELP: string = [
   '  -h, --help             Show this help',
   '',
   'Commands:',
-  '  version                Check or update the Node.js or pnpm version',
+  '  version                Check or update the Node.js, pnpm or plugin version',
   '',
   'Examples:',
   "  rites sync --origin LICENSE --dest 'packages/*'",

@@ -16,10 +16,12 @@ const COMMANDS = [
   'release',
   'sync',
   'sync version node',
+  'sync version plugin',
   'sync version pnpm',
   ...Array.from(CONFIG_COMMANDS.keys(), (tool) => `validate config ${tool}`),
   'validate configs',
   'validate skills',
+  'validate standards',
 ];
 
 describe('skills', () => {

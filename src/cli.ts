@@ -61,7 +61,7 @@ function helpText(info: PackageInfo): string {
     'Commands:',
     '  release             Check that a release can start on GitHub, or start it',
     '  sync                Sync files or folders into target folders, as a rite',
-    '  validate            Check the configuration files and the skills of the project',
+    '  validate            Check the configuration files, skills and standards of the project',
     '',
     'Options:',
     '  -h, --help          Show this help',

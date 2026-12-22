@@ -1,22 +1,25 @@
 /**
  * @file The `rites sync version` command: checks or updates the version of
- * Node.js or pnpm that the project in the current folder declares.
+ * Node.js or pnpm that the project in the current folder declares, or the
+ * version of its agent plugin manifests.
  */
 
 import { print, printError } from '../output.js';
 import { runSyncVersionNode } from './sync-version-node.js';
+import { runSyncVersionPlugin } from './sync-version-plugin.js';
 import { runSyncVersionPnpm } from './sync-version-pnpm.js';
 
 /**
  * The help text of the `sync version` command.
  */
 export const SYNC_VERSION_HELP: string = [
-  'Usage: rites sync version <node|pnpm> [options]',
+  'Usage: rites sync version <node|plugin|pnpm> [options]',
   '',
-  'Checks or updates the version of Node.js or pnpm that the project declares.',
+  'Checks or updates the version of Node.js, pnpm or the agent plugin of the project.',
   '',
   'Commands:',
   '  node    Check or update .nvmrc and engines.node in package.json',
+  '  plugin  Check or update the version of the agent plugin manifests',
   '  pnpm    Check or update packageManager in package.json',
   '',
   'Run "rites sync version <command> --help" for the options of a command.',
@@ -39,6 +42,10 @@ export async function runSyncVersion(args: readonly string[]): Promise<number> {
 
   if (command === 'node') {
     return runSyncVersionNode(rest);
+  }
+
+  if (command === 'plugin') {
+    return runSyncVersionPlugin(rest);
   }
 
   if (command === 'pnpm') {

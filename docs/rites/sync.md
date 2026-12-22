@@ -2,7 +2,7 @@
 
 `rites sync` copies files and folders into one or more target folders. Use it to give the same `LICENSE` or `.editorconfig` to every package, or to copy a file out of an installed package.
 
-To check the versions of Node.js or pnpm, use [`rites sync version node`](sync-version-node.md) or [`rites sync version pnpm`](sync-version-pnpm.md).
+To check the versions of Node.js, pnpm or an agent plugin, use [`rites sync version node`](sync-version-node.md), [`rites sync version pnpm`](sync-version-pnpm.md) or [`rites sync version plugin`](sync-version-plugin.md).
 
 ## Before you start
 

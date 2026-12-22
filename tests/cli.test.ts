@@ -84,7 +84,7 @@ describe('main', () => {
       'sync                Sync files or folders into target folders, as a rite',
     );
     expect(log.mock.calls.at(-1)?.[0]).toContain(
-      'validate            Check the configuration files and the skills of the project',
+      'validate            Check the configuration files, skills and standards of the project',
     );
   });
 
@@ -115,6 +115,11 @@ describe('main', () => {
     expect(log).toHaveBeenLastCalledWith(
       expect.stringContaining('Usage: rites validate skills'),
     );
+
+    expect(await main(['validate', 'standards', '--help'])).toBe(0);
+    expect(log).toHaveBeenLastCalledWith(
+      expect.stringContaining('Usage: rites validate standards'),
+    );
   });
 
   it('reports an unknown validate subcommand', async () => {
@@ -136,12 +141,17 @@ describe('main', () => {
 
     expect(await main(['sync', 'version', '--help'])).toBe(0);
     expect(log).toHaveBeenLastCalledWith(
-      expect.stringContaining('Usage: rites sync version <node|pnpm>'),
+      expect.stringContaining('Usage: rites sync version <node|plugin|pnpm>'),
     );
 
     expect(await main(['sync', 'version', 'node', '--help'])).toBe(0);
     expect(log).toHaveBeenLastCalledWith(
       expect.stringContaining('Usage: rites sync version node'),
+    );
+
+    expect(await main(['sync', 'version', 'plugin', '--help'])).toBe(0);
+    expect(log).toHaveBeenLastCalledWith(
+      expect.stringContaining('Usage: rites sync version plugin'),
     );
 
     expect(await main(['sync', 'version', 'pnpm', '--help'])).toBe(0);
