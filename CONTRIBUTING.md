@@ -151,7 +151,7 @@ Two workflows make each release, and a person approves it:
 
 The workflows need, in the repository settings:
 
-- A `release` environment, which only `main` can use, with the `RELEASE_APP_CLIENT_ID` variable and the `RELEASE_APP_PRIVATE_KEY` secret of a GitHub App that can write contents and pull requests. A pull request opened with the default token would not start the required checks.
+- A `release` environment, which only `main` can use. Its jobs get a token of the famiglio-herald GitHub App from [Herald](https://github.com/famiglio/herald), with the [`create-herald-token`](https://github.com/famiglio/cantrips/tree/main/actions/create-herald-token) action, so the repository has no private key. The famiglio-herald app must be installed on the repository. A pull request opened with the default token would not start the required checks.
 - An `npm` environment, which only tags with the form `v*` can use, with required reviewers.
 - On npm, this repository, the `publish-npm.yml` workflow and the `npm` environment as the trusted publisher of `@famiglio/rites`. No npm token is stored anywhere.
 
