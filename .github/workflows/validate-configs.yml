@@ -32,11 +32,11 @@ jobs:
           persist-credentials: false
 
       - name: Setup pnpm
-        uses: famiglio/cantrips/actions/setup-pnpm@f96a17a2ac17f3c8b2b9b64d6b4224548dc031e3 # v0.2.0
+        uses: famiglio/cantrips/actions/setup-pnpm@3d2141b8a98cac87f5a4d48913f36febea67d1c3 # v0.5.0
 
       # Required by validate:config:coderabbit.
       - name: Install CodeRabbit CLI
-        uses: famiglio/cantrips/actions/install-coderabbit-cli@b62794c29e841756f2d588026f3ef9a6460e5e99 # v0.1.0
+        uses: famiglio/cantrips/actions/install-coderabbit-cli@3d2141b8a98cac87f5a4d48913f36febea67d1c3 # v0.5.0
 
       - name: Validate coderabbit config file
         run: pnpm validate:config:coderabbit
