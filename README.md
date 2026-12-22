@@ -1,6 +1,6 @@
 # rites
 
-![The word rites after a command prompt. Its last letter becomes a row of lit candles, each taller than the one before.](./assets/banner.svg)
+![famiglio/rites: an orange phoenix inside a rune circle, next to the name rites and the words "Reusable rituals for builds, maintenance, and workflows."](./assets/banner.png)
 
 Shared CLI scripts and automation utilities for Famiglio repositories. Reusable rituals to standardize builds, maintenance, and common workflows across projects.
 
