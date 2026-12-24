@@ -11,6 +11,6 @@ allowBuilds:
 minimumReleaseAge: 1440
 
 minimumReleaseAgeExclude:
-  # Published by us from famiglio/spellbook on 2026-12-21. Remove after
-  # 2026-12-22.
-  - '@famiglio/*@6.0.0'
+  # Published by us from famiglio/spellbook on 2026-12-24. Remove after
+  # 2026-12-25.
+  - '@famiglio/*@7.0.0'
