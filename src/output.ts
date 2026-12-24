@@ -1,7 +1,7 @@
 /**
  * @file Prints the output of `rites` in color: purple for normal output, red
- * for errors, orange for warnings and green for success, with a candle and the
- * "Rites" header of figlet in an interactive terminal. Colors only a stream that supports them
+ * for errors, orange for warnings and green for success, with the
+ * header in an interactive terminal. Colors only a stream that supports them
  * (a terminal, or `FORCE_COLOR`), and never under `NO_COLOR`, so piped output
  * stays plain text. Reads the `NO_COLOR`, `FORCE_COLOR`,
  * `NODE_DISABLE_COLORS` and `TERM` environment variables.
@@ -10,7 +10,7 @@
 import process from 'node:process';
 import { WriteStream } from 'node:tty';
 
-import figlet from 'figlet';
+import { headerText } from './header.js';
 
 /**
  * The colors of the output.
@@ -25,37 +25,6 @@ export interface OutputStream {
   Whether the stream is a terminal.
   */
   isTTY?: boolean;
-}
-
-/**
- * The candle at the left of the header.
- */
-const CANDLE = [
-  '    ..',
-  ' . .  . .',
-  String.raw`. . /\ . .`,
-  String.raw`. . \/. .`,
-  '    ||',
-  String.raw` ___||__(~\ `.trimEnd(),
-  String.raw` \______/`,
-];
-
-/**
- * Writes the "Rites" header with figlet, in its Standard font, at the right of
- * a candle. The title is one line lower, so that it is in the middle.
- *
- * @returns The header, without the spaces at the end of its lines.
- */
-export function headerText(): string {
-  const title = [
-    '',
-    ...figlet.textSync('Rites', { font: 'Standard' }).split('\n'),
-  ];
-  const width = Math.max(...CANDLE.map((line) => line.length)) + 2;
-
-  return CANDLE.map((line, index) =>
-    `${line.padEnd(width)}${title[index] ?? ''}`.trimEnd(),
-  ).join('\n');
 }
 
 /**
@@ -172,11 +141,12 @@ export function printError(message: string): void {
 }
 
 /**
- * Prints the "Rites" header, in purple, when the standard output is a
- * terminal, and nothing when it is piped or redirected.
+ * Prints the header, in purple, on the standard error when it is a terminal,
+ * and nothing when it is piped or redirected. The standard output has only the
+ * results.
  */
 export function printHeader(): void {
-  if (process.stdout.isTTY === true) {
-    print(`${headerText()}\n`);
+  if (process.stderr.isTTY === true) {
+    console.error(paint('purple', `${headerText()}\n`, process.stderr));
   }
 }

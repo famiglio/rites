@@ -162,8 +162,9 @@ describe('main', () => {
 
   it('prints no header with --json, in a terminal too', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    const isTTY = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
-    Object.defineProperty(process.stdout, 'isTTY', {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const isTTY = Object.getOwnPropertyDescriptor(process.stderr, 'isTTY');
+    Object.defineProperty(process.stderr, 'isTTY', {
       configurable: true,
       value: true,
     });
@@ -172,12 +173,13 @@ describe('main', () => {
       await main(['sync', 'version', 'node', '--json', '--help']);
     } finally {
       if (isTTY === undefined) {
-        Reflect.deleteProperty(process.stdout, 'isTTY');
+        Reflect.deleteProperty(process.stderr, 'isTTY');
       } else {
-        Object.defineProperty(process.stdout, 'isTTY', isTTY);
+        Object.defineProperty(process.stderr, 'isTTY', isTTY);
       }
     }
 
+    expect(error).not.toHaveBeenCalled();
     expect(log).toHaveBeenCalledOnce();
     expect(log.mock.calls[0]?.[0]).toContain('Usage: rites sync version node');
   });
