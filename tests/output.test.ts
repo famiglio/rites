@@ -1,5 +1,5 @@
 /**
- * @file Tests of the colored output: the figlet header, the escape codes for
+ * @file Tests of the colored output: the header, the escape codes for
  * each color depth, the plain text when color is off, and the stream and
  * color of each kind of message.
  */
@@ -9,7 +9,6 @@ import process from 'node:process';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  headerText,
   paint,
   print,
   printError,
@@ -36,26 +35,26 @@ function ansi(code: string, text: string): string {
   return `${ANSI_ESCAPE}[${code}m${text}${ANSI_ESCAPE}[39m`;
 }
 
-const STDOUT_TTY = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
+const STDERR_TTY = Object.getOwnPropertyDescriptor(process.stderr, 'isTTY');
 
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 
-  if (STDOUT_TTY === undefined) {
-    Reflect.deleteProperty(process.stdout, 'isTTY');
+  if (STDERR_TTY === undefined) {
+    Reflect.deleteProperty(process.stderr, 'isTTY');
   } else {
-    Object.defineProperty(process.stdout, 'isTTY', STDOUT_TTY);
+    Object.defineProperty(process.stderr, 'isTTY', STDERR_TTY);
   }
 });
 
 /**
- * Makes the standard output look like a terminal, or not, for one test.
+ * Makes the standard error look like a terminal, or not, for one test.
  *
  * @param isTTY - Whether it is a terminal.
  */
-function setStdoutTTY(isTTY: boolean): void {
-  Object.defineProperty(process.stdout, 'isTTY', {
+function setStderrTTY(isTTY: boolean): void {
+  Object.defineProperty(process.stderr, 'isTTY', {
     configurable: true,
     value: isTTY,
   });
@@ -74,22 +73,6 @@ function colorEnv(env: { FORCE_COLOR?: string; NO_COLOR?: string }): void {
   vi.stubEnv('NODE_DISABLE_COLORS', undefined);
   vi.stubEnv('TERM', 'xterm-256color');
 }
-
-describe('headerText', () => {
-  it('writes a candle, and Rites with the Standard font of figlet at its right', () => {
-    expect(headerText()).toBe(
-      [
-        '    ..',
-        ' . .  . .      ____  _ _',
-        String.raw`. . /\ . .    |  _ \(_) |_ ___  ___`,
-        String.raw`. . \/. .     | |_) | | __/ _ \/ __|`,
-        String.raw`    ||        |  _ <| | ||  __/\__ \ `.trimEnd(),
-        String.raw` ___||__(~\   |_| \_\_|\__\___||___/`,
-        String.raw` \______/`,
-      ].join('\n'),
-    );
-  });
-});
 
 describe('paint', () => {
   it('leaves the text plain on a stream that is not a terminal', () => {
@@ -144,22 +127,22 @@ describe('print functions', () => {
     expect(error.mock.calls).toEqual([[ansi('31', 'rites: failed')]]);
   });
 
-  it('prints no header when stdout is not a terminal', () => {
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+  it('prints no header when stderr is not a terminal', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    setStdoutTTY(false);
+    setStderrTTY(false);
     printHeader();
 
-    expect(log).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
   });
 
-  it('prints the header when stdout is a terminal', () => {
+  it('prints the header when stderr is a terminal', () => {
     colorEnv({});
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    setStdoutTTY(true);
+    setStderrTTY(true);
     printHeader();
 
-    expect(log.mock.calls[0]?.[0]).toContain(String.raw`|_| \_\_|`);
+    expect(error.mock.calls[0]?.[0]).toContain(String.raw`|_| \_\_|`);
   });
 });
