@@ -14,16 +14,17 @@ It only checks, unless you add `--fix`.
 ## Usage
 
 ```sh
-pnpm exec rites sync version pnpm [--allow-major] [--fix]
+pnpm exec rites sync version pnpm [--allow-major] [--fix] [--json]
 ```
 
 ## Options
 
-| Option          | What it does                              |
-| --------------- | ----------------------------------------- |
-| `--allow-major` | Accepts a newer major version             |
-| `--fix`         | Updates pnpm. Without it, nothing changes |
-| `-h`, `--help`  | Shows the help                            |
+| Option          | What it does                                           |
+| --------------- | ------------------------------------------------------ |
+| `--allow-major` | Accepts a newer major version                          |
+| `--fix`         | Updates pnpm. Without it, nothing changes              |
+| `--json`        | Prints the result as JSON, for scripts and other tools |
+| `-h`, `--help`  | Shows the help                                         |
 
 ## Examples
 
@@ -63,12 +64,46 @@ With `--fix`, it runs `pnpm self-update <version>`. This changes:
 
 Commit `package.json` and `pnpm-lock.yaml` together.
 
+## Output for tools
+
+With `--json`, the command prints one JSON object on the standard output, and nothing else there:
+
+```sh
+pnpm exec rites sync version pnpm --json
+```
+
+```json
+{
+  "tool": "pnpm",
+  "current": { "packageManager": "12.29.0" },
+  "latest": "12.30.1",
+  "newerMajor": null,
+  "status": "outdated",
+  "fixed": false
+}
+```
+
+| Field        | Value                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| `tool`       | Always `pnpm`                                                                                |
+| `current`    | The version of `packageManager` before the command ran, or `null` if missing                 |
+| `latest`     | The version that `packageManager` should have, with the options that you used                |
+| `newerMajor` | A newer major version, such as `13`, that needs `--allow-major`, or `null`                   |
+| `status`     | What the command found, before `--fix`: `ok`, or `outdated` if the version is old or missing |
+| `fixed`      | `true` if `--fix` updated pnpm                                                               |
+
+The JSON does not say which version of pnpm runs now. With `--fix`, the output of `pnpm self-update` goes to the standard error.
+
+When the exit code is `2` or `3`, there is no JSON: the message is on the standard error.
+
 ## Exit codes
 
-| Code | Meaning                                                               |
-| ---- | --------------------------------------------------------------------- |
-| `0`  | The version is up to date, or `--fix` updated it                      |
-| `1`  | The version is outdated or missing, or the command could not check it |
+| Code | Meaning                                                                                                          |
+| ---- | ---------------------------------------------------------------------------------------------------------------- |
+| `0`  | The version is up to date, or `--fix` updated it                                                                 |
+| `1`  | The version is outdated or missing                                                                               |
+| `2`  | The command line is wrong, such as an unknown option                                                             |
+| `3`  | The command could not check the version, such as without a `package.json` or without an answer from the registry |
 
 A newer major version alone is only a warning, and the code stays `0`.
 

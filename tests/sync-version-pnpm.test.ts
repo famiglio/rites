@@ -288,6 +288,47 @@ describe('the files of a project', () => {
       );
     });
 
+    it.each([
+      ['pnpm@12.29.0', '12.29.0', '12.29.0', null, 'ok', 0],
+      ['pnpm@11.0.0', '11.0.0', '11.29.1', 12, 'outdated', 1],
+      [undefined, null, '12.29.0', null, 'outdated', 1],
+    ])(
+      'prints only JSON with --json for %s',
+      (packageManager, current, latest, newerMajor, status, exitCode) => {
+        writeManifest(packageManager);
+
+        expect(runScript(['--json'])).toBe(exitCode);
+        expect(log).toHaveBeenCalledOnce();
+        expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toEqual({
+          tool: 'pnpm',
+          current: { packageManager: current },
+          latest,
+          newerMajor,
+          status,
+          fixed: false,
+        });
+        expect(error).not.toHaveBeenCalled();
+        expect(warn).not.toHaveBeenCalled();
+      },
+    );
+
+    it('updates with --fix --json, and says what it found', () => {
+      expect(runScript(['--fix', '--json'])).toBe(0);
+      expect(readPnpmVersion()).toBe('11.29.1');
+      expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toMatchObject({
+        current: { packageManager: '11.0.0' },
+        status: 'outdated',
+        fixed: true,
+      });
+    });
+
+    it('prints no JSON when the update leaves the old version', () => {
+      expect(() => runScript(['--fix', '--json'], () => {})).toThrow(
+        'left pnpm@11.0.0 in packageManager',
+      );
+      expect(log).not.toHaveBeenCalled();
+    });
+
     it('prints the help without reading the project', () => {
       rmSync('package.json');
 
@@ -423,6 +464,10 @@ describe.skipIf(process.platform === 'win32')('the CLI command', () => {
         '    fi',
         '    echo \'{"latest":"12.29.0","latest-12":"12.29.0"}\'',
         '    ;;',
+        '  "self-update 12.29.0")',
+        '    echo "output of self-update"',
+        `    echo '${JSON.stringify({ name: 'x', packageManager: 'pnpm@12.29.0' })}' > package.json`,
+        '    ;;',
         '  *)',
         '    echo "unexpected args: $*" >&2',
         '    exit 6',
@@ -442,14 +487,16 @@ describe.skipIf(process.platform === 'win32')('the CLI command', () => {
    * Runs the command inside the temporary project with the fake `pnpm` on PATH.
    *
    * @param extraEnv - Extra environment variables for the child process.
+   * @param args - The arguments after `rites sync version pnpm`.
    * @returns The spawn result.
    */
   const runCli = (
     extraEnv: Record<string, string> = {},
+    args: readonly string[] = [],
   ): SpawnSyncReturns<string> =>
     spawnSync(
       process.execPath,
-      ['--import', tsxLoader, cli, 'sync', 'version', 'pnpm'],
+      ['--import', tsxLoader, cli, 'sync', 'version', 'pnpm', ...args],
       {
         cwd: project,
         encoding: 'utf8',
@@ -489,13 +536,56 @@ describe.skipIf(process.platform === 'win32')('the CLI command', () => {
     );
   });
 
-  it('exits with 1 and leaves pnpm-lock.yaml unchanged when pnpm view fails', () => {
-    const { status, stderr } = runCli({ VIEW_FAIL: '1' });
+  it('exits with 3 and leaves pnpm-lock.yaml unchanged when pnpm view fails', () => {
+    const { status, stderr, stdout } = runCli({ VIEW_FAIL: '1' }, ['--json']);
 
-    expect(status).toBe(1);
+    expect(status).toBe(3);
+    expect(stdout).toBe('');
     expect(stderr).toContain('pnpm view failed:');
     expect(readFileSync(path.join(project, 'pnpm-lock.yaml'), 'utf8')).toBe(
       LOCKFILE_WITHOUT_PM_DEPS,
     );
+  });
+
+  it('prints plain JSON with --json, also when colors are forced', () => {
+    const { status, stderr, stdout } = runCli({ FORCE_COLOR: '1' }, ['--json']);
+
+    expect(stderr).toBe('');
+    expect(status).toBe(0);
+    expect(JSON.parse(stdout)).toMatchObject({ tool: 'pnpm', status: 'ok' });
+  });
+
+  it('keeps the output of pnpm self-update out of the JSON', () => {
+    writeFileSync(
+      path.join(project, 'package.json'),
+      JSON.stringify({ name: 'x', packageManager: 'pnpm@12.28.0' }),
+    );
+    // The fake pnpm wants the variables that the read-only calls set.
+    const { status, stderr, stdout } = runCli(
+      {
+        npm_config_manage_package_manager_versions: 'false',
+        pnpm_config_manage_package_manager_versions: 'false',
+      },
+      ['--fix', '--json'],
+    );
+
+    expect(status).toBe(0);
+    expect(JSON.parse(stdout)).toMatchObject({ fixed: true });
+    expect(stderr).toContain('output of self-update');
+  });
+
+  it('exits with 2 for an unknown option, and with 3 without package.json', () => {
+    const unknown = runCli({}, ['--json', '--nope']);
+
+    expect(unknown.status).toBe(2);
+    expect(unknown.stdout).toBe('');
+    expect(unknown.stderr).toContain('--nope');
+
+    rmSync(path.join(project, 'package.json'));
+    const missing = runCli({}, ['--json']);
+
+    expect(missing.status).toBe(3);
+    expect(missing.stdout).toBe('');
+    expect(missing.stderr).toContain('package.json does not exist');
   });
 });

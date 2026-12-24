@@ -9,7 +9,15 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
-import { print, printError, printSuccess, printWarning } from '../output.js';
+import { EXIT_CODES, withExitCodes } from '../lib/exit-codes.js';
+import type { VersionReport, VersionStatus } from '../lib/version-report.js';
+import {
+  print,
+  printError,
+  printJson,
+  printSuccess,
+  printWarning,
+} from '../output.js';
 
 const RELEASES_URL = 'https://nodejs.org/dist/index.json';
 
@@ -28,12 +36,20 @@ export const SYNC_VERSION_NODE_HELP: string = [
   '      --lts             Accept only LTS releases',
   '      --allow-major     Allow a newer major version',
   '      --fix             Update .nvmrc and package.json instead of only checking',
+  '      --json            Print the result as JSON, for scripts and other tools',
   '  -h, --help            Show this help',
+  '',
+  'Exit codes:',
+  '  0  No problem, or --fix solved it',
+  '  1  A version is outdated, missing or different',
+  '  2  Wrong use, such as an unknown option',
+  '  3  The check could not run',
   '',
   'Examples:',
   '  rites sync version node',
   '  rites sync version node --lts',
   '  rites sync version node --lts --fix',
+  '  rites sync version node --lts --json',
 ].join('\n');
 
 /**
@@ -278,13 +294,46 @@ export function parseReleases(data: unknown): NodeRelease[] {
  * @returns Every release, prereleases included, newest first.
  */
 async function fetchReleases(): Promise<NodeRelease[]> {
-  const response = await fetch(RELEASES_URL, {
-    signal: AbortSignal.timeout(10_000),
-  });
+  let response: Response;
+  try {
+    response = await fetch(RELEASES_URL, {
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`${RELEASES_URL} did not answer: ${reason}`, {
+      cause: error,
+    });
+  }
   if (!response.ok) {
     throw new Error(`${RELEASES_URL} answered ${response.status}.`);
   }
   return parseReleases(await response.json());
+}
+
+/**
+ * Says what is wrong with the versions of a project.
+ *
+ * @param current - The versions that the project declares.
+ * @param expected - The versions that it should declare.
+ * @returns `mismatch` when `engines.node` is not for the major of `.nvmrc`,
+ * even if one of them is outdated too.
+ */
+export function nodeStatus(
+  current: NodeVersions,
+  expected: NodeVersionPlan['expected'],
+): VersionStatus {
+  const { engines, nvmrc } = current;
+  if (
+    engines !== undefined &&
+    nvmrc !== undefined &&
+    engines !== `>=${parseMajor(nvmrc)}`
+  ) {
+    return 'mismatch';
+  }
+  return engines === expected.engines && nvmrc === expected.nvmrc
+    ? 'ok'
+    : 'outdated';
 }
 
 /**
@@ -305,7 +354,8 @@ export interface RunOptions {
  * Checks the versions, or updates them with `--fix`, and prints the result.
  *
  * @param options - What the run uses.
- * @returns The exit code: 1 when a version is outdated, and stays so.
+ * @returns The exit code: 1 when a version is wrong, and stays so. An error
+ * means a wrong use, or a check that could not run.
  */
 export async function run(options: RunOptions): Promise<number> {
   const { args, loadReleases } = options;
@@ -315,6 +365,7 @@ export async function run(options: RunOptions): Promise<number> {
       'allow-major': { default: false, type: 'boolean' },
       fix: { default: false, type: 'boolean' },
       help: { default: false, short: 'h', type: 'boolean' },
+      json: { default: false, type: 'boolean' },
       lts: { default: false, type: 'boolean' },
     },
   });
@@ -331,6 +382,24 @@ export async function run(options: RunOptions): Promise<number> {
     lts: values.lts,
   });
 
+  if (values.json) {
+    const status = nodeStatus(current, expected);
+    const fixed = status !== 'ok' && values.fix;
+    if (fixed) writeNodeVersions(expected);
+    printJson({
+      tool: 'node',
+      current: {
+        '.nvmrc': current.nvmrc ?? null,
+        'engines.node': current.engines ?? null,
+      },
+      latest: expected.nvmrc,
+      newerMajor: newerMajor ?? null,
+      status,
+      fixed,
+    } satisfies VersionReport);
+    return status === 'ok' || fixed ? EXIT_CODES.ok : EXIT_CODES.problem;
+  }
+
   const changes = [
     current.nvmrc !== expected.nvmrc &&
       `.nvmrc: ${current.nvmrc ?? 'missing'} -> ${expected.nvmrc}`,
@@ -338,7 +407,7 @@ export async function run(options: RunOptions): Promise<number> {
       `engines.node: ${current.engines ?? 'missing'} -> ${expected.engines}`,
   ].filter((change) => change !== false);
 
-  let exitCode = 0;
+  let exitCode: number = EXIT_CODES.ok;
   if (changes.length === 0) {
     print(`Node.js ${expected.nvmrc} is up to date.`);
   } else if (values.fix) {
@@ -347,7 +416,7 @@ export async function run(options: RunOptions): Promise<number> {
   } else {
     printError(`Outdated:\n  ${changes.join('\n  ')}`);
     printError('Run this command again with --fix to update.');
-    exitCode = 1;
+    exitCode = EXIT_CODES.problem;
   }
 
   if (newerMajor === undefined) return exitCode;
@@ -370,5 +439,5 @@ export async function run(options: RunOptions): Promise<number> {
 export async function runSyncVersionNode(
   args: readonly string[],
 ): Promise<number> {
-  return run({ args, loadReleases: fetchReleases });
+  return withExitCodes(() => run({ args, loadReleases: fetchReleases }));
 }

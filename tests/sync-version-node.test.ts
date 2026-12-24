@@ -22,6 +22,7 @@ import {
   planNodeVersion,
   readNodeVersions,
   run,
+  runSyncVersionNode,
   writeNodeVersions,
 } from '../src/commands/sync-version-node.js';
 
@@ -267,6 +268,115 @@ describe('the files of a project', () => {
 
       expect(await run({ args: ['--lts'], loadReleases })).toBe(0);
       expect(log).toHaveBeenCalledWith('Node.js 26.15.0 is up to date.');
+    });
+
+    /**
+     * Reads the JSON that the command printed, and checks that it printed
+     * nothing else.
+     *
+     * @returns The parsed output.
+     */
+    function printedJson(): unknown {
+      expect(log).toHaveBeenCalledOnce();
+      expect(error).not.toHaveBeenCalled();
+      expect(warn).not.toHaveBeenCalled();
+      return JSON.parse(String(log.mock.calls[0]?.[0]));
+    }
+
+    it('prints only JSON with --json, and exits with 0 when up to date', async () => {
+      writeNodeVersions({ engines: '>=26', nvmrc: '26.15.0' });
+
+      expect(await run({ args: ['--lts', '--json'], loadReleases })).toBe(0);
+      expect(printedJson()).toEqual({
+        tool: 'node',
+        current: { '.nvmrc': '26.15.0', 'engines.node': '>=26' },
+        latest: '26.15.0',
+        newerMajor: null,
+        status: 'ok',
+        fixed: false,
+      });
+    });
+
+    it('reports an outdated version with --json, and changes nothing', async () => {
+      expect(await run({ args: ['--lts', '--json'], loadReleases })).toBe(1);
+      expect(printedJson()).toEqual({
+        tool: 'node',
+        current: { '.nvmrc': '24.1.0', 'engines.node': '>=24' },
+        latest: '24.24.0',
+        newerMajor: 26,
+        status: 'outdated',
+        fixed: false,
+      });
+      expect(readFileSync('.nvmrc', 'utf8')).toBe('24.1.0\n');
+    });
+
+    it('reports missing versions as null with --json', async () => {
+      rmSync('.nvmrc');
+      writeFileSync('package.json', '{"name":"x"}');
+
+      expect(await run({ args: ['--lts', '--json'], loadReleases })).toBe(1);
+      expect(printedJson()).toMatchObject({
+        current: { '.nvmrc': null, 'engines.node': null },
+        status: 'outdated',
+      });
+    });
+
+    it.each(['24.24.0', '24.1.0'])(
+      'reports a mismatch with --json when engines.node is not for .nvmrc %s',
+      async (nvmrc) => {
+        writeNodeVersions({ engines: '>=22', nvmrc });
+
+        expect(await run({ args: ['--json'], loadReleases })).toBe(1);
+        expect(printedJson()).toMatchObject({
+          current: { '.nvmrc': nvmrc, 'engines.node': '>=22' },
+          latest: '24.24.0',
+          status: 'mismatch',
+        });
+      },
+    );
+
+    it('fixes the files with --fix --json, and says what it found', async () => {
+      const args = ['--lts', '--fix', '--json'];
+
+      expect(await run({ args, loadReleases })).toBe(0);
+      expect(readNodeVersions()).toEqual({ engines: '>=24', nvmrc: '24.24.0' });
+      expect(printedJson()).toMatchObject({
+        current: { '.nvmrc': '24.1.0' },
+        status: 'outdated',
+        fixed: true,
+      });
+    });
+
+    it('exits with 2 for an unknown option', async () => {
+      expect(await runSyncVersionNode(['--json', '--nope'])).toBe(2);
+      expect(log).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledWith(expect.stringContaining('--nope'));
+    });
+
+    it('exits with 3, without JSON, when package.json is missing', async () => {
+      rmSync('package.json');
+
+      expect(await runSyncVersionNode(['--json'])).toBe(3);
+      expect(log).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledWith(
+        'rites: package.json does not exist in the current folder.',
+      );
+    });
+
+    it('exits with 3 when nodejs.org does not answer', async () => {
+      vi.stubGlobal('fetch', () =>
+        Promise.reject(new TypeError('fetch failed')),
+      );
+
+      try {
+        expect(await runSyncVersionNode(['--json'])).toBe(3);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+      expect(log).not.toHaveBeenCalled();
+      expect(error).toHaveBeenCalledWith(
+        'rites: https://nodejs.org/dist/index.json did not answer: fetch failed',
+      );
     });
 
     it('prints the help and exits with 0', async () => {

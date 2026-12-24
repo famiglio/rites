@@ -116,6 +116,16 @@ export function print(message: string): void {
 }
 
 /**
+ * Prints data for other tools as JSON on the standard output, without colors,
+ * also under `FORCE_COLOR`.
+ *
+ * @param data - What to print.
+ */
+export function printJson(data: object): void {
+  console.log(JSON.stringify(data, undefined, 2));
+}
+
+/**
  * Prints a success message, in green, on the standard output.
  *
  * @param message - The text to print.

@@ -82,7 +82,10 @@ export async function main(args: readonly string[]): Promise<number> {
   const run = first === undefined ? undefined : COMMANDS.get(first);
 
   if (run !== undefined) {
-    printHeader();
+    // The output of --json is only for tools, in a terminal too.
+    if (!rest.includes('--json')) {
+      printHeader();
+    }
 
     return run(rest);
   }
