@@ -76,14 +76,16 @@ function colorEnv(env: { FORCE_COLOR?: string; NO_COLOR?: string }): void {
 }
 
 describe('headerText', () => {
-  it('writes Rites with the Standard font of figlet', () => {
+  it('writes a candle, and Rites with the Standard font of figlet at its right', () => {
     expect(headerText()).toBe(
       [
-        '  ____  _ _',
-        String.raw` |  _ \(_) |_ ___  ___`,
-        String.raw` | |_) | | __/ _ \/ __|`,
-        String.raw` |  _ <| | ||  __/\__ \ `.trimEnd(),
-        String.raw` |_| \_\_|\__\___||___/`,
+        '    ..',
+        ' . .  . .      ____  _ _',
+        String.raw`. . /\ . .    |  _ \(_) |_ ___  ___`,
+        String.raw`. . \/. .     | |_) | | __/ _ \/ __|`,
+        String.raw`    ||        |  _ <| | ||  __/\__ \ `.trimEnd(),
+        String.raw` ___||__(~\   |_| \_\_|\__\___||___/`,
+        String.raw` \______/`,
       ].join('\n'),
     );
   });

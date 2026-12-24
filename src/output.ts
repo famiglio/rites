@@ -1,7 +1,7 @@
 /**
  * @file Prints the output of `rites` in color: purple for normal output, red
- * for errors, orange for warnings and green for success, with the "Rites"
- * header of figlet in an interactive terminal. Colors only a stream that supports them
+ * for errors, orange for warnings and green for success, with a candle and the
+ * "Rites" header of figlet in an interactive terminal. Colors only a stream that supports them
  * (a terminal, or `FORCE_COLOR`), and never under `NO_COLOR`, so piped output
  * stays plain text. Reads the `NO_COLOR`, `FORCE_COLOR`,
  * `NODE_DISABLE_COLORS` and `TERM` environment variables.
@@ -28,17 +28,34 @@ export interface OutputStream {
 }
 
 /**
- * Writes the "Rites" header with figlet, in its Standard font.
+ * The candle at the left of the header.
+ */
+const CANDLE = [
+  '    ..',
+  ' . .  . .',
+  String.raw`. . /\ . .`,
+  String.raw`. . \/. .`,
+  '    ||',
+  String.raw` ___||__(~\ `.trimEnd(),
+  String.raw` \______/`,
+];
+
+/**
+ * Writes the "Rites" header with figlet, in its Standard font, at the right of
+ * a candle. The title is one line lower, so that it is in the middle.
  *
  * @returns The header, without the spaces at the end of its lines.
  */
 export function headerText(): string {
-  return figlet
-    .textSync('Rites', { font: 'Standard' })
-    .split('\n')
-    .map((line) => line.trimEnd())
-    .join('\n')
-    .trimEnd();
+  const title = [
+    '',
+    ...figlet.textSync('Rites', { font: 'Standard' }).split('\n'),
+  ];
+  const width = Math.max(...CANDLE.map((line) => line.length)) + 2;
+
+  return CANDLE.map((line, index) =>
+    `${line.padEnd(width)}${title[index] ?? ''}`.trimEnd(),
+  ).join('\n');
 }
 
 /**
