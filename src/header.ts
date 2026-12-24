@@ -4,28 +4,29 @@
  */
 
 /**
- * The lines of the header: the candle, and the name in the Standard font of
- * figlet. It is text, so that the CLI does not need figlet.
+ * The lines of the header, in braille characters. They have up to 76 columns,
+ * so that they fit in a terminal of 80.
  */
-const LINES: readonly (readonly [candle: string, name: string])[] = [
-  ['    ..', ''],
-  [' . .  . .', '  ____  _ _'],
-  [String.raw`. . /\ . .`, String.raw` |  _ \(_) |_ ___  ___`],
-  [String.raw`. . \/. .`, String.raw` | |_) | | __/ _ \/ __|`],
-  ['    ||', ' |  _ <| | ||  __/\\__ \\'],
-  [' ___||__(~\\', String.raw` |_| \_\_|\__\___||___/`],
-  [String.raw` \______/`, ''],
+const LINES: readonly string[] = [
+  '⠀⠀⠀⠀⠀⣶⡀',
+  '⠀⠀⠀⠀⣼⣿⣧',
+  '⠀⠀⠀⠘⢿⣬⡿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣤⣤⣤⣤⣤⣀⠀⠀⠀⠀⣠⣤⣤⣤⣀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣤⡄',
+  '⠀⠀⠀⢀⣀⣇⣀⡀⠀⠀⠀⠀⠀⠀⠀⣠⣾⡿⠿⠿⢿⣿⣿⣿⣷⣄⢠⠞⠋⠙⢿⣿⣿⣷⡀⠀⠀⠀⠀⠀⠘⣿⣿⠏⠀⠀⠀⠀⠀⠀⠀⠀⡠⠂⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠤⠤⢄⡀',
+  '⠀⠀⠀⣿⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⢸⡿⠁⠀⠀⠀⠀⠈⠙⢿⣿⣿⣿⠀⠀⠀⠀⢿⣿⣿⣷⠀⠀⠀⠀⠀⠀⡈⠀⠀⠀⠀⠀⠀⠀⢀⣠⡾⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠀⠀⠀⠉⣆',
+  '⠀⠀⠀⣿⣿⢻⠛⡇⠀⠀⠀⠀⠀⠀⣿⡇⠀⠀⠀⠀⠀⠀⠀⠈⢿⣿⣿⡀⠀⠀⠀⠈⢻⣿⠟⠋⠀⠀⠀⢀⣼⣿⣦⣀⠀⠀⠀⢀⣴⣿⣿⣧⣤⣤⠀⠀⠀⠀⣠⠔⢾⣿⣧⠀⠀⠀⠀⠀⣠⢴⣿⣷⣦⣤⣤⡿',
+  '⠀⠀⠀⣿⡿⠀⠀⡇⠀⠀⠀⠀⠀⠀⠸⣧⠀⠀⠀⠀⠀⠀⠀⠀⠘⣿⣿⡇⠀⢀⣤⣞⠉⠀⠀⠀⠀⠀⠀⠋⢹⣿⣿⠏⠀⠀⠀⠉⠙⣿⣿⡏⠉⠉⠀⠀⢀⣾⡟⠀⠘⣿⣿⣇⠀⠀⢀⣾⠁⠀⠈⠛⠻⡿⠋⠁',
+  '⠀⠀⠀⣿⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠈⠳⠦⠤⠤⠤⠒⠀⠀⠀⣿⣿⠃⠚⢿⣿⣿⣧⠀⠀⠀⠀⠀⠀⠀⢸⣿⣿⠀⠀⠀⠀⠀⠀⣿⣿⡇⠀⠀⠀⠀⣸⣿⡇⠀⣀⣸⠿⠛⠀⠀⢸⣿⣷⣄⠀⣠⣾⣧⡀',
+  '⠀⠀⠀⣿⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⡟⠀⠀⠈⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⢸⣿⣿⠀⠀⠀⠀⠀⠀⣿⣿⡇⠀⠀⠀⠀⢿⣿⣿⠉⠁⠀⠀⠀⠀⠀⠀⠙⣿⡿⠋⠉⠻⣿⣿⡆',
+  '⠀⠀⠀⣿⠀⠀⠀⡇⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣴⣦⣄⠀⠀⠀⣸⠟⠀⠀⠀⠀⢹⣿⣿⣿⡀⠀⠀⠀⠀⠀⢸⣿⣿⡀⠀⠀⠀⠀⢀⣿⣿⡇⠀⠀⠀⠀⢸⣿⣿⣆⠀⠀⠀⠀⠀⠀⠀⣠⣾⣄⡀⠀⠀⢸⡿⠃',
+  '⠠⣶⣶⣿⣶⣶⣶⣷⣶⣶⠀⠀⠀⠀⠀⠀⠚⠛⢿⣿⣿⣷⣤⡴⠋⠀⠀⠀⠀⠀⠈⢿⣿⣿⣿⡶⠖⠀⠀⠀⠘⣿⣿⣷⡖⠀⠀⠀⠾⢿⣿⣷⡶⠃⠀⠀⠀⠻⣿⣿⣷⣤⣤⠤⠀⠀⠈⠛⠿⢿⣿⣿⡶⠋',
+  '⠀⠀⠙⠿⠿⠿⠿⠟⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠛⠛⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠟⠉⠀⠀⠀⠀⠀⠀⠈⠛⠏⠀⠀⠀⠀⠀⠀⠙⠟⠀⠀⠀⠀⠀⠀⠈⠙⠟⠉⠀⠀⠀⠀⠀⠀⠀⠀⠘⠋',
 ];
 
 /**
  * Writes the header.
  *
- * @returns The header, without the spaces at the end of its lines.
+ * @returns The header, without a new line at its end.
  */
 export function headerText(): string {
-  const width = Math.max(...LINES.map(([candle]) => candle.length)) + 2;
-
-  return LINES.map(([candle, name]) =>
-    `${candle.padEnd(width)}${name}`.trimEnd(),
-  ).join('\n');
+  return LINES.join('\n');
 }

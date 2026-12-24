@@ -7,17 +7,17 @@ import { describe, expect, it } from 'vitest';
 import { headerText } from '../src/header.js';
 
 describe('headerText', () => {
-  it('writes a candle, and Rites at its right', () => {
-    expect(headerText()).toBe(
-      [
-        '    ..',
-        ' . .  . .      ____  _ _',
-        String.raw`. . /\ . .    |  _ \(_) |_ ___  ___`,
-        String.raw`. . \/. .     | |_) | | __/ _ \/ __|`,
-        String.raw`    ||        |  _ <| | ||  __/\__ \ `.trimEnd(),
-        String.raw` ___||__(~\   |_| \_\_|\__\___||___/`,
-        String.raw` \______/`,
-      ].join('\n'),
-    );
+  const lines = headerText().split('\n');
+
+  it('has the lines of the candle and of the name', () => {
+    expect(lines).toHaveLength(12);
+  });
+
+  it('fits in 80 columns, without blanks at the end of a line', () => {
+    for (const line of lines) {
+      expect(line.length).toBeLessThanOrEqual(80);
+      // The blank braille character is not a space for JavaScript.
+      expect(line).not.toMatch(/[\s\u{2800}]$/u);
+    }
   });
 });
