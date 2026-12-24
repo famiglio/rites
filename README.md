@@ -6,6 +6,14 @@ Shared CLI scripts and automation utilities for Famiglio repositories. Reusable 
 
 > **Status:** early development. More commands come next.
 
+## Contents
+
+- [Install](#install)
+- [Usage](#usage)
+- [Agent skills](#agent-skills)
+- [Development](#development)
+- [License](#license)
+
 ## Install
 
 `rites` needs Node.js 26 or later.
