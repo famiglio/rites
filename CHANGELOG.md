@@ -1,5 +1,17 @@
 # @famiglio/rites
 
+## 0.10.0
+
+### Minor Changes
+
+- [#111](https://github.com/famiglio/rites/pull/111) [`a80a65f`](https://github.com/famiglio/rites/commit/a80a65ff6d2fb10cd31182be799aa78af2d5d684) Thanks [@dcdavidev](https://github.com/dcdavidev)! - Add `--json` to `rites sync version node` and `rites sync version pnpm`, which prints the result as one JSON object for scripts and other tools. The two commands now have separate exit codes: `1` only for a version that is outdated, missing or different, `2` for a wrong use, such as an unknown option, and `3` when the check could not run, such as without a `package.json` or a connection. Before, all of these gave `1`.
+
+### Patch Changes
+
+- [#112](https://github.com/famiglio/rites/pull/112) [`b46978c`](https://github.com/famiglio/rites/commit/b46978c437c48aedf3949d863b9554bd2711c1d1) Thanks [@dcdavidev](https://github.com/dcdavidev)! - Show a new header in a terminal, with a candle at the left of the name.
+
+- [#113](https://github.com/famiglio/rites/pull/113) [`fa5782e`](https://github.com/famiglio/rites/commit/fa5782eb489d2b3ca26b587d605430bc7e7e2c1e) Thanks [@dcdavidev](https://github.com/dcdavidev)! - Print the header on the standard error, so that the standard output has only the results, and remove the `figlet` dependency, which makes the install 20 MB smaller.
+
 ## 0.9.0
 
 ### Minor Changes
