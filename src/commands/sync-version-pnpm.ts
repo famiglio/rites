@@ -17,8 +17,16 @@ import { tmpdir } from 'node:os';
 import { parseArgs } from 'node:util';
 
 import { commandCall } from '../lib/command-call.js';
+import { EXIT_CODES, withExitCodes } from '../lib/exit-codes.js';
 import { requireCommand } from '../lib/require-command.js';
-import { print, printError, printSuccess, printWarning } from '../output.js';
+import type { VersionReport } from '../lib/version-report.js';
+import {
+  print,
+  printError,
+  printJson,
+  printSuccess,
+  printWarning,
+} from '../output.js';
 
 /**
  * The help text of the `sync version pnpm` command.
@@ -34,12 +42,20 @@ export const SYNC_VERSION_PNPM_HELP: string = [
   'Options:',
   '      --allow-major     Allow a newer major version',
   '      --fix             Update packageManager instead of only checking',
+  '      --json            Print the result as JSON, for scripts and other tools',
   '  -h, --help            Show this help',
+  '',
+  'Exit codes:',
+  '  0  No problem, or --fix solved it',
+  '  1  The version is outdated or missing',
+  '  2  Wrong use, such as an unknown option',
+  '  3  The check could not run',
   '',
   'Examples:',
   '  rites sync version pnpm',
   '  rites sync version pnpm --fix',
   '  rites sync version pnpm --fix --allow-major',
+  '  rites sync version pnpm --json',
 ].join('\n');
 
 /**
@@ -76,6 +92,7 @@ interface CommandOptions {
   readonly allowMajor: boolean;
   readonly fix: boolean;
   readonly help: boolean;
+  readonly json: boolean;
 }
 
 /**
@@ -317,12 +334,14 @@ export function readRunningVersion(
  * Updates pnpm in the current folder and on the computer.
  *
  * @param version - The exact version to move to.
+ * @param isJson - Whether the standard output is only for JSON. The output of
+ * pnpm then goes to the standard error.
  */
-function selfUpdate(version: string): void {
+function selfUpdate(version: string, isJson: boolean): void {
   const { args, file, shell } = commandCall('pnpm', ['self-update', version]);
   execFileSync(file, args, {
     shell,
-    stdio: 'inherit',
+    stdio: ['inherit', isJson ? process.stderr.fd : 'inherit', 'inherit'],
   });
   if (readPnpmVersion() === undefined) {
     writePnpmVersion(version);
@@ -342,12 +361,14 @@ function parseOptions(args: readonly string[]): CommandOptions {
       'allow-major': { default: false, type: 'boolean' },
       fix: { default: false, type: 'boolean' },
       help: { default: false, short: 'h', type: 'boolean' },
+      json: { default: false, type: 'boolean' },
     },
   });
   return {
     allowMajor: values['allow-major'],
     fix: values.fix,
     help: values.help,
+    json: values.json,
   };
 }
 
@@ -374,20 +395,59 @@ export interface RunOptions {
 }
 
 /**
+ * Moves the project to a version, and checks that it has it.
+ *
+ * @param version - The exact version to move to.
+ * @param update - What moves the project.
+ */
+function updateAndCheck(version: string, update: RunOptions['update']): void {
+  update(version);
+  const updated = readPnpmVersion();
+  if (updated !== version) {
+    throw new Error(
+      `pnpm self-update left ${updated === undefined ? 'nothing' : `pnpm@${updated}`} in packageManager, instead of pnpm@${version}. Read its output above.`,
+    );
+  }
+}
+
+/**
  * Checks the version, or updates it with `--fix`, and prints the result.
  *
  * @param options - What the run uses.
- * @returns The exit code: 1 when the version is outdated, and stays so.
+ * @returns The exit code: 1 when the version is wrong, and stays so. An error
+ * means a wrong use, or a check that could not run.
  */
 export function run(options: RunOptions): number {
   const { args, loadRunning, loadTags, update } = options;
-  const { allowMajor, fix, help } = parseOptions(args);
+  const { allowMajor, fix, help, json } = parseOptions(args);
   if (help) {
     print(SYNC_VERSION_PNPM_HELP);
     return 0;
   }
 
   const current = readPnpmVersion();
+  if (json) {
+    const { expected, newerMajor = null } = planPnpmVersion(
+      current,
+      loadTags(),
+      {
+        allowMajor,
+      },
+    );
+    const isOk = current === expected;
+    const fixed = !isOk && fix;
+    if (fixed) updateAndCheck(expected, update);
+    printJson({
+      tool: 'pnpm',
+      current: { packageManager: current ?? null },
+      latest: expected,
+      newerMajor,
+      status: isOk ? 'ok' : 'outdated',
+      fixed,
+    } satisfies VersionReport);
+    return isOk || fixed ? EXIT_CODES.ok : EXIT_CODES.problem;
+  }
+
   const running = loadRunning();
   print(`pnpm ${running} runs in this project.`);
   if (current !== undefined && running !== current) {
@@ -400,22 +460,16 @@ export function run(options: RunOptions): number {
   });
   const change = `packageManager: ${current === undefined ? 'missing' : `pnpm@${current}`} -> pnpm@${expected}`;
 
-  let exitCode = 0;
+  let exitCode: number = EXIT_CODES.ok;
   if (current === expected) {
     print(`pnpm ${expected} is up to date.`);
   } else if (fix) {
-    update(expected);
-    const updated = readPnpmVersion();
-    if (updated !== expected) {
-      throw new Error(
-        `pnpm self-update left ${updated === undefined ? 'nothing' : `pnpm@${updated}`} in packageManager, instead of pnpm@${expected}. Read its output above.`,
-      );
-    }
+    updateAndCheck(expected, update);
     printSuccess(`Updated:\n  ${change}`);
   } else {
     printError(`Outdated:\n  ${change}`);
     printError('Run this command again with --fix to update.');
-    exitCode = 1;
+    exitCode = EXIT_CODES.problem;
   }
 
   if (newerMajor !== undefined) {
@@ -435,17 +489,21 @@ export function run(options: RunOptions): number {
 export async function runSyncVersionPnpm(
   args: readonly string[],
 ): Promise<number> {
-  const { help } = parseOptions(args);
-  if (!help) {
-    requireCommand('pnpm', {
-      reason: 'The rite needs it to find and install the latest release.',
-      url: 'https://pnpm.io/installation',
+  return withExitCodes(() => {
+    const { help, json } = parseOptions(args);
+    if (!help) {
+      requireCommand('pnpm', {
+        reason: 'The rite needs it to find and install the latest release.',
+        url: 'https://pnpm.io/installation',
+      });
+    }
+    return run({
+      args,
+      loadRunning: () => readRunningVersion(),
+      loadTags: () => viewDistTags(),
+      update: (version) => {
+        selfUpdate(version, json);
+      },
     });
-  }
-  return run({
-    args,
-    loadRunning: () => readRunningVersion(),
-    loadTags: () => viewDistTags(),
-    update: selfUpdate,
   });
 }

@@ -50,10 +50,21 @@ Every command has `--help` too, such as `pnpm exec rites sync --help`.
 | `0`   | The command worked, or the check found no problem       |
 | Not 0 | The check found a problem, or the command could not run |
 
+`rites sync version node` and `rites sync version pnpm` tell the two apart, so that other tools can call them:
+
+| Code | Meaning                                                                                                                               |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`  | There is no problem, or `--fix` solved it                                                                                             |
+| `1`  | The check found a problem, such as an old version                                                                                     |
+| `2`  | The command line is wrong, such as an unknown option                                                                                  |
+| `3`  | The check could not run, such as without a `package.json` or without an answer from the network. The message is on the standard error |
+
+They also have `--json`, which prints the result for tools. Each guide explains its fields.
+
 Errors and warnings go to the standard error, and the rest goes to the standard output.
 
 ## Output
 
-In a terminal, `rites` prints a "Rites" header and uses colors: purple for normal output, green for success, orange for warnings and red for errors. When you pipe or redirect the output, it has no header and no colors.
+In a terminal, `rites` prints a "Rites" header and uses colors: purple for normal output, green for success, orange for warnings and red for errors. When you pipe or redirect the output, it has no header and no colors. With `--json`, it never has them.
 
 `NO_COLOR` turns the colors off, and `FORCE_COLOR` turns them on. [`.env.example`](../../.env.example) describes every environment variable that `rites` reads.
