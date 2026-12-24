@@ -8,6 +8,7 @@ import process from 'node:process';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { headerText } from '../src/header.js';
 import {
   paint,
   print,
@@ -137,12 +138,12 @@ describe('print functions', () => {
   });
 
   it('prints the header when stderr is a terminal', () => {
-    colorEnv({});
+    colorEnv({ NO_COLOR: '1' });
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     setStderrTTY(true);
     printHeader();
 
-    expect(error.mock.calls[0]?.[0]).toContain(String.raw`|_| \_\_|`);
+    expect(error.mock.calls[0]?.[0]).toContain(headerText());
   });
 });
