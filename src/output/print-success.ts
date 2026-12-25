@@ -4,6 +4,7 @@
 
 import process from 'node:process';
 
+import { addEmoji } from './add-emoji.js';
 import { paint } from './paint.js';
 
 /**
@@ -12,5 +13,5 @@ import { paint } from './paint.js';
  * @param message - The text to print.
  */
 export function printSuccess(message: string): void {
-  console.log(paint('green', message, process.stdout));
+  console.log(paint('green', addEmoji('✅', message), process.stdout));
 }

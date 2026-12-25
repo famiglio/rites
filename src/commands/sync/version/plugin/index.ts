@@ -9,6 +9,7 @@ import { parseArgs } from 'node:util';
 
 import { print } from '../../../../output/print.js';
 import { printError } from '../../../../output/print-error.js';
+import { printHint } from '../../../../output/print-hint.js';
 import { printSuccess } from '../../../../output/print-success.js';
 import { printWarning } from '../../../../output/print-warning.js';
 import { hasManifest } from './has-manifest.js';
@@ -64,7 +65,7 @@ export function runSyncVersionPlugin(args: readonly string[]): number {
   }
   for (const file of missing) {
     printWarning(
-      `Warning: skipping ${file}, which does not exist in the current folder.`,
+      `Skipping ${file}, which does not exist in the current folder.`,
     );
   }
 
@@ -90,7 +91,7 @@ export function runSyncVersionPlugin(args: readonly string[]): number {
   // 5. Say what is different, or correct it.
   if (!values.fix) {
     printError(`Different from package.json:\n  ${changes}`);
-    printError('Run this command again with --fix to update.');
+    printHint('Run this command again with --fix to update.');
     return 1;
   }
   for (const { fields, file } of outdated) {

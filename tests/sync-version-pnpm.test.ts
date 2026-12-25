@@ -218,8 +218,8 @@ describe('the files of a project', () => {
       expect(runScript([])).toBe(1);
       expect(readFileSync('package.json', 'utf8')).toBe(manifest);
       expect(error.mock.calls).toEqual([
-        ['Outdated:\n  packageManager: pnpm@11.0.0 -> pnpm@11.29.1'],
-        ['Run this command again with --fix to update.'],
+        ['❌ Outdated:\n  packageManager: pnpm@11.0.0 -> pnpm@11.29.1'],
+        ['💡 Run this command again with --fix to update.'],
       ]);
     });
 
@@ -240,8 +240,8 @@ describe('the files of a project', () => {
       expect(runScript([])).toBe(1);
       expect(readPnpmVersion()).toBeUndefined();
       expect(error.mock.calls).toEqual([
-        ['Outdated:\n  packageManager: missing -> pnpm@12.29.0'],
-        ['Run this command again with --fix to update.'],
+        ['❌ Outdated:\n  packageManager: missing -> pnpm@12.29.0'],
+        ['💡 Run this command again with --fix to update.'],
       ]);
 
       expect(runScript(['--fix'])).toBe(0);
@@ -258,7 +258,7 @@ describe('the files of a project', () => {
       writeManifest('pnpm@12.29.0');
 
       expect(runScript([])).toBe(0);
-      expect(log).toHaveBeenCalledWith('pnpm 12.29.0 is up to date.');
+      expect(log).toHaveBeenCalledWith('✅ pnpm 12.29.0 is up to date.');
     });
 
     it('fails when the update leaves the old version', () => {
@@ -279,7 +279,7 @@ describe('the files of a project', () => {
       });
 
       expect(exitCode).toBe(0);
-      expect(log).toHaveBeenCalledWith('pnpm 12.26.0 runs in this project.');
+      expect(log).toHaveBeenCalledWith('📦 pnpm 12.26.0 runs in this project.');
       expect(warn).toHaveBeenCalledWith(
         expect.stringContaining('packageManager has pnpm@12.29.0 instead.'),
       );
@@ -506,8 +506,8 @@ describe.skipIf(process.platform === 'win32')('the CLI command', () => {
 
     expect(stderr).toBe('');
     expect(status).toBe(0);
-    expect(stdout).toContain('pnpm 12.29.0 runs in this project.');
-    expect(stdout).toContain('pnpm 12.29.0 is up to date.');
+    expect(stdout).toContain('📦 pnpm 12.29.0 runs in this project.');
+    expect(stdout).toContain('✅ pnpm 12.29.0 is up to date.');
     expect(readFileSync(path.join(project, 'package.json'), 'utf8')).toBe(
       manifest,
     );
@@ -527,7 +527,7 @@ describe.skipIf(process.platform === 'win32')('the CLI command', () => {
 
     expect(stderr).toBe('');
     expect(status).toBe(0);
-    expect(stdout).toContain('pnpm 12.29.0 runs in this project.');
+    expect(stdout).toContain('📦 pnpm 12.29.0 runs in this project.');
     expect(readFileSync(path.join(project, 'pnpm-lock.yaml'), 'utf8')).toBe(
       LOCKFILE_WITHOUT_PM_DEPS,
     );

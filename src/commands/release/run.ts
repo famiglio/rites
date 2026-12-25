@@ -61,7 +61,7 @@ export function run(args: readonly string[], gh: GitHubCli): number {
       `Nothing to release: ${BASE_BRANCH} has no changesets on GitHub. Merge a pull request with a changeset first.`,
     );
   }
-  print(`Changesets on ${BASE_BRANCH}:`);
+  print(`📜 Changesets on ${BASE_BRANCH}:`);
   for (const name of changesets) print(`  ${name}`);
 
   // Without --start, the check ends here.
@@ -75,7 +75,7 @@ export function run(args: readonly string[], gh: GitHubCli): number {
 
   // 4. Start the workflow, and wait until it ends.
   const id = startWorkflow(gh, workflow);
-  print(`\nStarted run ${id} of ${workflow}. Waiting until it ends.\n`);
+  print(`\n⏳ Started run ${id} of ${workflow}. Waiting until it ends.\n`);
   if (gh.show(['run', 'watch', id, '--compact', '--exit-status']) !== 0) {
     throw new Error(
       `Run ${id} failed, or gh could not follow it. Read it with: gh run view ${id}`,

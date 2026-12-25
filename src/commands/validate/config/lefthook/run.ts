@@ -7,6 +7,7 @@ import { parseArgs } from 'node:util';
 
 import { print } from '../../../../output/print.js';
 import { printError } from '../../../../output/print-error.js';
+import { printHint } from '../../../../output/print-hint.js';
 import { printSuccess } from '../../../../output/print-success.js';
 import { VALIDATE_CONFIG_LEFTHOOK_HELP } from './validate-config-lefthook-help.js';
 import type { ValidatorResult } from './validator-result.js';
@@ -60,7 +61,7 @@ export function run(options: RunOptions): number {
   printError(
     report === '' ? 'The Lefthook configuration is not valid.' : report,
   );
-  printError('Fix the errors above, then run this command again.');
+  printHint('Fix the errors above, then run this command again.');
 
   return status ?? 1;
 }

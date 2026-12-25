@@ -66,6 +66,15 @@ Errors and warnings go to the standard error, and the rest goes to the standard 
 
 ## Output
 
-In a terminal, `rites` prints a "Rites" header with a candle and uses colors: purple for normal output, green for success, orange for warnings and red for errors. The header goes to the standard error, so the standard output has only the results. When you pipe or redirect a stream, it has no header and no colors. With `--json`, it never has them.
+Messages start with an emoji:
+
+| Emoji | Meaning         | Color in a terminal |
+| ----- | --------------- | ------------------- |
+| ✅    | Success         | Green               |
+| ⚠️    | Warning         | Orange              |
+| ❌    | Error           | Red                 |
+| 💡    | What to do next | None                |
+
+In a terminal, `rites` first prints one sentence about how to do a magic rite. The sentence goes to the standard error, so the standard output has only the results. When you pipe or redirect a stream, it has the emoji, but no sentence and no colors. `--json` and `--version` print only their result.
 
 `NO_COLOR` turns the colors off, and `FORCE_COLOR` turns them on. [`.env.example`](../../.env.example) describes every environment variable that `rites` reads.

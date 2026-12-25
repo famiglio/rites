@@ -224,7 +224,7 @@ describe('release', () => {
       const { status, stderr } = runCli(['--start']);
 
       expect(status).toBe(1);
-      expect(stderr).toMatch(/^rites: The command "gh" is not installed/u);
+      expect(stderr).toMatch(/^❌ rites: The command "gh" is not installed/u);
     });
 
     // The fake gh is a shell script, which Windows cannot start.
@@ -239,7 +239,7 @@ describe('release', () => {
         const { status, stderr } = runCli(['--start']);
 
         expect(status).toBe(1);
-        expect(stderr).toMatch(/^HTTP 403\nrites: "gh api .*" failed\./u);
+        expect(stderr).toMatch(/^HTTP 403\n❌ rites: "gh api .*" failed\./u);
         expect(stderr).not.toContain('    at ');
       },
     );

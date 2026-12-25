@@ -30,7 +30,7 @@ describe('withExitCodes', () => {
     };
 
     expect(await withExitCodes(command)).toBe(2);
-    expect(error).toHaveBeenCalledWith(expect.stringMatching(/^rites: /));
+    expect(error).toHaveBeenCalledWith(expect.stringMatching(/^❌ rites: /));
   });
 
   it('gives 3 for any other error, also from a promise', async () => {
@@ -39,6 +39,6 @@ describe('withExitCodes', () => {
     expect(
       await withExitCodes(() => Promise.reject(new Error('no answer'))),
     ).toBe(3);
-    expect(error).toHaveBeenCalledWith('rites: no answer');
+    expect(error).toHaveBeenCalledWith('❌ rites: no answer');
   });
 });
