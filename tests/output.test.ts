@@ -1,5 +1,5 @@
 /**
- * @file Tests of the colored output: the header, the escape codes for
+ * @file Tests of the colored output: the sentence, the escape codes for
  * each color depth, the plain text when color is off, and the stream and
  * color of each kind of message.
  */
@@ -8,13 +8,14 @@ import process from 'node:process';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { headerText } from '../src/output/header-text.js';
 import { paint } from '../src/output/paint.js';
 import { print } from '../src/output/print.js';
 import { printError } from '../src/output/print-error.js';
-import { printHeader } from '../src/output/print-header.js';
+import { printHint } from '../src/output/print-hint.js';
+import { printRiteSentence } from '../src/output/print-rite-sentence.js';
 import { printSuccess } from '../src/output/print-success.js';
 import { printWarning } from '../src/output/print-warning.js';
+import { RITE_SENTENCES } from '../src/output/rite-sentences.js';
 
 const TTY = { isTTY: true };
 
@@ -26,7 +27,7 @@ const ANSI_ESCAPE = '\u{1B}';
 /**
  * Wraps a text in the escape codes of a color, as the output writes them.
  *
- * @param code - The color code, such as `35` or `38;5;214`.
+ * @param code - The color code, such as `31` or `38;5;214`.
  * @param text - The text to color.
  * @returns The colored text.
  */
@@ -77,17 +78,17 @@ describe('paint', () => {
   it('leaves the text plain on a stream that is not a terminal', () => {
     colorEnv({});
 
-    expect(paint('purple', 'rites', {})).toBe('rites');
+    expect(paint('green', 'rites', {})).toBe('rites');
   });
 
   it('leaves the text plain under NO_COLOR', () => {
     colorEnv({ NO_COLOR: '1' });
 
-    expect(paint('purple', 'rites', TTY)).toBe('rites');
+    expect(paint('green', 'rites', TTY)).toBe('rites');
   });
 
   it.each([
-    ['3', 'purple', ansi('38;2;175;95;255', 'rites')],
+    ['3', 'red', ansi('38;2;255;85;85', 'rites')],
     ['2', 'orange', ansi('38;5;214', 'rites')],
     ['1', 'red', ansi('31', 'rites')],
     ['1', 'green', ansi('32', 'rites')],
@@ -103,8 +104,8 @@ describe('paint', () => {
   it('colors each line, and leaves the empty lines plain', () => {
     colorEnv({ FORCE_COLOR: '1' });
 
-    expect(paint('purple', 'a\n\nb', {})).toBe(
-      `${ansi('35', 'a')}\n\n${ansi('35', 'b')}`,
+    expect(paint('red', 'a\n\nb', {})).toBe(
+      `${ansi('31', 'a')}\n\n${ansi('31', 'b')}`,
     );
   });
 });
@@ -118,30 +119,43 @@ describe('print functions', () => {
 
     print('out');
     printSuccess('done');
-    printWarning('Warning: careful');
-    printError('rites: failed');
+    printWarning('careful');
+    printError('\nfailed');
+    printHint('try again');
 
-    expect(log.mock.calls).toEqual([[ansi('35', 'out')], [ansi('32', 'done')]]);
-    expect(warn.mock.calls).toEqual([[ansi('33', 'Warning: careful')]]);
-    expect(error.mock.calls).toEqual([[ansi('31', 'rites: failed')]]);
+    expect(log.mock.calls).toEqual([['out'], [ansi('32', '✅ done')]]);
+    expect(warn.mock.calls).toEqual([[ansi('33', '⚠️ careful')]]);
+    expect(error.mock.calls).toEqual([
+      [`\n${ansi('31', '❌ failed')}`],
+      ['💡 try again'],
+    ]);
   });
 
-  it('prints no header when stderr is not a terminal', () => {
+  it('prints no sentence when stderr is not a terminal', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     setStderrTTY(false);
-    printHeader();
+    printRiteSentence();
 
     expect(error).not.toHaveBeenCalled();
   });
 
-  it('prints the header when stderr is a terminal', () => {
+  it('prints one of the sentences when stderr is a terminal', () => {
     colorEnv({ NO_COLOR: '1' });
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     setStderrTTY(true);
-    printHeader();
+    printRiteSentence();
 
-    expect(error.mock.calls[0]?.[0]).toContain(headerText());
+    expect(error).toHaveBeenCalledOnce();
+    expect(RITE_SENTENCES).toContain(
+      String(error.mock.calls[0]?.[0]).trimEnd(),
+    );
+  });
+
+  it('has sentences that fit in 80 columns', () => {
+    for (const sentence of RITE_SENTENCES) {
+      expect(sentence.length).toBeLessThanOrEqual(80);
+    }
   });
 });

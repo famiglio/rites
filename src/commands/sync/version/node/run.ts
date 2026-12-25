@@ -9,6 +9,7 @@ import { EXIT_CODES } from '../../../../lib/exit-codes/exit-codes.js';
 import type { VersionReport } from '../../../../lib/version-report.js';
 import { print } from '../../../../output/print.js';
 import { printError } from '../../../../output/print-error.js';
+import { printHint } from '../../../../output/print-hint.js';
 import { printJson } from '../../../../output/print-json.js';
 import { printSuccess } from '../../../../output/print-success.js';
 import { printWarning } from '../../../../output/print-warning.js';
@@ -98,13 +99,13 @@ export async function run(options: RunOptions): Promise<number> {
 
   let exitCode: number = EXIT_CODES.ok;
   if (changes.length === 0) {
-    print(`Node.js ${expected.nvmrc} is up to date.`);
+    printSuccess(`Node.js ${expected.nvmrc} is up to date.`);
   } else if (values.fix) {
     writeNodeVersions(expected);
     printSuccess(`Updated:\n  ${changes.join('\n  ')}`);
   } else {
     printError(`Outdated:\n  ${changes.join('\n  ')}`);
-    printError('Run this command again with --fix to update.');
+    printHint('Run this command again with --fix to update.');
     exitCode = EXIT_CODES.problem;
   }
 

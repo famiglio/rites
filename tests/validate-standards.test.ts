@@ -362,7 +362,7 @@ describe('rites validate standards', () => {
     const { status, stdout } = run();
 
     expect(status).toBe(0);
-    expect(stdout).toBe('Every standard is valid (1).\n');
+    expect(stdout).toBe('✅ Every standard is valid (1).\n');
     expect(readdirSync(root)).toEqual(['standards']);
     expect(readFileSync(path.join(root, 'standards/colors.md'), 'utf8')).toBe(
       standard,
@@ -378,7 +378,7 @@ describe('rites validate standards', () => {
     const { status, stdout } = runIn(sub);
 
     expect(status).toBe(0);
-    expect(stdout).toBe('Every standard is valid (1).\n');
+    expect(stdout).toBe('✅ Every standard is valid (1).\n');
   });
 
   it('fails with the place of the problem, and how to fix it', () => {

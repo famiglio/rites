@@ -85,7 +85,7 @@ export function runValidateSkills(args: readonly string[]): number {
     return 1;
   }
   if (skills.length === 0) {
-    printWarning(`Warning: no ${SKILL_FILE} found.`);
+    printWarning(`No ${SKILL_FILE} found.`);
   } else {
     printSuccess(`Every skill is valid (${skills.length}).`);
   }

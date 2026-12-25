@@ -27,7 +27,7 @@ describe('run', () => {
         validate: () => ({ status: 0, stderr: '', stdout: 'all good' }),
       }),
     ).toBe(0);
-    expect(log).toHaveBeenCalledWith('all good');
+    expect(log).toHaveBeenCalledWith('✅ all good');
   });
 
   it('says the configuration is valid when lefthook prints nothing', () => {
@@ -39,7 +39,7 @@ describe('run', () => {
         validate: () => ({ status: 0, stderr: '', stdout: '' }),
       }),
     ).toBe(0);
-    expect(log).toHaveBeenCalledWith('The Lefthook configuration is valid.');
+    expect(log).toHaveBeenCalledWith('✅ The Lefthook configuration is valid.');
   });
 
   it('prints the error, says how to fix it, and returns the exit code', () => {
@@ -56,8 +56,8 @@ describe('run', () => {
       }),
     ).toBe(1);
     expect(error.mock.calls).toEqual([
-      ['Error: yaml: line 1'],
-      ['Fix the errors above, then run this command again.'],
+      ['❌ Error: yaml: line 1'],
+      ['💡 Fix the errors above, then run this command again.'],
     ]);
   });
 

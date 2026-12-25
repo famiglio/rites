@@ -29,7 +29,7 @@ describe('runValidateConfigs', () => {
     ).toBe(0);
     expect(first).toHaveBeenCalledWith([]);
     expect(second).toHaveBeenCalledWith([]);
-    expect(log).toHaveBeenCalledWith('All 2 configuration checks passed.');
+    expect(log).toHaveBeenCalledWith('✅ All 2 configuration checks passed.');
   });
 
   it('starts every check before awaiting any of them', async () => {
@@ -72,7 +72,7 @@ describe('runValidateConfigs', () => {
       ),
     ).toBe(1);
     expect(error).toHaveBeenCalledWith(
-      '1 of 2 configuration checks failed: fails.',
+      '❌ 1 of 2 configuration checks failed: fails.',
     );
   });
 
@@ -95,9 +95,9 @@ describe('runValidateConfigs', () => {
       ),
     ).toBe(1);
     expect(other).toHaveBeenCalled();
-    expect(error).toHaveBeenCalledWith('broken: The tool is missing.');
+    expect(error).toHaveBeenCalledWith('❌ broken: The tool is missing.');
     expect(error).toHaveBeenCalledWith(
-      '1 of 2 configuration checks failed: broken.',
+      '❌ 1 of 2 configuration checks failed: broken.',
     );
   });
 

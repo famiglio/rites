@@ -310,7 +310,7 @@ describe('runSync', () => {
     expect(code).toBe(0);
     expect(await read('out/a.txt')).toBe('a');
     expect(log).toHaveBeenCalledWith(
-      `Copied: ${path.join(temp.root, 'a.txt')} -> ${path.join(temp.root, 'out', 'a.txt')}`,
+      `✅ Copied: ${path.join(temp.root, 'a.txt')} -> ${path.join(temp.root, 'out', 'a.txt')}`,
     );
   });
 
@@ -357,7 +357,7 @@ describe('runSync', () => {
       await runSync(['-o', path.join(temp.root, '*.none'), '-d', temp.root]),
     ).toBe(0);
     expect(warn).toHaveBeenCalledWith(
-      'rites sync: no source or target folder matched.',
+      '⚠️ rites sync: no source or target folder matched.',
     );
   });
 

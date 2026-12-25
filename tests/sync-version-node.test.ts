@@ -208,8 +208,8 @@ describe('the files of a project', () => {
       expect(readFileSync('.nvmrc', 'utf8')).toBe('24.1.0\n');
       expect(readFileSync('package.json', 'utf8')).toBe(manifest);
       expect(error.mock.calls).toEqual([
-        ['Outdated:\n  .nvmrc: 24.1.0 -> 24.24.0'],
-        ['Run this command again with --fix to update.'],
+        ['❌ Outdated:\n  .nvmrc: 24.1.0 -> 24.24.0'],
+        ['💡 Run this command again with --fix to update.'],
       ]);
     });
 
@@ -248,9 +248,9 @@ describe('the files of a project', () => {
       expect(readFileSync('package.json', 'utf8')).toBe('{"name":"pkg-a"}');
       expect(error.mock.calls).toEqual([
         [
-          'Outdated:\n  .nvmrc: missing -> 26.15.0\n  engines.node: missing -> >=26',
+          '❌ Outdated:\n  .nvmrc: missing -> 26.15.0\n  engines.node: missing -> >=26',
         ],
-        ['Run this command again with --fix to update.'],
+        ['💡 Run this command again with --fix to update.'],
       ]);
 
       expect(await run({ args: ['--lts', '--fix'], loadReleases })).toBe(0);
@@ -265,7 +265,7 @@ describe('the files of a project', () => {
       writeNodeVersions({ engines: '>=26', nvmrc: '26.15.0' });
 
       expect(await run({ args: ['--lts'], loadReleases })).toBe(0);
-      expect(log).toHaveBeenCalledWith('Node.js 26.15.0 is up to date.');
+      expect(log).toHaveBeenCalledWith('✅ Node.js 26.15.0 is up to date.');
     });
 
     /**
@@ -357,7 +357,7 @@ describe('the files of a project', () => {
       expect(await runSyncVersionNode(['--json'])).toBe(3);
       expect(log).not.toHaveBeenCalled();
       expect(error).toHaveBeenCalledWith(
-        'rites: package.json does not exist in the current folder.',
+        '❌ rites: package.json does not exist in the current folder.',
       );
     });
 
@@ -373,7 +373,7 @@ describe('the files of a project', () => {
       }
       expect(log).not.toHaveBeenCalled();
       expect(error).toHaveBeenCalledWith(
-        'rites: https://nodejs.org/dist/index.json did not answer: fetch failed',
+        '❌ rites: https://nodejs.org/dist/index.json did not answer: fetch failed',
       );
     });
 

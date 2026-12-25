@@ -7,6 +7,7 @@ import { EXIT_CODES } from '../../../../lib/exit-codes/exit-codes.js';
 import type { VersionReport } from '../../../../lib/version-report.js';
 import { print } from '../../../../output/print.js';
 import { printError } from '../../../../output/print-error.js';
+import { printHint } from '../../../../output/print-hint.js';
 import { printJson } from '../../../../output/print-json.js';
 import { printSuccess } from '../../../../output/print-success.js';
 import { printWarning } from '../../../../output/print-warning.js';
@@ -82,7 +83,7 @@ export function run(options: RunOptions): number {
 
   // 2b. For a person: say first which pnpm really runs.
   const running = loadRunning();
-  print(`pnpm ${running} runs in this project.`);
+  print(`📦 pnpm ${running} runs in this project.`);
   if (current !== undefined && running !== current) {
     printWarning(
       `packageManager has pnpm@${current} instead. Check that pnpm can switch versions by itself, or install that version.`,
@@ -98,13 +99,13 @@ export function run(options: RunOptions): number {
   // 4. Show the change, and make it with --fix.
   let exitCode: number = EXIT_CODES.ok;
   if (current === expected) {
-    print(`pnpm ${expected} is up to date.`);
+    printSuccess(`pnpm ${expected} is up to date.`);
   } else if (fix) {
     updateAndCheck(expected, update);
     printSuccess(`Updated:\n  ${change}`);
   } else {
     printError(`Outdated:\n  ${change}`);
-    printError('Run this command again with --fix to update.');
+    printHint('Run this command again with --fix to update.');
     exitCode = EXIT_CODES.problem;
   }
 

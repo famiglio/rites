@@ -147,9 +147,9 @@ describe('run', () => {
     );
     expect(error.mock.calls).toEqual([
       [
-        `Different from package.json:\n  ${antigravity}: missing -> 1.4.0\n  ${claude}: 1.3.0 -> 1.4.0\n  ${agentPlugins}: 1.2.0 -> 1.4.0`,
+        `❌ Different from package.json:\n  ${antigravity}: missing -> 1.4.0\n  ${claude}: 1.3.0 -> 1.4.0\n  ${agentPlugins}: 1.2.0 -> 1.4.0`,
       ],
-      ['Run this command again with --fix to update.'],
+      ['💡 Run this command again with --fix to update.'],
     ]);
   });
 
@@ -178,13 +178,13 @@ describe('run', () => {
 
     expect(run([])).toBe(1);
     expect(warn).toHaveBeenCalledWith(
-      `Warning: skipping ${claude}, which does not exist in the current folder.`,
+      `⚠️ Skipping ${claude}, which does not exist in the current folder.`,
     );
     expect(error.mock.calls).toEqual([
       [
-        `Different from package.json:\n  ${antigravity}: missing -> 1.4.0\n  ${agentPlugins}: 1.2.0 -> 1.4.0`,
+        `❌ Different from package.json:\n  ${antigravity}: missing -> 1.4.0\n  ${agentPlugins}: 1.2.0 -> 1.4.0`,
       ],
-      ['Run this command again with --fix to update.'],
+      ['💡 Run this command again with --fix to update.'],
     ]);
 
     expect(run(['--fix'])).toBe(0);
@@ -252,7 +252,7 @@ describe('run', () => {
 
     expect(run([])).toBe(0);
     expect(log.mock.calls).toEqual([
-      ['Every plugin manifest has version 1.4.0.'],
+      ['✅ Every plugin manifest has version 1.4.0.'],
     ]);
   });
 

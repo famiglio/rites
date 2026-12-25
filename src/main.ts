@@ -11,7 +11,7 @@ import { runValidate } from './commands/validate/index.js';
 import { helpText } from './help-text.js';
 import { print } from './output/print.js';
 import { printError } from './output/print-error.js';
-import { printHeader } from './output/print-header.js';
+import { printRiteSentence } from './output/print-rite-sentence.js';
 import { readPackageInfo } from './read-package-info.js';
 
 /**
@@ -40,7 +40,7 @@ export async function main(args: readonly string[]): Promise<number> {
   if (run !== undefined) {
     // The output of --json is only for tools, in a terminal too.
     if (!rest.includes('--json')) {
-      printHeader();
+      printRiteSentence();
     }
 
     return run(rest);
@@ -63,7 +63,7 @@ export async function main(args: readonly string[]): Promise<number> {
     return 0;
   }
 
-  printHeader();
+  printRiteSentence();
 
   // An argument that is left is a command that does not exist.
   const [command] = positionals;

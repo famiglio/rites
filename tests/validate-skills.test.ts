@@ -502,7 +502,7 @@ describe('runValidateSkills', () => {
     writeSkill('skills/review-code');
 
     expect(runValidateSkills([])).toBe(0);
-    expect(log.mock.calls).toEqual([['Every skill is valid (1).']]);
+    expect(log.mock.calls).toEqual([['✅ Every skill is valid (1).']]);
   });
 
   it('returns 1, names the rule, and changes nothing', () => {
@@ -523,7 +523,7 @@ describe('runValidateSkills', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     expect(runValidateSkills(['missing/**'])).toBe(0);
-    expect(warn).toHaveBeenCalledWith('Warning: no SKILL.md found.');
+    expect(warn).toHaveBeenCalledWith('⚠️ No SKILL.md found.');
   });
 
   it('skips what --ignore names', () => {
@@ -532,7 +532,7 @@ describe('runValidateSkills', () => {
     writeSkill('skills/drafts/review');
 
     expect(runValidateSkills(['--ignore', 'skills/drafts'])).toBe(0);
-    expect(log).toHaveBeenCalledWith('Every skill is valid (1).');
+    expect(log).toHaveBeenCalledWith('✅ Every skill is valid (1).');
   });
 
   it('asks to install Git only when it needs it', () => {
@@ -561,7 +561,7 @@ describe('runValidateSkills', () => {
     process.chdir(path.join(root, 'packages/pkg-a'));
 
     expect(runValidateSkills([])).toBe(0);
-    expect(log).toHaveBeenCalledWith('Every skill is valid (1).');
+    expect(log).toHaveBeenCalledWith('✅ Every skill is valid (1).');
   });
 
   it('fails when the default skills folder does not exist', () => {
