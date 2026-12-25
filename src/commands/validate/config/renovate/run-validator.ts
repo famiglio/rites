@@ -2,9 +2,8 @@
  * @file Runs the validator of Renovate.
  */
 
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'cross-spawn';
 
-import { commandCall } from '../../../../lib/external-command/command-call.js';
 import { chooseLauncher } from './choose-launcher.js';
 import { VALIDATOR_COMMAND } from './validator-command.js';
 import { warnIfOutdated } from './warn-if-outdated.js';
@@ -32,16 +31,11 @@ export function runValidator(
   const { command } = launcher;
   if (command === VALIDATOR_COMMAND) warnIfOutdated();
 
-  const { args, file, shell } = commandCall(command, [
-    ...launcher.args,
-    ...VALIDATOR_ARGS,
-    ...target,
-  ]);
-  const result = spawnSync(file, args, {
-    env,
-    shell,
-    stdio: ['ignore', 'inherit', 'inherit'],
-  });
+  const result = spawnSync(
+    command,
+    [...launcher.args, ...VALIDATOR_ARGS, ...target],
+    { env, stdio: ['ignore', 'inherit', 'inherit'] },
+  );
   if (result.error) {
     throw new Error(`Could not run ${command}: ${result.error.message}`, {
       cause: result.error,
