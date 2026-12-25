@@ -1,5 +1,11 @@
 # @famiglio/rites
 
+## 0.10.1
+
+### Patch Changes
+
+- [#123](https://github.com/famiglio/rites/pull/123) [`d5da768`](https://github.com/famiglio/rites/commit/d5da768e531f91559a74357718791dd1db4f057d) Thanks [@dcdavidev](https://github.com/dcdavidev)! - On Windows, `rites` accepts paths with spaces and other special characters, such as `rites validate config coderabbit "my config.yaml"`. It starts the other programs with [`cross-spawn`](https://www.npmjs.com/package/cross-spawn), a new dependency, and not through a shell.
+
 ## 0.10.0
 
 ### Minor Changes
