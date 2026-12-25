@@ -7,8 +7,8 @@
 
 import process from 'node:process';
 
-import { main } from './cli.js';
-import { printError } from './output.js';
+import { main } from './main.js';
+import { printError } from './output/print-error.js';
 
 try {
   process.exitCode = await main(process.argv.slice(2));

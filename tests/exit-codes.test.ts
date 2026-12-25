@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { withExitCodes } from '../src/lib/exit-codes.js';
+import { withExitCodes } from '../src/lib/exit-codes/with-exit-codes.js';
 
 describe('withExitCodes', () => {
   afterEach(() => {

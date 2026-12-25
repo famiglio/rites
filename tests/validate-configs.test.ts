@@ -5,10 +5,8 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  type ConfigCommand,
-  runValidateConfigs,
-} from '../src/commands/validate-config.js';
+import type { ConfigCommand } from '../src/commands/validate/config/config-commands.js';
+import { runValidateConfigs } from '../src/commands/validate/configs/index.js';
 
 describe('runValidateConfigs', () => {
   afterEach(() => {

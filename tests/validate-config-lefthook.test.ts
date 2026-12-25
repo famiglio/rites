@@ -10,10 +10,8 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  requireGitRepository,
-  run,
-} from '../src/commands/validate-config-lefthook.js';
+import { requireGitRepository } from '../src/commands/validate/config/lefthook/require-git-repository.js';
+import { run } from '../src/commands/validate/config/lefthook/run.js';
 
 describe('run', () => {
   afterEach(() => {

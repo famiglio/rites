@@ -8,15 +8,13 @@ import process from 'node:process';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { headerText } from '../src/header.js';
-import {
-  paint,
-  print,
-  printError,
-  printHeader,
-  printSuccess,
-  printWarning,
-} from '../src/output.js';
+import { headerText } from '../src/output/header-text.js';
+import { paint } from '../src/output/paint.js';
+import { print } from '../src/output/print.js';
+import { printError } from '../src/output/print-error.js';
+import { printHeader } from '../src/output/print-header.js';
+import { printSuccess } from '../src/output/print-success.js';
+import { printWarning } from '../src/output/print-warning.js';
 
 const TTY = { isTTY: true };
 

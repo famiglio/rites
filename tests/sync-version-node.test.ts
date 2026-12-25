@@ -16,15 +16,13 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  type NodeRelease,
-  parseReleases,
-  planNodeVersion,
-  readNodeVersions,
-  run,
-  runSyncVersionNode,
-  writeNodeVersions,
-} from '../src/commands/sync-version-node.js';
+import { runSyncVersionNode } from '../src/commands/sync/version/node/index.js';
+import type { NodeRelease } from '../src/commands/sync/version/node/node-release.js';
+import { parseReleases } from '../src/commands/sync/version/node/parse-releases.js';
+import { planNodeVersion } from '../src/commands/sync/version/node/plan-node-version.js';
+import { readNodeVersions } from '../src/commands/sync/version/node/read-node-versions.js';
+import { run } from '../src/commands/sync/version/node/run.js';
+import { writeNodeVersions } from '../src/commands/sync/version/node/write-node-versions.js';
 
 const releases: readonly NodeRelease[] = [
   { lts: false, version: 'v29.0.0-alpha.1' },

@@ -16,12 +16,12 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { runSyncVersionPlugin as run } from '../src/commands/sync/version/plugin/index.js';
 import {
   type ManifestFile,
   MANIFESTS,
-  runSyncVersionPlugin as run,
-  setVersion,
-} from '../src/commands/sync-version-plugin.js';
+} from '../src/commands/sync/version/plugin/manifests.js';
+import { setVersion } from '../src/commands/sync/version/plugin/set-version.js';
 
 const [antigravity, claude, agentPlugins] = MANIFESTS;
 const SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json';

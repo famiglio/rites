@@ -26,12 +26,10 @@ import {
   vi,
 } from 'vitest';
 
-import {
-  createIgnore,
-  findSkills,
-  runValidateSkills,
-  validateSkill,
-} from '../src/commands/validate-skills.js';
+import { createIgnore } from '../src/commands/validate/skills/find/create-ignore.js';
+import { findSkills } from '../src/commands/validate/skills/find/find-skills.js';
+import { runValidateSkills } from '../src/commands/validate/skills/index.js';
+import { validateSkill } from '../src/commands/validate/skills/validate-skill.js';
 
 const description =
   'Reviews a pull request for bugs. Use when the user asks to review a PR.';

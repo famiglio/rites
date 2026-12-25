@@ -19,7 +19,7 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { RENOVATE_FILES } from '../src/commands/validate-config-renovate.js';
+import { RENOVATE_FILES } from '../src/commands/validate/config/renovate/renovate-files.js';
 
 const cli = path.join(import.meta.dirname, '..', 'src', 'index.ts');
 const tsxLoader = import.meta.resolve('tsx');

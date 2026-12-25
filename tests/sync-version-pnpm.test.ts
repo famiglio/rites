@@ -20,23 +20,20 @@ import { pathToFileURL } from 'node:url';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  type DistTags,
-  parseDistTags,
-  parseUserAgent,
-  planPnpmVersion,
-  readPnpmVersion,
-  readRunningVersion,
-  run,
-} from '../src/commands/sync-version-pnpm.js';
+import type { DistTags } from '../src/commands/sync/version/pnpm/dist-tags.js';
+import { parseDistTags } from '../src/commands/sync/version/pnpm/parse-dist-tags.js';
+import { parseUserAgent } from '../src/commands/sync/version/pnpm/parse-user-agent.js';
+import { planPnpmVersion } from '../src/commands/sync/version/pnpm/plan-pnpm-version.js';
+import { readPnpmVersion } from '../src/commands/sync/version/pnpm/read-pnpm-version.js';
+import { readRunningVersion } from '../src/commands/sync/version/pnpm/read-running-version.js';
+import { run } from '../src/commands/sync/version/pnpm/run.js';
 
 const cli = path.join(import.meta.dirname, '..', 'src', 'index.ts');
 const command = path.join(
   import.meta.dirname,
   '..',
   'src',
-  'commands',
-  'sync-version-pnpm.ts',
+  'commands/sync/version/pnpm/read-running-version.ts',
 );
 const commandUrl = pathToFileURL(command).href;
 const tsxLoader = import.meta.resolve('tsx');
