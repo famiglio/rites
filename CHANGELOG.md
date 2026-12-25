@@ -1,5 +1,17 @@
 # @famiglio/rites
 
+## 0.11.0
+
+### Minor Changes
+
+- [#130](https://github.com/famiglio/rites/pull/130) [`1ae8a5f`](https://github.com/famiglio/rites/commit/1ae8a5fdb7eb18f7739f27fc0c05ec10f208c622) Thanks [@dcdavidev](https://github.com/dcdavidev)! - `rites` prints one short sentence about a magic rite instead of the large header, and only in a terminal. Messages start with an emoji: ✅ for success, ⚠️ for a warning, ❌ for an error and 💡 for what to do next. Normal output is no longer purple. `--json` and the exit codes are the same.
+
+- [#132](https://github.com/famiglio/rites/pull/132) [`9df032c`](https://github.com/famiglio/rites/commit/9df032c6f95d14145a46d0c76ba998bb52b03cb2) Thanks [@dcdavidev](https://github.com/dcdavidev)! - Add `rites validate skill-assets`. It checks that the skill of each package copies the files that the package publishes in `assets/`, and does not repeat their text.
+
+### Patch Changes
+
+- [#133](https://github.com/famiglio/rites/pull/133) [`2a0fdb3`](https://github.com/famiglio/rites/commit/2a0fdb3a2d26e09f1202bec4f387ce65dbc8dae1) Thanks [@dcdavidev](https://github.com/dcdavidev)! - The package is lighter: it no longer has source maps and comments in its code. The command does the same.
+
 ## 0.10.1
 
 ### Patch Changes
