@@ -18,12 +18,10 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  CODERABBIT_FILE,
-  prepareCoderabbitCall,
-  resolveConfigArgs,
-  run,
-} from '../src/commands/validate-config-coderabbit.js';
+import { CODERABBIT_FILE } from '../src/commands/validate/config/coderabbit/coderabbit-names.js';
+import { prepareCoderabbitCall } from '../src/commands/validate/config/coderabbit/prepare-coderabbit-call.js';
+import { resolveConfigArgs } from '../src/commands/validate/config/coderabbit/resolve-config-args.js';
+import { run } from '../src/commands/validate/config/coderabbit/run.js';
 
 const originalCwd = process.cwd();
 const cli = path.join(import.meta.dirname, '..', 'src', 'index.ts');

@@ -19,7 +19,7 @@ import path from 'node:path';
 
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { validateStandards } from '../src/commands/validate-standards.js';
+import { validateStandards } from '../src/commands/validate/standards/validate-standards.js';
 
 const cli = path.join(import.meta.dirname, '..', 'src', 'index.ts');
 const tsxLoader = import.meta.resolve('tsx');

@@ -8,8 +8,8 @@ import path from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { main } from '../src/cli.js';
-import { CONFIG_COMMANDS } from '../src/commands/validate-config.js';
+import { CONFIG_COMMANDS } from '../src/commands/validate/config/config-commands.js';
+import { main } from '../src/main.js';
 
 const root = path.join(import.meta.dirname, '..');
 const COMMANDS = [

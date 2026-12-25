@@ -19,7 +19,9 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { copyFiles, runSync, splitPatterns } from '../src/commands/sync.js';
+import { copyFiles } from '../src/commands/sync/copy-files.js';
+import { runSync } from '../src/commands/sync/index.js';
+import { splitPatterns } from '../src/commands/sync/split-patterns.js';
 
 /**
 The folder of the running test, in the system's temporary folder.

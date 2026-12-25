@@ -10,11 +10,9 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  findStartProblem,
-  type GitHubCli,
-  run,
-} from '../src/commands/release.js';
+import { findStartProblem } from '../src/commands/release/find-start-problem.js';
+import type { GitHubCli } from '../src/commands/release/github-cli.js';
+import { run } from '../src/commands/release/run.js';
 
 const cli = path.join(import.meta.dirname, '..', 'src', 'index.ts');
 const tsxLoader = import.meta.resolve('tsx');

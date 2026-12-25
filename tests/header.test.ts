@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { headerText } from '../src/header.js';
+import { headerText } from '../src/output/header-text.js';
 
 describe('headerText', () => {
   const lines = headerText().split('\n');
