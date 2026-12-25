@@ -38,6 +38,7 @@ Use the pnpm version of `packageManager` in `package.json`, and the Node.js vers
 | Apply the changesets to the version and changelog      | `pnpm bump:version`     | Yes                    |
 | Run `rites` from the source                            | `pnpm rites`            | Depends on the command |
 | Check the Node.js and pnpm versions                    | `pnpm sync:version`     | No                     |
+| Copy the Git files from `@famiglio/git-config`         | `pnpm sync:fix`         | Yes                    |
 | Update the Node.js and pnpm versions                   | `pnpm sync:fix:version` | Yes                    |
 | Start a release on GitHub: ask a person first          | `pnpm start:release`    | No                     |
 
