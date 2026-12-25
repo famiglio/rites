@@ -7,7 +7,7 @@ import type { Manifest } from './manifest.js';
 /**
  * Says whether a package publishes its whole `assets/` folder.
  *
- * @param manifest - What its `package.json` says.
+ * @param manifest - The parts of its `package.json` that this check reads.
  * @returns Whether `files` has the folder, in one of the ways that npm reads,
  * or is missing: npm then publishes everything.
  */
