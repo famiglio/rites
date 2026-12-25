@@ -2,9 +2,8 @@
  * @file Asks the registry for the versions of pnpm.
  */
 
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'cross-spawn';
 
-import { commandCall } from '../../../../lib/external-command/command-call.js';
 import type { DistTags } from './dist-tags.js';
 import { parseDistTags } from './parse-dist-tags.js';
 import { readOnlyPnpmEnv } from './read-only-pnpm-env.js';
@@ -18,18 +17,11 @@ import { readOnlyPnpmEnv } from './read-only-pnpm-env.js';
  */
 export function viewDistTags(env: NodeJS.ProcessEnv = process.env): DistTags {
   // Ask pnpm, and not the registry, to use the settings of the project.
-  const { args, file, shell } = commandCall('pnpm', [
-    'view',
+  const { error, status, stderr, stdout } = spawnSync(
     'pnpm',
-    'dist-tags',
-    '--json',
-  ]);
-  const { error, status, stderr, stdout } = spawnSync(file, args, {
-    encoding: 'utf8',
-    env: readOnlyPnpmEnv(env),
-    shell,
-    timeout: 30_000,
-  });
+    ['view', 'pnpm', 'dist-tags', '--json'],
+    { encoding: 'utf8', env: readOnlyPnpmEnv(env), timeout: 30_000 },
+  );
   if (error) {
     throw new Error(`Could not run pnpm view: ${error.message}`, {
       cause: error,

@@ -2,9 +2,7 @@
  * @file Updates pnpm with its own command.
  */
 
-import { execFileSync } from 'node:child_process';
-
-import { commandCall } from '../../../../lib/external-command/command-call.js';
+import { runChecked } from '../../../../lib/external-command/run-checked.js';
 import { readPnpmVersion } from './read-pnpm-version.js';
 import { writePnpmVersion } from './write-pnpm-version.js';
 
@@ -16,9 +14,7 @@ import { writePnpmVersion } from './write-pnpm-version.js';
  * pnpm then goes to the standard error.
  */
 export function selfUpdate(version: string, isJson: boolean): void {
-  const { args, file, shell } = commandCall('pnpm', ['self-update', version]);
-  execFileSync(file, args, {
-    shell,
+  runChecked('pnpm', ['self-update', version], {
     stdio: ['inherit', isJson ? process.stderr.fd : 'inherit', 'inherit'],
   });
 

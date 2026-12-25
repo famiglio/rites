@@ -38,3 +38,29 @@ jobs:
 
       - name: Run tests with coverage
         run: pnpm test:coverage
+
+  # The job above covers Linux.
+  systems:
+    name: Tests on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      # Show the result of each system, also when the other one fails.
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: famiglio/cantrips/actions/setup-pnpm@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
+
+      - name: Build
+        run: pnpm build
+
+      - name: Run tests
+        run: pnpm test
