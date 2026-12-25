@@ -7,7 +7,7 @@
  * `$PKG_ROOT` when the package is installed for the whole machine.
  *
  * @param skill - The text of the skill.
- * @param packageName - The name of the package.
+ * @param packageName - The `name` in its `package.json`, such as `@acme/tool`.
  * @returns The paths, relative to `assets/`.
  */
 export function findNamedAssets(
