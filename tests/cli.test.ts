@@ -44,7 +44,7 @@ describe('main', () => {
 
     expect(await main(['nope'])).toBe(1);
     expect(error).toHaveBeenCalledWith(
-      'rites: unknown command "nope". Run "rites --help".',
+      '❌ rites: unknown command "nope". Run "rites --help".',
     );
   });
 
@@ -65,7 +65,7 @@ describe('main', () => {
     expect(await main(['fcp'])).toBe(1);
     expect(await main(['copyf'])).toBe(1);
     expect(error).toHaveBeenCalledWith(
-      'rites: unknown command "fcp". Run "rites --help".',
+      '❌ rites: unknown command "fcp". Run "rites --help".',
     );
   });
 
@@ -127,12 +127,12 @@ describe('main', () => {
 
     expect(await main(['validate', 'nope'])).toBe(1);
     expect(error).toHaveBeenCalledWith(
-      'rites validate: unknown command "nope". Run "rites validate --help".',
+      '❌ rites validate: unknown command "nope". Run "rites validate --help".',
     );
 
     expect(await main(['validate', 'config', 'nope'])).toBe(1);
     expect(error).toHaveBeenCalledWith(
-      'rites validate config: unknown command "nope". Run "rites validate config --help".',
+      '❌ rites validate config: unknown command "nope". Run "rites validate config --help".',
     );
   });
 
@@ -160,7 +160,7 @@ describe('main', () => {
     );
   });
 
-  it('prints no header with --json, in a terminal too', async () => {
+  it('prints no sentence with --json, in a terminal too', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const isTTY = Object.getOwnPropertyDescriptor(process.stderr, 'isTTY');
@@ -189,7 +189,7 @@ describe('main', () => {
 
     expect(await main(['sync', 'version', 'nope'])).toBe(1);
     expect(error).toHaveBeenCalledWith(
-      'rites sync version: unknown command "nope". Run "rites sync version --help".',
+      '❌ rites sync version: unknown command "nope". Run "rites sync version --help".',
     );
   });
 });

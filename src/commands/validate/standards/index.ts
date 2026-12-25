@@ -10,6 +10,7 @@ import { parseArgs } from 'node:util';
 
 import { print } from '../../../output/print.js';
 import { printError } from '../../../output/print-error.js';
+import { printHint } from '../../../output/print-hint.js';
 import { printSuccess } from '../../../output/print-success.js';
 import { INDEX } from './standards-paths.js';
 import { validateStandards } from './validate-standards.js';
@@ -40,12 +41,10 @@ export function runValidateStandards(args: readonly string[]): number {
 
     return 0;
   }
-  printError(
-    problems
-      .map(({ file, line, message }) => `${file}:${line}: ${message}`)
-      .join('\n'),
-  );
-  printError(
+  for (const { file, line, message } of problems) {
+    printError(`${file}:${line}: ${message}`);
+  }
+  printHint(
     `\nFound ${problems.length} problems. Fix them as "Write a standard" in ${INDEX} says.`,
   );
 

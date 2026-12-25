@@ -323,7 +323,7 @@ describe('validate-config-renovate', () => {
     const { status, stderr } = runCli([]);
 
     expect(status).toBe(1);
-    expect(stderr).toMatch(/^rites: The command "npx" is not installed/u);
+    expect(stderr).toMatch(/^❌ rites: The command "npx" is not installed/u);
     expect(stderr).toContain('the package "renovate"');
   });
 

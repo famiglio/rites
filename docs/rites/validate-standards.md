@@ -32,9 +32,9 @@ pnpm exec rites validate standards
 A standard with a problem looks like this. Each line starts with the file and the line:
 
 ```text
-standards/colors.md:11: `dark-theme`: Add a bad example, after "Bad:".
+❌ standards/colors.md:11: `dark-theme`: Add a bad example, after "Bad:".
 
-Found 1 problems. Fix them as "Write a standard" in standards/README.md says.
+💡 Found 1 problems. Fix them as "Write a standard" in standards/README.md says.
 ```
 
 ## What it checks

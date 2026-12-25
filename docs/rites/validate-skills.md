@@ -49,10 +49,10 @@ pnpm exec rites validate skills . --include-gitignore --ignore skills/drafts
 A skill with a problem looks like this. Each line starts with the rule:
 
 ```text
-skills/review/SKILL.md
+❌ skills/review/SKILL.md
   verb-and-object: "review" must be a verb and its object, such as "review-code".
 
-1 of 1 skills are not valid. Fix the problems above: each one starts with the rule that it breaks.
+❌ 1 of 1 skills are not valid. Fix the problems above: each one starts with the rule that it breaks.
 ```
 
 ## Rules

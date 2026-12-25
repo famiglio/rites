@@ -37,7 +37,7 @@ pnpm exec rites validate configs
 When everything is valid, the last line is:
 
 ```text
-All 3 configuration checks passed.
+✅ All 3 configuration checks passed.
 ```
 
 ## What it changes

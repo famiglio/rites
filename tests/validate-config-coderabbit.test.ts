@@ -277,7 +277,7 @@ describe('validate-config-coderabbit', () => {
 
       expect(status).toBe(1);
       expect(stderr).toMatch(
-        /^rites: The command "coderabbit" is not installed/u,
+        /^❌ rites: The command "coderabbit" is not installed/u,
       );
       expect(stderr).toContain('https://docs.coderabbit.ai/cli');
     });
@@ -361,7 +361,7 @@ describe('validate-config-coderabbit', () => {
 
       expect(status).toBe(1);
       expect(stderr).toBe(
-        'rites: ".coderabbit.yaml" is not a file that exists.\n',
+        '❌ rites: ".coderabbit.yaml" is not a file that exists.\n',
       );
     });
   });
