@@ -32,14 +32,14 @@ metadata:
 4. Apply the configuration from `@famiglio/git-config` (keep unrelated entries and ask before overwriting existing files):
 
    ```sh
-   # Project-local: symlink (or copy on Windows) .gitconfig, copy missing .gitattributes/.gitignore (or diff and merge), and set local include.path
-   ln -s node_modules/@famiglio/git-config/.gitconfig .gitconfig
-   cp -n node_modules/@famiglio/git-config/.gitattributes .gitattributes
-   cp -n node_modules/@famiglio/git-config/.gitignore .gitignore
-   git config --local --replace-all include.path ../.gitconfig '^\.\./\.gitconfig$'
+   # Project-local: copy missing .gitattributes/.gitignore (or diff and merge), and include .gitconfig from the package. The pattern also replaces the includes of version 6.
+   cp -n node_modules/@famiglio/git-config/assets/.gitattributes .gitattributes
+   cp -n node_modules/@famiglio/git-config/assets/.gitignore .gitignore
+   git config --local --replace-all include.path ../node_modules/@famiglio/git-config/assets/.gitconfig '(^\.\./\.gitconfig$|@famiglio/git-config/)'
+   git config --show-origin --get alias.lg
    
-   # Global: locate the package, add the platform config (.gitconfig-linux, -macos, or -windows) and .gitconfig, set attributes/excludes if unset, and create ~/.gitconfig.local
-   PKG_ROOT="$(pnpm root --global)/@famiglio/git-config"
+   # Global: locate the package, add the platform config (this is for Linux: use $PKG_ROOT/.gitconfig-macos or $PKG_ROOT/.gitconfig-windows on the others) and .gitconfig, set attributes/excludes if unset, and create ~/.gitconfig.local
+   PKG_ROOT="$(pnpm root --global)/@famiglio/git-config/assets"
    git config --global --get-all include.path
    git config --global --add include.path "$PKG_ROOT/.gitconfig-linux"
    git config --global --add include.path "$PKG_ROOT/.gitconfig"
@@ -48,19 +48,19 @@ metadata:
    touch ~/.gitconfig.local
    ```
 
-   If `.gitattributes` or `.gitignore` already exists in project-local mode, run `diff` against the files in `node_modules/@famiglio/git-config/` and merge missing rules by hand without overwriting project rules. In global mode, check `core.attributesFile` and `core.excludesFile` before setting them and ask if they are already configured.
+   If `.gitattributes` or `.gitignore` already exists in project-local mode, run `diff` against the files in `node_modules/@famiglio/git-config/assets/` and merge missing rules by hand without overwriting project rules. In global mode, check `core.attributesFile` and `core.excludesFile` before setting them and ask if they are already configured.
 
 5. In project-local mode, add the local include command to `package.json`'s `prepare` script (appending with `&&` if `prepare` already exists) because Git does not share `.git/config` across clones:
 
    ```json
    {
      "scripts": {
-       "prepare": "git config --local --replace-all include.path ../.gitconfig '^\\.\\./\\.gitconfig$'"
+       "prepare": "git config --local --replace-all include.path ../node_modules/@famiglio/git-config/assets/.gitconfig \"@famiglio/git-config/\""
      }
    }
    ```
 
-   Then commit `.gitconfig`, `.gitattributes`, `.gitignore`, `package.json`, and `pnpm-lock.yaml`.
+   Then commit `.gitattributes`, `.gitignore`, `package.json`, and `pnpm-lock.yaml`. A `.gitconfig` link in the project, from version 6, is not needed any more: delete it. Git skips an include that does not exist without an error, so check that `git config --show-origin --get alias.lg` names the file in `node_modules`.
 
 6. In global mode, keep personal identity and signing keys (`user.name`, `user.email`, `commit.gpgsign`) in `~/.gitconfig.local`, which loads last.
 

@@ -34,6 +34,8 @@ reviews:
       filePatterns:
         - files: 'docs/standards/javascript.md'
           applyTo: '**/*.js,**/*.mjs,**/*.cjs,**/*.ts,**/*.mts,**/*.cts'
+        - files: 'docs/standards/code-structure.md'
+          applyTo: 'src/**/*.ts,scripts/**/*.ts'
         - files: 'docs/standards/typescript.md'
           applyTo: '**/*.ts,**/*.mts,**/*.cts,**/tsconfig*.json'
         - files: 'docs/standards/testing.md'

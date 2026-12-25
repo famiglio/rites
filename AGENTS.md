@@ -53,37 +53,39 @@ The tests are in `tests/`. `lint:types` also checks their types.
 
 Read the standard that covers your work. If `docs/standards/` also has a `<standard>.local.md` file, read it too: it has the changes of this project, and wins.
 
-- [Work on an issue](docs/standards/work-on-issue.md), from rede 0.34.0
-- [Git commits](docs/standards/git-commits.md), from rede 0.34.0
-- [Commit messages](docs/standards/commit-messages.md), from rede 0.34.0
-- [Pull requests](docs/standards/pull-requests.md), from rede 0.34.0
-- [Documentation](docs/standards/documentation.md), from rede 0.34.0
-- [AI agents](docs/standards/ai-agents.md), from rede 0.34.0
-- [Repository](docs/standards/repository.md), from rede 0.34.0
-- [Development environment](docs/standards/development-environment.md), from rede 0.34.0
-- [Branch protection](docs/standards/branch-protection.md), from rede 0.34.0
-- [Workflows](docs/standards/workflows.md), from rede 0.34.0
-- [Quality checks](docs/standards/quality-checks.md), from rede 0.34.0
-- [Dependencies](docs/standards/dependencies.md), from rede 0.34.0
-- [package.json](docs/standards/packagejson.md), from rede 0.34.0
-- [Scripts](docs/standards/scripts.md), from rede 0.34.0
-- [Skills](docs/standards/skills.md), from rede 0.34.0
-- [Releases](docs/standards/releases.md), from rede 0.34.0
-- [File names](docs/standards/filenames.md), from rede 0.34.0
-- [JavaScript](docs/standards/javascript.md), from rede 0.34.0
-- [TypeScript](docs/standards/typescript.md), from rede 0.34.0
-- [Testing](docs/standards/testing.md), from rede 0.34.0
-- [Error handling](docs/standards/error-handling.md), from rede 0.34.0
-- [Input validation](docs/standards/input-validation.md), from rede 0.34.0
-- [Logging](docs/standards/logging.md), from rede 0.34.0
-- [Accessibility](docs/standards/accessibility.md), from rede 0.34.0
-- [Node.js](docs/standards/nodejs.md), from rede 0.34.0
-- [Go](docs/standards/go.md), from rede 0.34.0
-- [Rust](docs/standards/rust.md), from rede 0.34.0
-- [Containers](docs/standards/containers.md), from rede 0.34.0
-- [Secrets](docs/standards/secrets.md), from rede 0.34.0
-- [Vulnerabilities](docs/standards/vulnerabilities.md), from rede 0.34.0
-- [Runtime configuration](docs/standards/runtime-configuration.md), from rede 0.34.0
+- [Work on an issue](docs/standards/work-on-issue.md), from rede 0.39.0
+- [Git commits](docs/standards/git-commits.md), from rede 0.39.0
+- [Commit messages](docs/standards/commit-messages.md), from rede 0.39.0
+- [Pull requests](docs/standards/pull-requests.md), from rede 0.39.0
+- [Documentation](docs/standards/documentation.md), from rede 0.39.0
+- [AI agents](docs/standards/ai-agents.md), from rede 0.39.0
+- [Repository](docs/standards/repository.md), from rede 0.39.0
+- [Development environment](docs/standards/development-environment.md), from rede 0.39.0
+- [Branch protection](docs/standards/branch-protection.md), from rede 0.39.0
+- [Workflows](docs/standards/workflows.md), from rede 0.39.0
+- [Quality checks](docs/standards/quality-checks.md), from rede 0.39.0
+- [Dependencies](docs/standards/dependencies.md), from rede 0.39.0
+- [package.json](docs/standards/packagejson.md), from rede 0.39.0
+- [Scripts](docs/standards/scripts.md), from rede 0.39.0
+- [Skills](docs/standards/skills.md), from rede 0.39.0
+- [Releases](docs/standards/releases.md), from rede 0.39.0
+- [File names](docs/standards/filenames.md), from rede 0.39.0
+- [JavaScript](docs/standards/javascript.md), from rede 0.39.0
+- [TypeScript](docs/standards/typescript.md), from rede 0.39.0
+- [Testing](docs/standards/testing.md), from rede 0.39.0
+- [Error handling](docs/standards/error-handling.md), from rede 0.39.0
+- [Input validation](docs/standards/input-validation.md), from rede 0.39.0
+- [Logging](docs/standards/logging.md), from rede 0.39.0
+- [Accessibility](docs/standards/accessibility.md), from rede 0.39.0
+- [Node.js](docs/standards/nodejs.md), from rede 0.39.0
+- [Go](docs/standards/go.md), from rede 0.39.0
+- [Rust](docs/standards/rust.md), from rede 0.39.0
+- [Containers](docs/standards/containers.md), from rede 0.39.0
+- [Secrets](docs/standards/secrets.md), from rede 0.39.0
+- [Vulnerabilities](docs/standards/vulnerabilities.md), from rede 0.39.0
+- [Runtime configuration](docs/standards/runtime-configuration.md), from rede 0.39.0
+- [Code structure](docs/standards/code-structure.md), from rede 0.39.0
+- [Planning](docs/standards/planning.md), from rede 0.39.0
 
 ## Before you edit
 
