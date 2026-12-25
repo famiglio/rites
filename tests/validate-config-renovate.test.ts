@@ -51,6 +51,26 @@ describe('validate-config-renovate', () => {
   });
 
   /**
+   * Installs the Windows version of a fake command. As in the commands that npm
+   * installs, the `.cmd` file starts Node.js, which removes the quotes around
+   * the arguments.
+   *
+   * @param name - The name of the command.
+   * @param code - The JavaScript to run, with the arguments in `args`.
+   */
+  const installFakeCmd = (name: string, code: string): void => {
+    writeFileSync(
+      path.join(binDir, `${name}.mjs`),
+      `const args = process.argv.slice(2);\n${code}\n`,
+    );
+    // PATH has only the fake commands, so this needs the whole path of Node.js.
+    writeFileSync(
+      path.join(binDir, `${name}.cmd`),
+      `@"${process.execPath}" "%~dp0${name}.mjs" %*\r\n`,
+    );
+  };
+
+  /**
    * Installs a fake command that prints its name and arguments.
    *
    * @param name - The name of the command.
@@ -62,9 +82,9 @@ describe('validate-config-renovate', () => {
       `#!/bin/sh\necho "ran ${name} $*"\nexit ${exitCode}\n`,
       { mode: 0o755 },
     );
-    writeFileSync(
-      path.join(binDir, `${name}.cmd`),
-      `@echo ran ${name} %*\r\n@exit /b ${exitCode}\r\n`,
+    installFakeCmd(
+      name,
+      `console.log(['ran ${name}', ...args].join(' '));\nprocess.exitCode = ${exitCode};`,
     );
   };
 
@@ -81,9 +101,14 @@ describe('validate-config-renovate', () => {
       `#!/bin/sh\nif [ "$1" = --version ]; then echo ${installed}; exit; fi\necho "ran renovate-config-validator $*"\necho "settings: $RENOVATE_CONFIG_FILE"\n`,
       { mode: 0o755 },
     );
-    writeFileSync(
-      path.join(binDir, 'renovate-config-validator.cmd'),
-      `@if "%1"=="--version" (echo ${installed}& exit /b 0)\r\n@echo ran renovate-config-validator %*\r\n@echo settings: %RENOVATE_CONFIG_FILE%\r\n`,
+    installFakeCmd(
+      'renovate-config-validator',
+      `if (args[0] === '--version') {
+  console.log('${installed}');
+} else {
+  console.log(['ran renovate-config-validator', ...args].join(' '));
+  console.log('settings: ' + (process.env.RENOVATE_CONFIG_FILE ?? ''));
+}`,
     );
     writeFileSync(path.join(binDir, 'npm'), `#!/bin/sh\necho "${latest}"\n`, {
       mode: 0o755,
