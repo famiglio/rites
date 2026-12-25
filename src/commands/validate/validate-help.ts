@@ -13,6 +13,7 @@ export const VALIDATE_HELP: string = [
   'Commands:',
   '  config              Check the configuration files of a tool',
   '  configs             Check every configuration file at once, in parallel',
+  '  skill-assets        Check that the skills use the assets of their packages',
   '  skills              Check the agent skills',
   '  standards           Check the standards and the rules that the documents name',
   '',

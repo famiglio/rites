@@ -20,6 +20,7 @@ const COMMANDS = [
   'sync version pnpm',
   ...Array.from(CONFIG_COMMANDS.keys(), (tool) => `validate config ${tool}`),
   'validate configs',
+  'validate skill-assets',
   'validate skills',
   'validate standards',
 ];
