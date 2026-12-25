@@ -25,24 +25,10 @@ metadata:
    pnpm add -D @famiglio/cz-config czg
    ```
 
-3. Write `cz.config.mjs` in the project root (`czg` discovers it automatically):
+3. Copy `cz.config.mjs` from the package to the project root (`czg` discovers it automatically). If the file already exists, compare the two with `diff` and merge by hand.
 
-   ```js
-   /**
-    * @file czg commit prompt configuration for this project.
-    * @see {@link https://cz-git.qbb.sh/config/ | czg cli config documentation}
-    */
-
-   import { definePrompt } from 'czg';
-   import { config } from '@famiglio/cz-config';
-
-   /**
-    * @type {import('czg').CommitizenGitOptions}
-    */
-   export default definePrompt({
-     ...config,
-     // useEmoji: true,
-   });
+   ```sh
+   cp -n node_modules/@famiglio/cz-config/assets/cz.config.mjs cz.config.mjs
    ```
 
    Uncomment `useEmoji: true` only when the project wants emoji in commit messages. Keep `types`, `scopes`, and `maxHeaderLength` from `config` so messages continue to pass `@famiglio/commitlint-config`. If `commitlint.config.*` uses `createConfig({ scopes })`, spread `createConfig({ scopes })` from `@famiglio/cz-config` with the same scopes instead of `config`.

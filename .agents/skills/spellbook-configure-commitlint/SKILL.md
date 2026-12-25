@@ -25,22 +25,10 @@ metadata:
    pnpm add -D @famiglio/commitlint-config @commitlint/cli @commitlint/types
    ```
 
-3. Write `commitlint.config.mjs` in the project root:
+3. Copy `commitlint.config.mjs` from the package to the project root. If the file already exists, compare the two with `diff` and merge by hand.
 
-   ```js
-   /**
-    * @file Commitlint configuration for this project.
-    * @see {@link https://commitlint.js.org/reference/configuration.html | Commitlint configuration documentation}
-    */
-
-   import { config } from '@famiglio/commitlint-config';
-
-   /**
-    * @type {import('@commitlint/types').UserConfig}
-    */
-   export default {
-     ...config,
-   };
+   ```sh
+   cp -n node_modules/@famiglio/commitlint-config/assets/commitlint.config.mjs commitlint.config.mjs
    ```
 
    If the project needs scopes that are not package names, such as `docs` or `deps`, use `export default createConfig({ scopes: ['docs', 'deps'] });` with `import { createConfig } from '@famiglio/commitlint-config';` instead, and pass the same scopes to `createConfig` of `@famiglio/cz-config`.
