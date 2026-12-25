@@ -7,6 +7,7 @@ import { print } from '../../output/print.js';
 import { printError } from '../../output/print-error.js';
 import { runValidateConfig } from './config/index.js';
 import { runValidateConfigs } from './configs/index.js';
+import { runValidateSkillAssets } from './skill-assets/index.js';
 import { runValidateSkills } from './skills/index.js';
 import { runValidateStandards } from './standards/index.js';
 import { VALIDATE_HELP } from './validate-help.js';
@@ -32,6 +33,10 @@ export async function runValidate(args: readonly string[]): Promise<number> {
 
   if (command === 'configs') {
     return runValidateConfigs(rest);
+  }
+
+  if (command === 'skill-assets') {
+    return runValidateSkillAssets(rest);
   }
 
   if (command === 'skills') {

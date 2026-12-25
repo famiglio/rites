@@ -4,19 +4,20 @@
 
 ## Commands
 
-| Command                                                             | What it does                                     | Changes files |
-| ------------------------------------------------------------------- | ------------------------------------------------ | ------------- |
-| [`rites release`](release.md)                                       | Checks that a release can start, or starts it    | No            |
-| [`rites sync`](sync.md)                                             | Copies files and folders into target folders     | Yes           |
-| [`rites sync version node`](sync-version-node.md)                   | Checks the Node.js version of a project          | With `--fix`  |
-| [`rites sync version plugin`](sync-version-plugin.md)               | Checks the version of the agent plugin manifests | With `--fix`  |
-| [`rites sync version pnpm`](sync-version-pnpm.md)                   | Checks the pnpm version of a project             | With `--fix`  |
-| [`rites validate config coderabbit`](validate-config-coderabbit.md) | Checks the CodeRabbit configuration              | No            |
-| [`rites validate config lefthook`](validate-config-lefthook.md)     | Checks the Lefthook configuration                | No            |
-| [`rites validate config renovate`](validate-config-renovate.md)     | Checks the Renovate configuration                | No            |
-| [`rites validate configs`](validate-configs.md)                     | Runs every configuration check                   | No            |
-| [`rites validate skills`](validate-skills.md)                       | Checks the agent skills                          | No            |
-| [`rites validate standards`](validate-standards.md)                 | Checks the standards                             | No            |
+| Command                                                             | What it does                                        | Changes files |
+| ------------------------------------------------------------------- | --------------------------------------------------- | ------------- |
+| [`rites release`](release.md)                                       | Checks that a release can start, or starts it       | No            |
+| [`rites sync`](sync.md)                                             | Copies files and folders into target folders        | Yes           |
+| [`rites sync version node`](sync-version-node.md)                   | Checks the Node.js version of a project             | With `--fix`  |
+| [`rites sync version plugin`](sync-version-plugin.md)               | Checks the version of the agent plugin manifests    | With `--fix`  |
+| [`rites sync version pnpm`](sync-version-pnpm.md)                   | Checks the pnpm version of a project                | With `--fix`  |
+| [`rites validate config coderabbit`](validate-config-coderabbit.md) | Checks the CodeRabbit configuration                 | No            |
+| [`rites validate config lefthook`](validate-config-lefthook.md)     | Checks the Lefthook configuration                   | No            |
+| [`rites validate config renovate`](validate-config-renovate.md)     | Checks the Renovate configuration                   | No            |
+| [`rites validate configs`](validate-configs.md)                     | Runs every configuration check                      | No            |
+| [`rites validate skill-assets`](validate-skill-assets.md)           | Checks that skills use the assets of their packages | No            |
+| [`rites validate skills`](validate-skills.md)                       | Checks the agent skills                             | No            |
+| [`rites validate standards`](validate-standards.md)                 | Checks the standards                                | No            |
 
 `rites sync version`, `rites validate` and `rites validate config` are groups. Without a command, they print their help.
 

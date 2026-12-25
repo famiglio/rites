@@ -40,6 +40,7 @@ pnpm exec rites --version # show the version
 | [`rites validate config lefthook`](./docs/rites/validate-config-lefthook.md)     | Checks the Lefthook configuration                          |
 | [`rites validate config renovate`](./docs/rites/validate-config-renovate.md)     | Checks the Renovate configuration                          |
 | [`rites validate configs`](./docs/rites/validate-configs.md)                     | Runs every configuration check                             |
+| [`rites validate skill-assets`](./docs/rites/validate-skill-assets.md)           | Checks that skills use the assets of their packages        |
 | [`rites validate skills`](./docs/rites/validate-skills.md)                       | Checks the agent skills                                    |
 | [`rites validate standards`](./docs/rites/validate-standards.md)                 | Checks the standards and the rules that the documents name |
 
