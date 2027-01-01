@@ -350,6 +350,76 @@ describe('runSync', () => {
     expect(existsSync(path.join(temp.root, 'out/c.js'))).toBe(false);
   });
 
+  it('shows what it would create and replace with --dry-run, and copies nothing', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(process, 'cwd').mockReturnValue(temp.root);
+    await write('shared/a.txt', 'new');
+    await write('shared/deep/b.txt', 'b');
+    await mkdir(path.join(temp.root, 'shared/empty'));
+    await write('out/shared/a.txt', 'old');
+
+    const code = await runSync(['-o', 'shared', '-d', 'out', '--dry-run']);
+    const from = path.join(temp.root, 'shared');
+    const to = path.join(temp.root, 'out/shared');
+
+    expect(code).toBe(0);
+    expect(log.mock.calls.map(([line]) => String(line))).toEqual([
+      `Would replace: ${path.join(from, 'a.txt')} -> ${path.join(to, 'a.txt')}`,
+      `Would create: ${path.join(from, 'deep/b.txt')} -> ${path.join(to, 'deep/b.txt')}`,
+      `Would create: ${path.join(from, 'empty')} -> ${path.join(to, 'empty')}`,
+      'Dry run: nothing was copied.',
+    ]);
+    expect(await read('out/shared/a.txt')).toBe('old');
+    expect(existsSync(path.join(to, 'deep'))).toBe(false);
+    expect(existsSync(path.join(to, 'empty'))).toBe(false);
+  });
+
+  it('does not follow a link inside a folder with --dry-run', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(process, 'cwd').mockReturnValue(temp.root);
+    await mkdir(path.join(temp.root, 'shared'));
+    await symlink(
+      path.join(temp.root, 'shared'),
+      path.join(temp.root, 'shared/loop'),
+      'dir',
+    );
+
+    expect(await runSync(['-o', 'shared', '-d', 'out', '--dry-run'])).toBe(0);
+    expect(log.mock.calls).toEqual([
+      [
+        `Would create: ${path.join(temp.root, 'shared/loop')} -> ${path.join(temp.root, 'out/shared/loop')}`,
+      ],
+      ['Dry run: nothing was copied.'],
+    ]);
+  });
+
+  it('does not create the target folder with --dry-run', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(process, 'cwd').mockReturnValue(temp.root);
+    await write('a.txt', 'a');
+
+    expect(await runSync(['-o', 'a.txt', '-d', 'out', '--dry-run'])).toBe(0);
+    expect(existsSync(path.join(temp.root, 'out'))).toBe(false);
+  });
+
+  it.each([
+    ['a file with a folder', 'item/a.txt', 'out/item'],
+    ['a folder with a file', 'item', 'out/item/a.txt'],
+  ])(
+    'refuses to replace %s, with and without --dry-run',
+    async (message, source, target) => {
+      vi.spyOn(process, 'cwd').mockReturnValue(temp.root);
+      await write(source, 'new');
+      await write(target, 'old');
+
+      await expect(
+        runSync(['-o', 'item', '-d', 'out', '--dry-run']),
+      ).rejects.toThrow(`Cannot replace ${message}`);
+      await expect(runSync(['-o', 'item', '-d', 'out'])).rejects.toThrow();
+      expect(await read(target)).toBe('old');
+    },
+  );
+
   it('warns and exits with 0 when nothing matches', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
