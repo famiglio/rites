@@ -51,4 +51,24 @@ jobs:
       - name: Scan the skills
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: uvx "snyk-agent-scan@${AGENT_SCAN_VERSION}" scan --ci --dangerously-run-mcp-servers skills/*/SKILL.md
+        run: |
+          shopt -s extglob
+          uvx "snyk-agent-scan@${AGENT_SCAN_VERSION}" scan --ci --dangerously-run-mcp-servers skills/!(rites-release|rites-sync|rites-sync-version-pnpm)/SKILL.md
+
+      # Each exception below is for a low risk that comes from what the command
+      # does. It hides that risk at any score, so keep it to these skills, and
+      # remove it if Snyk stops reporting it.
+
+      # These skills start the release workflow, and update the pnpm of the computer.
+      - name: Scan the skills that change a system
+        if: ${{ !cancelled() }}
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: uvx "snyk-agent-scan@${AGENT_SCAN_VERSION}" scan --ci --ignore-risks modifying_system_services --dangerously-run-mcp-servers skills/rites-release/SKILL.md skills/rites-sync-version-pnpm/SKILL.md
+
+      # This skill can copy a file of an npm package, and reads the result.
+      - name: Scan the skill that copies files
+        if: ${{ !cancelled() }}
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: uvx "snyk-agent-scan@${AGENT_SCAN_VERSION}" scan --ci --ignore-risks third_party_content_exposure --dangerously-run-mcp-servers skills/rites-sync/SKILL.md
