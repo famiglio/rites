@@ -59,7 +59,7 @@ metadata:
    - Use the names of the variable, the secret and the environment that the user chose.
    - The `title` is also the message of the commit, so it must pass the commit checks of the project, such as Commitlint.
    - The job needs no `permissions`: the token of the App writes.
-   - With Herald, the repository needs no private key: get the token with `create-herald-token`, with the `cantrips-configure-create-herald-token` skill if it is installed, and pass `token:` instead of `client-id` and `private-key`.
+   - With Herald, the repository needs no private key. Add the `create-herald-token` action as an earlier step of the job, with the `cantrips-configure-create-herald-token` skill if it is installed, and write `token: ${{ steps.herald.outputs.token }}` instead of `client-id` and `private-key`. The token exists only while the workflow runs: you write the expression, and never get, see or ask for the token.
    - Outputs: `has-changesets`, `true` or `false`, and `number`, the number of the pull request.
    - The action creates no tag and no release. For that, add `create-release` in another job, with the `cantrips-configure-create-release` skill if it is installed.
 
