@@ -13,4 +13,4 @@ minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   # Published by us from famiglio/spellbook on 2027-01-01. Remove after
   # 2027-01-02.
-  - '@famiglio/git-config@8.0.0'
+  - '@famiglio/*@8.0.0'
