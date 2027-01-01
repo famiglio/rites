@@ -30,7 +30,7 @@
     "joshbolduc.commitlint",
 
     // Code Review
-    "coderabbit.coderabbit-vscode",
+    // "coderabbit.coderabbit-vscode",
 
     // Markdown & Diagrams
     "bierner.markdown-mermaid",
