@@ -1,0 +1,52 @@
+name: Check Dependencies
+
+on:
+  push:
+    branches: [main]
+  # Every pull request, with no path filter, so the check can be required.
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  # Cancel only superseded pull request runs: every push to main is checked.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The Git hooks are not needed in CI.
+  LEFTHOOK: 0
+
+jobs:
+  dependencies:
+    name: Dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: famiglio/cantrips/actions/setup-pnpm@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
+        with:
+          # No cache: the firewall checks only the packages that pnpm downloads.
+          cache: false
+          install: false
+
+      # The free edition needs no token. It looks for each package in the data of
+      # Socket, and blocks the download of malware.
+      - name: Setup Socket Firewall
+        uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+        with:
+          mode: firewall-free
+          # The step below calls sfw by name, so that the log shows it.
+          shims: false
+          use-cache: false
+
+      # The packages are only checked here, so their scripts do not run.
+      - name: Download the dependencies through the firewall
+        run: sfw pnpm install --frozen-lockfile --ignore-scripts
