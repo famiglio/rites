@@ -1,5 +1,11 @@
 # @famiglio/rites
 
+## 0.12.0
+
+### Minor Changes
+
+- [#137](https://github.com/famiglio/rites/pull/137) [`0927a7b`](https://github.com/famiglio/rites/commit/0927a7b8b1cc514206192eea9e94e298fa3abb08) Thanks [@dcdavidev](https://github.com/dcdavidev)! - Add `--dry-run` to `rites sync`. It shows which files the copy would create or replace, and copies nothing.
+
 ## 0.11.0
 
 ### Minor Changes
