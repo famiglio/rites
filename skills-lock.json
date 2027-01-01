@@ -29,15 +29,15 @@
       "sourceType": "github"
     },
     "cantrips-configure-open-version-pr": {
-      "commit": "f107a284e7189b16a33252d94cf301b27396639d",
-      "computedHash": "30df74ae002b7bb881a447943214069715ef532c2cd4206aa27e4456310df780",
+      "commit": "04eff9a1ad26a85f31afe50e7fad9d66dfffb222",
+      "computedHash": "4895860a4dfe39a4e0cbd1f23c65dd7e63b7d807ee7a007f3a7dc5058b15253a",
       "skillPath": "skills/cantrips-configure-open-version-pr/SKILL.md",
       "source": "famiglio/cantrips",
       "sourceType": "github"
     },
     "cantrips-configure-setup-pnpm": {
-      "commit": "f107a284e7189b16a33252d94cf301b27396639d",
-      "computedHash": "923a9872d8cf546bf17a50a46b8e0d543c99a23f87eba20804eb92c35187361d",
+      "commit": "04eff9a1ad26a85f31afe50e7fad9d66dfffb222",
+      "computedHash": "4a86676ad958f91df50256594ab2c56ce542f72d4666d7d360409d40884f7f7c",
       "skillPath": "skills/cantrips-configure-setup-pnpm/SKILL.md",
       "source": "famiglio/cantrips",
       "sourceType": "github"
@@ -50,8 +50,8 @@
       "sourceType": "github"
     },
     "spellbook-configure-cspell": {
-      "commit": "6fcdf24b1e5e2de8179c72473903d4854bc8ea13",
-      "computedHash": "75f3cb38c9a49d4940f1bce56f51d76a80626153e90ab32d285b81b1aac7d7ca",
+      "commit": "4e1a785633f5dc9a82e91514cdc0bdcc215a997c",
+      "computedHash": "aadcdbb697cbb690e7a45916a589fcf44efe1a5dd5ef6d62f89abb57c70f98f5",
       "skillPath": "packages/cspell-config/skills/spellbook-configure-cspell/SKILL.md",
       "source": "famiglio/spellbook",
       "sourceType": "github"
@@ -78,8 +78,8 @@
       "sourceType": "github"
     },
     "spellbook-configure-git": {
-      "commit": "6fcdf24b1e5e2de8179c72473903d4854bc8ea13",
-      "computedHash": "595b998e6f77911b72466591903a70228b68f9d2c85c434f504fe70869785be7",
+      "commit": "4e1a785633f5dc9a82e91514cdc0bdcc215a997c",
+      "computedHash": "b8b5de5aff766438c31df0efa2491fc754adbcb32cffd96c92b0c3f13c0fd60d",
       "skillPath": "packages/git-config/skills/spellbook-configure-git/SKILL.md",
       "source": "famiglio/spellbook",
       "sourceType": "github"

@@ -41,6 +41,7 @@ metadata:
 
    - Set `cache: false` in a job that has secrets, uses an `environment`, or publishes. It then uses no file that another workflow has saved.
    - Set `install: false` when the job needs pnpm and Node.js, but not the dependencies.
+   - Leave `firewall` out. It is on, and blocks known malware during the install. With `install: false` it does nothing, so a later `pnpm install` is not protected.
    - Each input is the text `true` or `false`. The action fails on another value.
    - Remove the `node-version`, `version` and `cache` settings of the old steps: the versions now come from the files of step 2.
 
@@ -52,5 +53,6 @@ metadata:
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `The input '<name>' ... must be true or false` | Correct the value of the input.                                                                     |
 | `needs <file> in the root of the repository`   | Put `actions/checkout` before the action, or add the file.                                          |
+| The firewall blocks a package                  | Tell the user which package it is. It can be malware: do not set `firewall: false` to install it.   |
 | `ERR_PNPM_OUTDATED_LOCKFILE`                   | Run `pnpm install` on the computer, and commit `pnpm-lock.yaml`. Do not remove `--frozen-lockfile`. |
 | No `packageManager` field                      | Add it, with the pnpm version that the project uses. Ask the user which one.                        |
