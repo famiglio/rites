@@ -83,20 +83,20 @@ jobs:
           persist-credentials: false
 
       - name: Setup pnpm
-        uses: famiglio/cantrips/actions/setup-pnpm@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
+        uses: famiglio/cantrips/actions/setup-pnpm@04eff9a1ad26a85f31afe50e7fad9d66dfffb222 # v0.7.0
         with:
           # No cache: this job uses no file that another workflow has saved.
           cache: false
 
       - name: Get a token from Herald
         id: herald
-        uses: famiglio/cantrips/actions/create-herald-token@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
+        uses: famiglio/cantrips/actions/create-herald-token@04eff9a1ad26a85f31afe50e7fad9d66dfffb222 # v0.7.0
         with:
           url: ${{ env.HERALD_URL }}
 
       # Does nothing without changesets.
       - name: Open or update the version pull request
-        uses: famiglio/cantrips/actions/open-version-pr@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
+        uses: famiglio/cantrips/actions/open-version-pr@04eff9a1ad26a85f31afe50e7fad9d66dfffb222 # v0.7.0
         with:
           token: ${{ steps.herald.outputs.token }}
           title: 'chore(release): ♻️ version package'
@@ -143,13 +143,13 @@ jobs:
       # would never run.
       - name: Get a token from Herald
         id: herald
-        uses: famiglio/cantrips/actions/create-herald-token@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
+        uses: famiglio/cantrips/actions/create-herald-token@04eff9a1ad26a85f31afe50e7fad9d66dfffb222 # v0.7.0
         with:
           url: ${{ env.HERALD_URL }}
 
       # Does nothing while changesets wait, or when the version has a release.
       - name: Tag the version and create the release
-        uses: famiglio/cantrips/actions/create-release@f107a284e7189b16a33252d94cf301b27396639d # v0.6.1
+        uses: famiglio/cantrips/actions/create-release@04eff9a1ad26a85f31afe50e7fad9d66dfffb222 # v0.7.0
         with:
           token: ${{ steps.herald.outputs.token }}
 
