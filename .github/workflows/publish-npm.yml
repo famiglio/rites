@@ -55,8 +55,18 @@ jobs:
       - name: Check that the commit is on main
         run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      # The firewall blocks the packages that Socket knows as malware, before they
+      # can change what the next steps build. The free edition needs no token.
+      - name: Setup Socket Firewall
+        uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+        with:
+          mode: firewall-free
+          # Only the install goes through the firewall.
+          shims: false
+          use-cache: false
+
+      - name: Install dependencies through the firewall
+        run: sfw pnpm install --frozen-lockfile
 
       - name: Build the package
         run: pnpm build
