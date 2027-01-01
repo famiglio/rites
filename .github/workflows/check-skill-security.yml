@@ -1,0 +1,54 @@
+name: Check Skill Security
+
+on:
+  push:
+    branches: [main]
+  # Every pull request, with no path filter, so the check can be required.
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  # Cancel only superseded pull request runs: every push to main is checked.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # renovate: datasource=pypi depName=snyk-agent-scan
+  AGENT_SCAN_VERSION: 0.7.5
+  # The dependencies of the scanner are not locked, and run with the token: wait
+  # for new versions as long as Renovate does.
+  UV_EXCLUDE_NEWER: 3 days
+
+jobs:
+  skill-security:
+    name: Skill security
+    # GitHub gives no secrets to the pull requests of forks and of Dependabot, so
+    # the scan cannot run there. The push to main checks their skills.
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+
+      # "npx skills add" shows a risk from Snyk for each skill, and this is the
+      # scanner of Snyk. It sends the skills to the API of Snyk. --ci fails on any
+      # risk, and needs --dangerously-run-mcp-servers: only SKILL.md files are
+      # named here, so there is no MCP server to run.
+      - name: Scan the skills
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: uvx "snyk-agent-scan@${AGENT_SCAN_VERSION}" scan --ci --dangerously-run-mcp-servers skills/*/SKILL.md
